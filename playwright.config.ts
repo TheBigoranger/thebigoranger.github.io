@@ -1,12 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Parallel worktrees need their own port, because a running server is reused.
+const baseURL = `http://127.0.0.1:${process.env.E2E_PORT ?? 4322}`;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   timeout: 45_000,
   fullyParallel: false,
   reporter: "line",
   use: {
-    baseURL: "http://127.0.0.1:4322",
+    baseURL,
+    launchOptions: { executablePath: process.env.E2E_CHROMIUM },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
@@ -21,8 +25,8 @@ export default defineConfig({
     { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: "python3 -m http.server 4322 --bind 127.0.0.1 --directory dist",
-    url: "http://127.0.0.1:4322",
+    command: `python3 -m http.server ${new URL(baseURL).port} --bind 127.0.0.1 --directory dist`,
+    url: baseURL,
     reuseExistingServer: true,
     timeout: 120_000,
   },

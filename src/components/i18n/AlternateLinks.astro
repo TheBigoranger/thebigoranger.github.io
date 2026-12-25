@@ -1,0 +1,21 @@
+---
+import { DEFAULT_LOCALE, getLocale, HTML_LANG, LOCALES, localizePath } from "@/i18n/locales";
+
+const { pathname } = Astro.url;
+const isNotFound = /\/404\/?$/.test(pathname);
+const locale = getLocale(Astro.currentLocale);
+const urlFor = (target: typeof locale) => new URL(localizePath(pathname, target), Astro.site);
+---
+
+{
+  !isNotFound && (
+    <>
+      {LOCALES.map((target) => (
+        <link rel="alternate" hreflang={HTML_LANG[target]} href={urlFor(target)} />
+      ))}
+      <link rel="alternate" hreflang="x-default" href={urlFor(DEFAULT_LOCALE)} />
+    </>
+  )
+}
+{/* Unlike the root 404.html, /zh/404/ is a normal page that answers with status 200. */}
+{isNotFound && locale !== DEFAULT_LOCALE && <meta name="robots" content="noindex" />}

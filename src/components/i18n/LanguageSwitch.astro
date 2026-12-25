@@ -1,0 +1,37 @@
+---
+import { getLocale, HTML_LANG, localizePath, otherLocale } from "@/i18n/locales";
+import { common } from "@/i18n/messages/common";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const target = otherLocale(locale);
+const { text, label } = common[locale].languageSwitch;
+---
+
+{/* A full reload, because ClientRouter does not rerun inline scripts that both pages share. */}
+<a
+  class:list={["btn btn-ghost btn-sm", className]}
+  href={localizePath(Astro.url.pathname, target)}
+  hreflang={HTML_LANG[target]}
+  lang={HTML_LANG[target]}
+  aria-label={label}
+  data-language-switch
+  data-astro-reload
+>
+  {text}
+</a>
+
+<script>
+  // Keep the reader's section. pointerdown also covers opening the link in a new tab.
+  function copyHash({ target }: Event) {
+    if (!(target instanceof Element)) return;
+    const link = target.closest<HTMLAnchorElement>("a[data-language-switch]");
+    if (link) link.hash = location.hash;
+  }
+  document.addEventListener("pointerdown", copyHash, { capture: true });
+  document.addEventListener("click", copyHash, { capture: true });
+</script>
