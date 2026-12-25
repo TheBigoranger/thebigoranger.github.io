@@ -367,6 +367,10 @@ $$
 
 ## 参考文献 {#references}
 
+<div lang="en">
+
 - S. Boyd, [EE363 Lyapunov stability lecture notes](https://web.stanford.edu/class/ee363/lectures/lyap.pdf).
 - H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall, 2002.
 - R. A. Horn and C. R. Johnson, *Matrix Analysis*, 2nd ed., Cambridge University Press, 2012.
+
+</div>

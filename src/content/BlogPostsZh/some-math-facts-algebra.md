@@ -247,6 +247,10 @@ $$
 
 ## 参考文献 {#references}
 
+<div lang="en">
+
 - S. Boyd and L. Vandenberghe, [*Convex Optimization*](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf), Cambridge University Press, 2004.
 - S. Boyd et al., [*Linear Matrix Inequalities in System and Control Theory*](https://web.stanford.edu/~boyd/lmibook/lmibook.pdf), SIAM, 1994.
 - R. T. Rockafellar and R. J.-B. Wets, *Variational Analysis*, Springer, 1998.
+
+</div>

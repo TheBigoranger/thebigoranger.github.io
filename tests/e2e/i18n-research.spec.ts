@@ -95,3 +95,11 @@ test("the Chinese research page fits narrow and wide screens", async ({ page }) 
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width} px`).toBeLessThanOrEqual(0);
   }
 });
+
+test("the open model fits a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/zh/research/");
+  await page.locator(".model summary").click();
+  await expect(page.locator(".model .katex-display").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

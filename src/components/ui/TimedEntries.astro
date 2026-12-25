@@ -51,6 +51,11 @@ const locale = getLocale(Astro.currentLocale)
     color: var(--muted);
   }
 
+  /* A Chinese date breaks only at its spaces. */
+  .entry-time {
+    word-break: keep-all;
+  }
+
   .entry-note {
     margin-top: 0.4rem;
     max-width: 42rem;

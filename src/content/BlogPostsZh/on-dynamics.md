@@ -95,6 +95,10 @@ $$
 
 ## 参考文献 {#references}
 
+<div lang="en">
+
 - H. Goldstein, C. Poole, and J. Safko, *Classical Mechanics*, 3rd ed., Addison-Wesley, 2002.
 - R. M. Murray, Z. Li, and S. S. Sastry, [*A Mathematical Introduction to Robotic Manipulation*](https://www.cds.caltech.edu/~murray/mlswiki/), CRC Press, 1994.
 - [MIT OpenCourseWare 8.01SC: Classical Mechanics](https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/).
+
+</div>

@@ -179,6 +179,19 @@
     color: var(--color-base-content);
 }
 
+/* Chinese typefaces have no italic; the browser would slant them. */
+.blog-prose em:lang(zh) {
+    font-style: normal;
+    font-weight: 600;
+}
+
+/* See rehype-math-punctuation.mjs. On the narrowest phones a long formula has to break inside. */
+@media (min-width: 22.5rem) {
+    .math-unit {
+        white-space: nowrap;
+    }
+}
+
 .blog-prose :where(a) {
     color: var(--color-base-content);
     font-weight: 550;
@@ -247,16 +260,15 @@
 }
 
 .blog-prose summary {
-    align-items: center;
     color: var(--color-base-content);
     cursor: pointer;
-    display: flex;
+    display: block;
     font-size: 0.95rem;
     font-weight: 700;
-    gap: 0.65rem;
     line-height: 1.4;
     list-style: none;
-    padding: 0.9rem 1rem;
+    padding: 0.9rem 1rem 0.9rem 2.2rem;
+    position: relative;
     user-select: none;
 }
 
@@ -269,9 +281,10 @@
     border-right: 2px solid currentColor;
     color: var(--color-base-content);
     content: "";
-    flex: 0 0 auto;
     height: 0.45rem;
-    margin-left: 0.1rem;
+    left: 1.1rem;
+    position: absolute;
+    top: calc(0.9rem + 0.7em - 0.225rem);
     transform: rotate(-45deg);
     transition: transform 160ms ease;
     width: 0.45rem;

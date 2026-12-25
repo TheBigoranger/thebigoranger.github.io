@@ -91,3 +91,30 @@ for (const id of posts) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+test("Chinese punctuation stays with the formula before it on a phone", async ({ page }) => {
+  for (const width of [360, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/zh/blog/some-math-facts-control/");
+    const problems = await page.locator(".blog-prose .math-unit").evaluateAll((units) => {
+      document.querySelectorAll("details").forEach((details) => { details.open = true; });
+      return units
+        .filter((unit) => {
+          const range = document.createRange();
+          range.selectNodeContents(unit.lastChild!);
+          const parts = unit.querySelectorAll(".base");
+          const formula = (parts[parts.length - 1] ?? unit.firstElementChild!).getBoundingClientRect();
+          const punctuation = range.getBoundingClientRect();
+          return punctuation.left < formula.left || punctuation.right > innerWidth;
+        })
+        .map((unit) => unit.querySelector("annotation")!.textContent);
+    });
+    expect(problems, `at ${width}`).toEqual([]);
+  }
+});
+
+test("emphasis in a Chinese post is upright, and a reference in English keeps its italics", async ({ page }) => {
+  await page.goto("/zh/blog/some-math-facts-control/");
+  await expect(page.locator(".blog-prose p em").first()).toHaveCSS("font-style", "normal");
+  await expect(page.locator(".blog-prose [lang=en] em").first()).toHaveCSS("font-style", "italic");
+});
