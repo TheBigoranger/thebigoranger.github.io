@@ -4,14 +4,8 @@ import { template } from '@/settings'
 ---
 
 <!-- theme-change reads data-set-theme: checked stores the dark theme, unchecked clears the choice. -->
-<label class="grid cursor-pointer place-items-center" transition:persist>
-  <input
-    type="checkbox"
-    value={template.darkTheme}
-    class="toggle theme-controller bg-base-content col-span-2 col-start-1 row-start-1"
-    aria-label="Dark mode"
-    data-set-theme
-  />
-  <Icon name="heroicons:sun-solid" class="col-start-1 row-start-1 size-3.5 text-base-100" />
-  <Icon name="heroicons:moon-solid" class="col-start-2 row-start-1 size-3.5 text-base-100" />
+<label class="toggle text-base-content" transition:persist>
+  <input type="checkbox" value={template.darkTheme} class="theme-controller" aria-label="Dark mode" data-set-theme />
+  <Icon name="heroicons:sun-solid" class="pointer-events-none" />
+  <Icon name="heroicons:moon-solid" class="pointer-events-none" />
 </label>

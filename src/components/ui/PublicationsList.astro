@@ -10,7 +10,7 @@ const { elements } = Astro.props
 const authorList = new Intl.ListFormat('en-US')
 ---
 
-<ul class="space-y-3">
+<ul class="space-y-4">
   {elements.map(({ title, authors, year, venue, link, doi, arxiv }) => (
     <li class="leading-relaxed">
       {year > 0 && <span class="font-semibold">[{year}] </span>}
@@ -30,10 +30,10 @@ const authorList = new Intl.ListFormat('en-US')
       {venue && <span> <em>{venue}</em>.</span>}
       <span class="ml-2 inline-flex gap-3 text-sm text-base-content/65">
         {doi && (
-          <a href={'https://doi.org/' + doi} target="_blank" rel="noopener noreferrer">DOI</a>
+          <a class="link link-hover" href={'https://doi.org/' + doi} target="_blank" rel="noopener noreferrer">DOI</a>
         )}
         {arxiv && (
-          <a href={'https://arxiv.org/abs/' + arxiv} target="_blank" rel="noopener noreferrer">arXiv</a>
+          <a class="link link-hover" href={'https://arxiv.org/abs/' + arxiv} target="_blank" rel="noopener noreferrer">arXiv</a>
         )}
       </span>
     </li>

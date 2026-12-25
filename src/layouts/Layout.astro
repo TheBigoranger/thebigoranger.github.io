@@ -46,8 +46,8 @@ const isBlog = variant === 'blog'
 			<input id='my-drawer' type='checkbox' class='drawer-toggle' />
 			<!-- Drawer content -->
             <div class='drawer-content min-w-0 bg-base-100'>
-				<div class:list={['bg-base-100 z-50 text-base-content shadow-sm', { 'lg:hidden': isBlog }]}>
-					<nav class='navbar'>
+				<div class:list={['bg-base-100 z-50 text-base-content shadow-sm lg:shadow-none', { 'lg:hidden': isBlog }]}>
+					<nav class='navbar px-2 lg:px-4'>
 						<div class='navbar-start'>
 							{!isBlog && template.menu_left &&
 								<DarkLightController/>
@@ -58,7 +58,7 @@ const isBlog = variant === 'blog'
 						</div>
 
 						<div class='navbar-center gap-1.5 text-lg font-black lg:hidden'>
-							<span>{profile.title}</span>
+							<span class='hidden sm:inline'>{profile.title}</span>
 							<span>{profile.fullName}</span>
 						</div>
 

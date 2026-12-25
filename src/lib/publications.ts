@@ -10,11 +10,14 @@ function fullName({ firstName, lastName, name }: Creator): string {
   return name ?? [firstName, lastName].filter(Boolean).join(" ");
 }
 
+/** The parser puts a space before a subscript: "L ₂" would break across two lines. */
+const cleanTitle = (title: string): string => title.replace(/\s+(?=[\u2080-\u2089])/g, "");
+
 /** All entries of Mypaper.bib, newest year first; entries of one year keep their file order. */
 export const publications: Publication[] = parse(bibSource)
   .entries.map(({ key, fields }): Publication => ({
     key,
-    title: text(fields.title),
+    title: cleanTitle(text(fields.title)),
     authors: ((fields.author ?? []) as Creator[]).map(fullName),
     year: Number(fields.year) || 0,
     venue: text(fields.journal) || text(fields.booktitle) || text(fields.publisher),

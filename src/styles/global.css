@@ -7,6 +7,18 @@
     themes: light --default, dark;
 }
 
+/* The teal of the blog, so text in the accent colour is readable on white. */
+@plugin "daisyui/theme" {
+    name: "light";
+    default: true;
+    --color-accent: #087f94;
+    --color-accent-content: #ffffff;
+}
+
+:root {
+    --muted: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+}
+
 .equation-anchor {
     scroll-margin-top: 2rem;
     width: 100%;
@@ -41,9 +53,8 @@
 
 .prose pre,
 .prose pre.astro-code {
-    background: #161b22 !important;
-    border: 1px solid #30363d;
-    color: #e6edf3 !important;
+    background: var(--color-neutral) !important;
+    color: var(--color-neutral-content) !important;
 }
 
 .prose pre code,
@@ -133,13 +144,13 @@
 }
 
 .blog-article-header {
-    border-bottom: 1px solid #d9e1e7;
+    border-bottom: 1px solid var(--color-base-300);
     margin-bottom: 2.5rem;
     padding-bottom: 2rem;
 }
 
 .blog-article-header h1 {
-    color: #111827;
+    color: var(--color-base-content);
     font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
     font-size: clamp(2.25rem, 7vw, 3rem);
     font-weight: 700;
@@ -151,7 +162,7 @@
 
 .blog-article-meta {
     align-items: center;
-    color: #64748b;
+    color: var(--muted);
     display: flex;
     flex-wrap: wrap;
     font-family: ui-sans-serif, system-ui, sans-serif;
@@ -168,10 +179,10 @@
 }
 
 .blog-tags span {
-    background: #ecfeff;
-    border: 1px solid #a5f3fc;
+    background: color-mix(in oklab, var(--color-accent) 8%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-accent) 30%, transparent);
     border-radius: 999px;
-    color: #0e7490;
+    color: var(--color-accent);
     font-size: 0.72rem;
     font-weight: 650;
     line-height: 1.25;
@@ -179,23 +190,23 @@
 }
 
 .blog-prose {
-    color: #273244;
+    color: var(--color-base-content);
     font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
     font-size: 1rem;
     line-height: 1.75;
 }
 
 .blog-prose :where(p, li, blockquote) {
-    color: #273244;
+    color: var(--color-base-content);
 }
 
 .blog-prose :where(a) {
-    color: #087f94;
+    color: var(--color-accent);
     font-weight: 550;
 }
 
 .blog-prose :where(h1, h2, h3, h4, h5, h6) {
-    color: #111827;
+    color: var(--color-base-content);
     font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
     font-weight: 700;
     letter-spacing: -0.018em;
@@ -217,7 +228,7 @@
 .blog-prose [data-heading-level="6"] { font-size: 0.925rem; }
 
 .heading-number {
-    color: #0891b2;
+    color: var(--color-accent);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -227,22 +238,22 @@
 }
 
 .blog-prose :where(code):not(:where(pre *)) {
-    background: #eef3f5;
+    background: var(--color-base-200);
     border-radius: 0.25rem;
-    color: #334155;
+    color: var(--color-base-content);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.84em;
     padding: 0.14rem 0.3rem;
 }
 
 .blog-prose :where(blockquote) {
-    border-left-color: #22b8cf;
+    border-left-color: var(--color-accent);
     font-style: normal;
 }
 
 .blog-prose details {
-    background: #fbfdfe;
-    border: 1px solid #d9e1e7;
+    background: var(--color-base-200);
+    border: 1px solid var(--color-base-300);
     border-radius: 0.55rem;
     margin: 1.5rem 0;
     max-width: 100%;
@@ -250,12 +261,12 @@
 }
 
 .blog-prose details[open] {
-    background: #ffffff;
+    background: var(--color-base-100);
 }
 
 .blog-prose summary {
     align-items: center;
-    color: #172033;
+    color: var(--color-base-content);
     cursor: pointer;
     display: flex;
     font-family: ui-sans-serif, system-ui, sans-serif;
@@ -275,7 +286,7 @@
 .blog-prose summary::before {
     border-bottom: 2px solid currentColor;
     border-right: 2px solid currentColor;
-    color: #0891b2;
+    color: var(--color-accent);
     content: "";
     flex: 0 0 auto;
     height: 0.45rem;
@@ -286,7 +297,7 @@
 }
 
 .blog-prose details[open] > summary {
-    border-bottom: 1px solid #e5eaee;
+    border-bottom: 1px solid var(--color-base-300);
 }
 
 .blog-prose details[open] > summary::before {
@@ -294,7 +305,7 @@
 }
 
 .blog-prose summary:focus-visible {
-    outline: 3px solid rgb(6 182 212 / 32%);
+    outline: 3px solid color-mix(in oklab, var(--color-accent) 32%, transparent);
     outline-offset: -3px;
 }
 
@@ -309,7 +320,7 @@
 }
 
 .blog-prose details details {
-    border-left: 3px solid #a5f3fc;
+    border-left: 3px solid color-mix(in oklab, var(--color-accent) 30%, transparent);
     margin-block: 1rem;
 }
 
@@ -325,21 +336,22 @@
 }
 
 .blog-index-intro {
-    border-bottom: 1px solid #cfd8df;
+    border-bottom: 1px solid var(--color-base-300);
     padding-bottom: 2.2rem;
 }
 
 .blog-index-intro h1 {
-    color: #111827;
+    color: var(--color-base-content);
     font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
     font-size: clamp(2.5rem, 8vw, 3.5rem);
+    font-weight: 700;
     letter-spacing: -0.04em;
     line-height: 1;
     margin: 0;
 }
 
 .blog-index-intro p {
-    color: #64748b;
+    color: var(--muted);
     font-size: 1rem;
     line-height: 1.65;
     margin: 1rem 0 0;
@@ -348,7 +360,7 @@
 
 .blog-stream-item {
     align-items: end;
-    border-bottom: 1px solid #d9e1e7;
+    border-bottom: 1px solid var(--color-base-300);
     display: grid;
     gap: 1.25rem;
     padding: 2.15rem 0;
@@ -359,7 +371,7 @@
 }
 
 .blog-stream-content time {
-    color: #718096;
+    color: var(--muted);
     display: block;
     font-size: 0.78rem;
     font-variant-numeric: tabular-nums;
@@ -370,7 +382,7 @@
 }
 
 .blog-stream-content h2 {
-    color: #172033;
+    color: var(--color-base-content);
     font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
     font-size: clamp(1.45rem, 4vw, 1.8rem);
     font-weight: 700;
@@ -388,18 +400,18 @@
 .blog-stream-content h2 a:focus-visible,
 .blog-read-link:hover,
 .blog-read-link:focus-visible {
-    color: #087f94;
+    color: var(--color-accent);
 }
 
 .blog-stream-content p {
-    color: #526174;
+    color: var(--muted);
     line-height: 1.65;
     margin: 0.8rem 0 1rem;
     max-width: 42rem;
 }
 
 .blog-read-link {
-    color: #087f94;
+    color: var(--color-accent);
     font-size: 0.875rem;
     font-weight: 700;
     text-decoration: none;
@@ -408,9 +420,9 @@
 
 .blog-pagination .btn {
     background: transparent;
-    border-color: #cfd8df;
+    border-color: var(--color-base-300);
     box-shadow: none;
-    color: #334155;
+    color: var(--color-base-content);
 }
 
 @media (min-width: 40rem) {
@@ -443,4 +455,9 @@
     .blog-prose summary::before {
         transition: none;
     }
+}
+
+/* Chinese has no use for the negative tracking of the Latin headings. */
+:lang(zh) :is(h1, h2, h3) {
+    letter-spacing: 0;
 }
