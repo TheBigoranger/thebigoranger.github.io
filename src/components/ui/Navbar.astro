@@ -1,7 +1,8 @@
 ---
 import { profile, template } from '@/settings'
 import { getCollection } from 'astro:content'
-import ThemeToggle from './ThemeToggle.astro'
+import { Icon } from 'astro-icon/components'
+import DarkLightController from './DarkLightController.astro'
 
 interface Props {
   /** The blog is always light, so it has no theme switch. */
@@ -41,9 +42,9 @@ const isActive = (match: string) =>
       </ul>
     </nav>
     <div class="site-header-tools">
-      {themeToggle && <ThemeToggle />}
-      <button type="button" class="nav-trigger" popovertarget="site-nav" aria-label="Open navigation">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"></path></svg>
+      {themeToggle && <DarkLightController />}
+      <button type="button" class="nav-trigger btn btn-square btn-ghost" popovertarget="site-nav" aria-label="Open navigation">
+        <Icon name="heroicons:bars-3" class="size-6" />
       </button>
     </div>
   </div>
@@ -77,30 +78,6 @@ const isActive = (match: string) =>
     align-items: center;
     display: flex;
     margin-left: auto;
-  }
-
-  .nav-trigger {
-    align-items: center;
-    border-radius: 0.3rem;
-    cursor: pointer;
-    display: inline-flex;
-    height: 2.75rem;
-    justify-content: center;
-    width: 2.75rem;
-  }
-
-  .nav-trigger:hover {
-    background: color-mix(in oklab, var(--field-ink) 14%, transparent);
-  }
-
-  .nav-trigger svg {
-    fill: none;
-    height: 1.5rem;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.9;
-    width: 1.5rem;
   }
 
   .site-nav {
@@ -185,10 +162,6 @@ const isActive = (match: string) =>
 
     .site-header-tools {
       margin-left: 0;
-    }
-
-    .site-header-tools:not(:has(.theme-toggle)) {
-      display: none;
     }
   }
 

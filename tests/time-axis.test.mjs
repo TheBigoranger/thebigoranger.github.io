@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { byNewest, monthSpan, position, yearAxis } from '../src/lib/time-axis.ts'
+import { monthSpan, position, yearAxis } from '../src/lib/time-axis.ts'
 
 const now = new Date('2026-12-25T00:00:00Z')
 
@@ -17,9 +17,4 @@ test('the axis spans whole years and maps its ends to 0 and 100 percent', () => 
   assert.equal(position(axis, axis.start), 0)
   assert.equal(position(axis, axis.end), 100)
   assert.ok(Math.abs(position(axis, 2021 * 12 + 6) - 50) < 1e-9)
-})
-
-test('running entries come before entries that ended in the same month', () => {
-  const sorted = [{ time: 'Sep 2024 - Dec 2026' }, { time: 'Dec 2026 - Present' }, { time: 'May 2026' }].sort(byNewest)
-  assert.deepEqual(sorted.map((x) => x.time), ['Dec 2026 - Present', 'Sep 2024 - Dec 2026', 'May 2026'])
 })

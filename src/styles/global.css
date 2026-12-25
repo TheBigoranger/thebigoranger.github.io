@@ -74,6 +74,7 @@
     --field: #ffc21a;
     --field-ink: #1c2230;
     --field-tint: #fff0c4;
+    --field-open: #ffffff;
     --muted: #505a70;
     --link: #1c2230;
     --hatch: #a9b4c7;
@@ -90,6 +91,7 @@
     --field: #4a3708;
     --field-ink: #ffe7ad;
     --field-tint: #4a3708;
+    --field-open: var(--field);
     --muted: #b0b9ca;
     --link: #e8ebf1;
     --hatch: #566076;
@@ -251,6 +253,19 @@ h3 {
 .btn {
     font-weight: 600;
     letter-spacing: 0;
+}
+
+.btn-square {
+    --size: 2.75rem;
+}
+
+/* Icon buttons sit on the amber field and on the page, so they take the colour around them. */
+.btn-ghost {
+    color: inherit;
+}
+
+.btn-ghost:hover {
+    --btn-bg: color-mix(in oklab, currentColor 14%, transparent);
 }
 
 .actions .btn {

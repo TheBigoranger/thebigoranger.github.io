@@ -1,0 +1,11 @@
+---
+import { Icon } from 'astro-icon/components'
+import { template } from '@/settings'
+---
+
+<!-- theme-change reads data-set-theme: checked stores the dark theme, unchecked clears the choice. -->
+<label class="btn btn-square btn-ghost swap" transition:persist>
+  <input type="checkbox" value={template.darkTheme} class="theme-controller size-full" aria-label="Dark mode" data-set-theme />
+  <Icon name="heroicons:sun" class="swap-on pointer-events-none size-6" />
+  <Icon name="heroicons:moon" class="swap-off pointer-events-none size-6" />
+</label>

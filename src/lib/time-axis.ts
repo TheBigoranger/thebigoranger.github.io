@@ -1,3 +1,5 @@
+import { parsePeriod } from './dates.ts'
+
 /**
  * Dates of the CV on one time axis. The unit is one month, counted from year 0,
  * and all months have the same width. Every position comes from a date string in
@@ -12,30 +14,14 @@ export type MonthSpan = {
   open: boolean
 }
 
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const monthOf = (date: Date) => date.getFullYear() * 12 + date.getMonth()
 
-function month(text: string): number {
-  const [name, year] = text.trim().split(/\s+/)
-  const index = MONTHS.indexOf(name.slice(0, 3).toLowerCase())
-  if (index < 0 || !/^\d{4}$/.test(year ?? '')) throw new Error(`Cannot read the date "${text}"`)
-  return Number(year) * 12 + index
-}
-
-/** Reads "Sep 2021 - Dec 2026", "Dec 2026 - Present" or "May 2026". Both end months are included. */
+/** Reads the periods of the CV, such as "Sep 2021 - Dec 2026". Both end months are included. */
 export function monthSpan(time: string, now = new Date()): MonthSpan {
-  const [from, to] = time.split(' - ')
-  const start = month(from)
-  if (to === undefined) return { start, end: start + 1, open: false }
-  if (to.trim().toLowerCase() === 'present') {
-    return { start, end: Math.max(now.getUTCFullYear() * 12 + now.getUTCMonth(), start) + 1, open: true }
-  }
-  return { start, end: month(to) + 1, open: false }
-}
-
-/** Newest first: what is still running, then by last month. */
-export function byNewest(a: { time: string }, b: { time: string }): number {
-  const [x, y] = [monthSpan(a.time), monthSpan(b.time)]
-  return Number(y.open) - Number(x.open) || y.end - x.end
+  const { start, end } = parsePeriod(time)
+  if (!start || !end) throw new Error(`Cannot read the date "${time}"`)
+  const open = end === Infinity
+  return { start: monthOf(new Date(start)), end: monthOf(open ? now : new Date(end)) + 1, open }
 }
 
 export type Axis = { start: number; end: number; years: number[] }

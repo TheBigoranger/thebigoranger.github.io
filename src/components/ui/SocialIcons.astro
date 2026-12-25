@@ -1,71 +1,20 @@
 ---
-import Envelope from '@/assets/social-icons/envelope.svg'
-import GitHub from '@/assets/social-icons/github.svg'
-import GitLab from '@/assets/social-icons/gitlab.svg'
-import LinkedIn from '@/assets/social-icons/linkedin-in.svg'
-import Scholar from '@/assets/social-icons/google-scholar.svg'
-import X from '@/assets/social-icons/x-twitter.svg'
-import Inspire from '@/assets/social-icons/inspire.svg'
-import Arxiv from '@/assets/social-icons/arxiv.svg'
-import Orcid from '@/assets/social-icons/orcid.svg'
-
+import { Icon } from 'astro-icon/components'
 import { social } from '@/settings'
-
-const links = [
-  { label: 'E-mail', href: social.email && `mailto:${social.email}`, Icon: Envelope },
-  { label: 'GitHub', href: social.github, Icon: GitHub },
-  { label: 'GitLab', href: social.gitlab, Icon: GitLab },
-  { label: 'X', href: social.x, Icon: X },
-  { label: 'LinkedIn', href: social.linkedin, Icon: LinkedIn },
-  { label: 'Google Scholar', href: social.scholar, Icon: Scholar },
-  { label: 'INSPIRE', href: social.inspire, Icon: Inspire },
-  { label: 'arXiv', href: social.arxiv, Icon: Arxiv },
-  { label: 'ORCID', href: social.orcid, Icon: Orcid },
-].filter((link) => link.href !== '')
 ---
 
-<ul class="social-icons">
-  {links.map(({ label, href, Icon }) => {
-    const external = !href.startsWith('mailto:')
-    return (
-      <li>
-        <a
-          href={href}
-          aria-label={label}
-          title={label}
-          target={external ? '_blank' : undefined}
-          rel={external ? 'noopener noreferrer' : undefined}
-        >
-          <Icon fill="currentColor" aria-hidden="true" />
-        </a>
-      </li>
-    )
-  })}
+<ul class="social-icons -mx-2.5 flex flex-wrap gap-1">
+  {social.map(({ label, href, icon }) => (
+    <li>
+      <a
+        class="btn btn-square btn-ghost"
+        href={href}
+        aria-label={label}
+        target={href.startsWith('http') ? '_blank' : undefined}
+        rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+      >
+        <Icon name={icon} class="size-6" />
+      </a>
+    </li>
+  ))}
 </ul>
-
-<style is:global>
-  .social-icons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    margin-left: -0.625rem;
-  }
-
-  .social-icons a {
-    align-items: center;
-    border-radius: 0.3rem;
-    display: inline-flex;
-    height: 2.75rem;
-    justify-content: center;
-    width: 2.75rem;
-  }
-
-  .social-icons a:hover {
-    background: color-mix(in oklab, var(--field-ink) 14%, transparent);
-  }
-
-  .social-icons svg {
-    height: 1.5rem;
-    width: 1.5rem;
-  }
-</style>

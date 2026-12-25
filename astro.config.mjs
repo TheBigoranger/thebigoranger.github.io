@@ -8,12 +8,14 @@ import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 
 import sitemap from "@astrojs/sitemap";
+import icon from "astro-icon";
+import { template } from "./src/settings.ts";
 import rehypeEquationReferences from "./src/lib/rehype-equation-references.mjs";
 import rehypeHeadingNumbers from "./src/lib/rehype-heading-numbers.mjs";
 
 // https://astro.build/config
 export default defineConfig({
-    integrations: [react(), sitemap()],
+    integrations: [react(), sitemap(), icon()],
     markdown: {
         processor: unified({
             remarkPlugins: [remarkMath],
@@ -37,5 +39,5 @@ export default defineConfig({
     vite: {
         plugins: [tailwindcss()],
     },
-    site: "https://www.ethanyxu.com",
+    site: template.website_url,
 });

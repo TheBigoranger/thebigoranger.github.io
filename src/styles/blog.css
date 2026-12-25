@@ -42,9 +42,8 @@
 
 .prose pre,
 .prose pre.astro-code {
-    background: #161b22 !important;
-    border: 1px solid #30363d;
-    color: #e6edf3 !important;
+    background: var(--color-neutral) !important;
+    color: var(--color-neutral-content) !important;
 }
 
 .prose pre code,

@@ -20,13 +20,6 @@ export type Evidence = {
   quote: EvidencePiece[] | null
 }
 
-/** The .bib abstracts carry stray markup such as "<p>". */
-export const cleanAbstract = (abstract?: string): string =>
-  (abstract ?? '')
-    .replace(/\$?<\$?\s*\/?p\s*\$?>\$?/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-
 function split(text: string, term: RegExp): EvidencePiece[] {
   const found = term.exec(text)
   if (!found) return [{ text, match: false }]
@@ -43,7 +36,7 @@ export function evidenceFor(field: string, papers: Publication[]): Evidence[] {
   const term = TERMS[field]
   if (!term) return []
   return papers.flatMap((paper) => {
-    const sentences = cleanAbstract(paper.abstract).split(/(?<=[.!?])\s+(?=[A-Z])/)
+    const sentences = paper.abstract.split(/(?<=[.!?])\s+(?=[A-Z])/)
     const sentence = sentences.find((s) => term.test(s))
     if (!sentence && !term.test(paper.title)) return []
     return [{ paper, title: split(paper.title, term), quote: sentence ? split(sentence, term) : null }]

@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components'
 import BlogTocList, { type TocItem } from './BlogTocList.astro'
 import { buildHeadingTree } from '@/lib/heading-numbers.mjs'
 
@@ -42,9 +43,7 @@ const tree = buildHeadingTree(headings) as TocItem[]
     aria-expanded="false"
     data-toc-open
   >
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
-    </svg>
+    <Icon name="heroicons:list-bullet" class="size-6" />
   </button>
 
   <dialog id="blog-toc-dialog" class="blog-toc-dialog" data-toc-dialog>
@@ -52,9 +51,7 @@ const tree = buildHeadingTree(headings) as TocItem[]
       <header>
         <h2>On this page</h2>
         <button type="button" aria-label="Close table of contents" data-toc-close>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
+          <Icon name="heroicons:x-mark" class="size-6" />
         </button>
       </header>
       <div
@@ -229,16 +226,6 @@ const tree = buildHeadingTree(headings) as TocItem[]
   .blog-toc-panel button:focus-visible {
     outline: 3px solid var(--color-base-content);
     outline-offset: 3px;
-  }
-
-  svg {
-    fill: none;
-    height: 1.35rem;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
-    width: 1.35rem;
   }
 
   .blog-toc-dialog {

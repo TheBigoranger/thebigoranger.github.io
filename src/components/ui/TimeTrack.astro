@@ -29,8 +29,10 @@ const width = span && position(axis, span.end) - left!
   }
 
   .bar {
-    background: var(--part-2);
+    background: var(--color-accent);
     height: 0.75rem;
+    /* One month is about 2px, too thin to see. */
+    min-width: 5px;
     position: absolute;
     top: 1.65rem;
   }

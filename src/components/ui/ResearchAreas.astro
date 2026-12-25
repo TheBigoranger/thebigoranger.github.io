@@ -1,21 +1,21 @@
 ---
 /** Each research area opens to the papers in the .bib file that mention it. */
-import { publications } from '@/data/cv'
-import { getLink, getVenue, getYear, sortPublicationsNewToOld } from '@/lib/publications'
+import { Icon } from 'astro-icon/components'
+import { paperLink, publications } from '@/lib/publications'
 import { evidenceFor } from '@/lib/research-evidence'
 import { profile } from '@/settings'
 
-const papers = sortPublicationsNewToOld(publications)
-const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenceFor(area.field, papers) }))
+const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenceFor(area.field, publications) }))
 ---
 
 <div class="areas">
   {areas.map((area, index) => (
-    <details class="area" name="research-area" open={index === 0}>
+    <details class="area group" name="research-area" open={index === 0}>
       <summary>
         <h3>{area.title}</h3>
         <span class="area-count">{area.evidence.length} {area.evidence.length === 1 ? 'paper' : 'papers'}</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path class="area-plus" d="M12 5v14"></path></svg>
+        <Icon name="heroicons:plus" class="size-6 group-open:hidden" />
+        <Icon name="heroicons:minus" class="hidden size-6 group-open:block" />
       </summary>
       <div class="area-body">
         <p class="area-description">{area.description}</p>
@@ -25,7 +25,7 @@ const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenc
             const heading = quote
               ? paper.title
               : title.map((piece) => piece.match ? <mark>{piece.text}</mark> : piece.text)
-            const link = getLink(paper) || (paper.doi && `https://doi.org/${paper.doi}`)
+            const link = paperLink(paper)
             return (
               <li>
                 <p class="paper-title">
@@ -33,7 +33,7 @@ const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenc
                     ? <a href={link} target="_blank" rel="noopener noreferrer">{heading}</a>
                     : heading}
                 </p>
-                <p class="paper-meta"><em>{getVenue(paper)}</em>, {getYear(paper)}</p>
+                <p class="paper-meta"><em>{paper.venue}</em>, {paper.year}</p>
                 {quote && (
                   <blockquote>{quote.map((piece) => piece.match ? <mark>{piece.text}</mark> : piece.text)}</blockquote>
                 )}
@@ -86,18 +86,6 @@ const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenc
 
   .area-count {
     color: var(--muted);
-  }
-
-  .area summary svg {
-    height: 1.5rem;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-width: 2;
-    width: 1.5rem;
-  }
-
-  .area[open] .area-plus {
-    display: none;
   }
 
   .area-body {

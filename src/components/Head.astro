@@ -72,3 +72,13 @@ const imageURL = new URL(image, Astro.site ?? Astro.url)
     document.addEventListener('astro:after-swap', applyPageTheme);
   }
 </script>
+
+<script>
+	import { themeChange } from 'theme-change'
+	themeChange()
+
+  // Re-initialize after Astro view transitions
+  document.addEventListener('astro:after-swap', () => {
+    themeChange(false); // false = don't persist to localStorage
+  });
+</script>

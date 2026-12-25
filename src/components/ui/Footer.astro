@@ -3,11 +3,12 @@ import { profile, social } from '../../settings'
 import SocialIcons from './SocialIcons.astro'
 
 const { fullName } = profile
+const email = social.find(({ href }) => href.startsWith('mailto:'))!.href
 ---
 
 <footer class="site-footer">
   <div class="wrap site-footer-row">
-    <a class="site-footer-mail" href={`mailto:${social.email}`}>{social.email}</a>
+    <a class="site-footer-mail" href={email}>{email.replace('mailto:', '')}</a>
     <SocialIcons />
     <p>© {new Date().getFullYear()} {fullName}. All rights reserved.</p>
     <p>

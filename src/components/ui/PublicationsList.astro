@@ -1,8 +1,7 @@
 ---
 import type { Publication } from '@/types/cv'
-import Authors from './Authors.astro'
-import { getLink, getVenue, getYear } from '@/lib/publications'
-import { cleanAbstract } from '@/lib/research-evidence'
+import { paperLink } from '@/lib/publications'
+import { profile } from '@/settings'
 
 interface Props {
   elements: Publication[]
@@ -15,7 +14,8 @@ interface Props {
 
 const { elements, headingLevel: Heading = 'h3', abstracts = true, areas } = Astro.props
 
-const years = [...new Set(elements.map(getYear))]
+const authorList = new Intl.ListFormat('en-US')
+const years = [...new Set(elements.map(({ year }) => year))]
 ---
 
 <div class="papers">
@@ -23,12 +23,10 @@ const years = [...new Set(elements.map(getYear))]
     <section class="papers-year" data-papers-year>
       <Heading class="papers-year-label">{year}</Heading>
       <ul>
-        {elements.filter((paper) => getYear(paper) === year).map((paper) => {
+        {elements.filter((paper) => paper.year === year).map((paper) => {
           const doi = paper.doi && `https://doi.org/${paper.doi}`
           const arxiv = paper.arxiv && `https://arxiv.org/abs/${paper.arxiv}`
-          const link = getLink(paper) || doi || arxiv
-          const venue = getVenue(paper)
-          const abstract = abstracts ? cleanAbstract(paper.abstract) : ''
+          const link = paperLink(paper)
           return (
             <li class="paper" data-areas={areas?.[paper.key]?.join('|')}>
               <p class="paper-title">
@@ -36,16 +34,18 @@ const years = [...new Set(elements.map(getYear))]
                   ? <a href={link} target="_blank" rel="noopener noreferrer">{paper.title}</a>
                   : paper.title}
               </p>
-              <p class="paper-meta"><Authors authors={paper.authors} /></p>
               <p class="paper-meta">
-                {venue && <em>{venue}</em>}
+                {authorList.formatToParts(paper.authors).map(({ value }) => (value === profile.fullName ? <strong>{value}</strong> : value))}
+              </p>
+              <p class="paper-meta">
+                {paper.venue && <em>{paper.venue}</em>}
                 {doi && <a href={doi} target="_blank" rel="noopener noreferrer" aria-label={`DOI of ${paper.title}`}>DOI</a>}
                 {arxiv && <a href={arxiv} target="_blank" rel="noopener noreferrer" aria-label={`arXiv page of ${paper.title}`}>arXiv</a>}
               </p>
-              {abstract && (
+              {abstracts && paper.abstract && (
                 <details class="fold paper-abstract">
                   <summary>Abstract</summary>
-                  <p>{abstract}</p>
+                  <p>{paper.abstract}</p>
                 </details>
               )}
             </li>

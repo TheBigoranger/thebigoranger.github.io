@@ -88,16 +88,16 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
     </svg>
     <figcaption>
       <p class="invite" data-live-only hidden>Drag the leader or any agent.</p>
+      <p class="playback" data-live-only hidden>
+        <button type="button" class="btn btn-sm btn-outline" data-run>Pause</button>
+        <button type="button" class="btn btn-sm btn-outline" data-reset>Reset</button>
+      </p>
       <ul>
         <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M0-7 7 0 0 7-7 0Z" class="key-open" /></svg>Leader</li>
         <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5" class="key-full" /></svg>Agent</li>
         <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5" class="key-open" /></svg>Steered by the barrier</li>
         <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="4" class="key-full" /><circle r="7.5" class="key-ring" /></svg>At the speed limit</li>
       </ul>
-      <p class="playback" data-live-only hidden>
-        <button type="button" class="btn btn-sm btn-outline" data-run>Pause</button>
-        <button type="button" class="btn btn-sm btn-outline" data-reset>Reset</button>
-      </p>
       <slot />
     </figcaption>
   </figure>
@@ -192,14 +192,6 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
 </script>
 
 <style>
-  .formation {
-    --agent-open: #ffffff;
-  }
-
-  :global([data-theme="dark"]) .formation {
-    --agent-open: var(--field);
-  }
-
   .var {
     font-family: KaTeX_Math, "Times New Roman", serif;
     font-size: 1.12em;
@@ -272,13 +264,13 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
   }
 
   .agent.filtered .dot {
-    fill: var(--agent-open);
+    fill: var(--field-open);
     stroke: var(--field-ink);
     stroke-width: 0.06;
   }
 
   .leader .dot {
-    fill: var(--agent-open);
+    fill: var(--field-open);
     stroke: var(--field-ink);
     stroke-width: 0.075;
   }
@@ -307,11 +299,11 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
   }
 
   .stage figcaption {
-    align-items: baseline;
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
     font-size: 0.95rem;
-    gap: 0.25rem 1.5rem;
+    gap: 0.5rem 1.5rem;
   }
 
   .invite {
@@ -319,6 +311,7 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
   }
 
   .stage ul {
+    flex-basis: 100%;
     color: color-mix(in oklab, var(--field-ink) 85%, var(--field));
     display: flex;
     flex-wrap: wrap;
@@ -340,7 +333,7 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
   }
 
   .stage .key-open {
-    fill: var(--agent-open);
+    fill: var(--field-open);
     stroke: var(--field-ink);
     stroke-width: 1.8;
   }

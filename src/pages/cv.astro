@@ -1,32 +1,26 @@
 ---
 import Layout from '@/layouts/Layout.astro'
-import {
-  experiences,
-  education,
-  skills,
-  publications,
-  presentations,
-} from '../data/cv'
+import { education, experiences, presentations, skills } from '@/data/cv_plain'
 
 import TimeTrack from '@/components/ui/TimeTrack.astro'
 import type { Presentation } from '@/types/cv'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
-import { sortPublicationsNewToOld } from '@/lib/publications'
-import { byNewest, yearAxis } from '@/lib/time-axis'
+import { publications } from '@/lib/publications'
+import { cvPdfUrl } from '@/settings'
+import { sortByPeriod } from '@/lib/dates'
+import { yearAxis } from '@/lib/time-axis'
 import { inlineMath } from '@/lib/utils'
 
-const cvPdfUrl = '/CV_YichengXu.pdf'
 
-const orderedExperiences = [...experiences].sort(byNewest)
-const orderedEducations = [...education].sort(byNewest)
-const orderedPresentations: Presentation[] = [...presentations].sort(byNewest)
-const orderedPublications = sortPublicationsNewToOld(publications)
+const orderedExperiences = sortByPeriod(experiences, 'end')
+const orderedEducations = sortByPeriod(education, 'end')
+const orderedPresentations: Presentation[] = sortByPeriod(presentations, 'end')
 const axis = yearAxis([...experiences, ...education, ...presentations].map((item) => item.time))
 
 const sections = [
   { id: 'education', title: 'Education', shown: orderedEducations.length > 0 },
   { id: 'experiences', title: 'Experiences', shown: orderedExperiences.length > 0 },
-  { id: 'publications', title: 'Publications', shown: orderedPublications.length > 0 },
+  { id: 'publications', title: 'Publications', shown: publications.length > 0 },
   { id: 'presentations', title: 'Presentations & Conferences', shown: orderedPresentations.length > 0 },
   { id: 'skills', title: 'Skills', shown: skills.length > 0 },
 ].filter((section) => section.shown)
@@ -87,10 +81,10 @@ const sections = [
         </section>
       )}
 
-      {orderedPublications.length > 0 && (
+      {publications.length > 0 && (
         <section id="publications">
           <h2>Publications</h2>
-          <PublicationsList elements={orderedPublications} abstracts={false} />
+          <PublicationsList elements={publications} abstracts={false} />
         </section>
       )}
 

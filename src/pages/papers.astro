@@ -1,12 +1,10 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
-import { publications } from '@/data/cv'
-import { sortPublicationsNewToOld } from '@/lib/publications'
+import { publications as papers } from '@/lib/publications'
 import { evidenceFor } from '@/lib/research-evidence'
 import { profile } from '@/settings'
 
-const papers = sortPublicationsNewToOld(publications)
 const filters = profile.research_areas.map(({ title, field }) => ({
   title,
   field,
