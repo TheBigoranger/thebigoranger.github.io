@@ -140,12 +140,52 @@ test("blog routes lock light mode and restore the saved preference after navigat
   await page.goto("/blog/1/");
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator('[data-toggle-theme]')).toHaveCount(0);
+  await expect(page.locator(".theme-controller")).toHaveCount(0);
 
   if (isMobile) await page.getByLabel("Open navigation").click();
   await page.getByRole("link", { name: "Home", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("the dark mode choice survives navigation and a reload", async ({ page, isMobile }) => {
+  const html = page.locator("html");
+  const toggle = page.getByLabel("Dark mode");
+  await page.goto("/");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await toggle.click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+
+  if (isMobile) await page.getByLabel("Open navigation").click();
+  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await expect(page).toHaveURL(/\/research\/?$/);
+  await expect(html).toHaveAttribute("data-theme", "dark");
+
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(toggle).toBeChecked();
+  await toggle.click();
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "light");
+});
+
+test("social links have names and working targets", async ({ page }) => {
+  await page.goto("/");
+  const links = page.locator("main").getByRole("link");
+  await expect(links.and(page.getByLabel("Email"))).toHaveAttribute("href", /^mailto:[^\s@${}]+@[^\s@${}]+$/);
+  for (const name of ["GitHub", "LinkedIn", "Google Scholar", "ORCID"]) {
+    await expect(links.and(page.getByLabel(name, { exact: true }))).toHaveAttribute("href", /^https:\/\//);
+  }
+});
+
+test("selecting a model shows its details and downloads", async ({ page }) => {
+  await page.goto("/project/3d-models/");
+  await page.getByRole("button", { name: "snowboard_vise.STL" }).click();
+  const details = page.getByRole("region", { name: "Model details" });
+  await expect(details.getByRole("heading", { name: "Snowboard Vise" })).toBeVisible();
+  await expect(details.getByRole("link", { name: "Download" })).toHaveAttribute("href", /snowboard_vise\.STL$/);
+  await expect(details.getByRole("link", { name: "SLDPRT" })).toHaveAttribute("href", /snowboard_vise\.SLDPRT$/);
+  await expect(details.getByRole("link", { name: "Printables" })).toBeVisible();
 });
 
 test("blog index renders an open article stream with full metadata", async ({ page }) => {

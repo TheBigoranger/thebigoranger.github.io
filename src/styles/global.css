@@ -4,7 +4,7 @@
 @plugin "@tailwindcss/typography";
 
 @plugin "daisyui" {
-    themes: all;
+    themes: light --default, dark;
 }
 
 .equation-anchor {

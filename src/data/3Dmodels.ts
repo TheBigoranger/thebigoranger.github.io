@@ -1,25 +1,17 @@
-// src/data/3Dmodels.ts
-
 export type ModelLink = {
   label: string
   url: string
 }
 
-/**
- * Extendable metadata type:
- * - built-in fields below
- * - you can add arbitrary extra fields per model (future-proof)
- */
 export type ModelMeta = {
-  /** Base name only — no extension */
+  /** Base name only, no extension */
   name: string
   title?: string
-  description: string
+  description?: string
   modelLinks?: ModelLink[]
-
-  /** Used for grouping in the left sidebar. If missing -> "Others" */
+  /** Sidebar group. Models without one go under "Others". */
   tag?: string
-} & Record<string, unknown>
+}
 
 export const modelsMeta: ModelMeta[] = [
   {
@@ -37,7 +29,7 @@ export const modelsMeta: ModelMeta[] = [
     title: "Front plate for the board game Terraforming Mars",
     tag: "Board Game",
     description:
-      "A compact vise designed for snowboard tuning and waxing. Clamps securely to standard workbenches.",
+      "Front plate of a player mat organizer for the board game Terraforming Mars.",
     modelLinks: [
       { label: "Printables", url: "https://www.printables.com/model/1521160-terraforming-mars-player-mat-organizer-for-smaller/files" },
     ],

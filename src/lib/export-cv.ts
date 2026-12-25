@@ -14,68 +14,19 @@ import {
   profileHeadline,
   headerContacts,
 } from "../data/cv_plain";
-
-// ======================
-// Date parsing + sorting
-// ======================
-
-const MONTH_INDEX: Record<string, number> = {
-  jan: 1,
-  feb: 2,
-  mar: 3,
-  apr: 4,
-  may: 5,
-  jun: 6,
-  jul: 7,
-  aug: 8,
-  sep: 9,
-  oct: 10,
-  nov: 11,
-  dec: 12,
-};
-
-function parseStartMonthIndex(time: string): number {
-  const re = /([A-Za-z]{3,9})\s+(\d{4})/;
-  const m = time?.match(re);
-  if (!m) return 0;
-
-  const monthKey = m[1].slice(0, 3).toLowerCase();
-  const month = MONTH_INDEX[monthKey] ?? 1;
-  const year = parseInt(m[2], 10) || 0;
-
-  return year * 12 + month;
-}
-
-const sortByTimeDescending = <T extends { time: string }>(arr: T[]): T[] =>
-  arr
-    .slice()
-    .sort((a, b) => parseStartMonthIndex(b.time) - parseStartMonthIndex(a.time));
+import { sortByPeriod } from "./dates";
 
 // ======================
 // Dynamic experience grouping by tag
 // ======================
 
-type ExperienceLike = { time: string; tag?: string };
-
-function slugifyTag(tag: unknown): string {
-  const raw = String(tag ?? "").trim().toLowerCase();
-  const slug = raw.replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-  return slug || "untagged";
+function slugifyTag(tag: string): string {
+  return tag.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "untagged";
 }
 
-function groupExperiencesByTag<T extends ExperienceLike>(items: T[]) {
-  const buckets: Record<string, T[]> = {};
-
-  for (const e of items ?? []) {
-    const key = `${slugifyTag((e as any).tag)}Experiences`;
-    (buckets[key] ??= []).push(e);
-  }
-
-  for (const key of Object.keys(buckets)) {
-    buckets[key] = sortByTimeDescending(buckets[key]);
-  }
-
-  return buckets;
+/** { academicExperiences: [...], workExperiences: [...] }, one key for each tag. */
+function groupExperiencesByTag<T extends { tag?: string }>(items: T[]) {
+  return Object.groupBy(items, ({ tag }) => `${slugifyTag(tag ?? "")}Experiences`);
 }
 
 // ======================
@@ -115,31 +66,22 @@ if (!fs.existsSync(targetDir)) {
   throw new Error(`Target directory does not exist: ${targetDir}`);
 }
 
-/** Replace root-owned targets in a world-writable dir (common on this server). */
-function writeFileReplacing(path: string, content: string) {
-  try {
-    fs.unlinkSync(path);
-  } catch {
-    /* missing or not deletable */
-  }
-  fs.writeFileSync(path, content, "utf-8");
-}
-
-function copyFileReplacing(source: string, target: string) {
+/** Write a file, first unlinking a root-owned copy in a world-writable dir (common on this server). */
+function replaceFile(target: string, content: string | Buffer) {
   try {
     fs.unlinkSync(target);
   } catch {
     /* missing or not deletable */
   }
-  fs.copyFileSync(source, target);
+  fs.writeFileSync(target, content);
 }
 
 // ======================
 // Build sorted cv_plain.json
 // ======================
 
-const experiencesSorted = sortByTimeDescending(experiences as any[]);
-const experienceSections = groupExperiencesByTag(experiencesSorted as any[]);
+const experiencesSorted = sortByPeriod(experiences, "start");
+const experienceSections = groupExperiencesByTag(experiencesSorted);
 
 const cvData = {
   // keep legacy field
@@ -148,8 +90,8 @@ const cvData = {
   // dynamic sections like academicExperiences/workExperiences/...
   ...experienceSections,
 
-  education: sortByTimeDescending(education),
-  presentations: sortByTimeDescending(presentations),
+  education: sortByPeriod(education, "start"),
+  presentations: sortByPeriod(presentations, "start"),
   skills,
   selfDescription,
   links,
@@ -161,27 +103,20 @@ const cvData = {
 };
 
 const jsonPath = path.join(targetDir, "cv_plain.json");
-writeFileReplacing(jsonPath, JSON.stringify(cvData, null, 2));
+replaceFile(jsonPath, JSON.stringify(cvData, null, 2));
 console.log(`Wrote cv_plain.json to: ${jsonPath}`);
 
 // ======================
-// ✅ Restore links.tex output
+// links.tex
 // ======================
 
 const linksTexPath = path.join(targetDir, "links.tex");
 
-const linksTex = (links ?? [])
-  .map((l: any) => {
-    const url = escapeLatexUrl(String(l.url ?? "").trim());
-    const text = escapeLatexText(String(l.text ?? "").trim());
-    if (!url || !text) return "";
-    return `\\LinkAdd{${url}}{${text}}`;
-  })
-  .filter(Boolean)
-  .join("\n")
-  .concat("\n");
+const linksTex = links
+  .map(({ url, text }) => `\\LinkAdd{${escapeLatexUrl(url.trim())}}{${escapeLatexText(text.trim())}}\n`)
+  .join("");
 
-writeFileReplacing(linksTexPath, linksTex);
+replaceFile(linksTexPath, linksTex);
 console.log(`Wrote links.tex to: ${linksTexPath}`);
 
 // ======================
@@ -196,7 +131,7 @@ if (!fs.existsSync(bibSource)) {
   throw new Error(`Mypaper.bib not found at: ${bibSource}`);
 }
 
-copyFileReplacing(bibSource, bibTarget);
+replaceFile(bibTarget, fs.readFileSync(bibSource));
 console.log(`Copied Mypaper.bib → ${bibTarget}`);
 
 console.log("Export complete: cv_plain.json + links.tex + Mypaper.bib");
