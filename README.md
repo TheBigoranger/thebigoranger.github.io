@@ -8,7 +8,7 @@ Personal academic website for **Yicheng Xu** (Ph.D. student, UC Irvine), built w
 
 - **Astro 6** (static site) + **React** islands
 - **Tailwind CSS 4** + **DaisyUI**
-- **Three.js** / `@react-three/fiber` for the 3D model browser
+- **three-cad-viewer** (Three.js) for the 3D model browser: measuring, sections, fixed origin
 - **KaTeX** for math on pages
 - BibTeX parsing via `@retorquere/bibtex-parser`
 - Deployed to **GitHub Pages** (`main` → Actions)

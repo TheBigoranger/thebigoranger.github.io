@@ -19,8 +19,6 @@
     "@astrojs/react": "^7.1.11",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@retorquere/bibtex-parser": "^13.0.15",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
@@ -33,13 +31,15 @@
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "theme-change": "^3.0.4",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "three-cad-viewer": "^5.2.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/markdown-remark": "^7.4.0",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/typography": "^0.5.20",
+    "@types/three": "^0.187.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
     "tsx": "^4.23.16",

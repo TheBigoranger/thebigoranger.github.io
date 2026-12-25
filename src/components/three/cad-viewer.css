@@ -1,0 +1,29 @@
+/*
+ * The page has its own toolbar, so the toolbar and side panel of
+ * three-cad-viewer stay hidden. The measurement panel, the status line, the
+ * selection filter, and the orientation marker come from the library.
+ */
+.cad-viewer .tcv_cad_toolbar,
+.cad-viewer .tcv_cad_navigation {
+  display: none !important; /* the library sets display inline */
+}
+
+.cad-viewer .tcv_cad_viewer,
+.cad-viewer .tcv_cad_view,
+.cad-viewer .tcv_cad_view_glass {
+  margin: 0;
+  left: 0;
+}
+
+.cad-viewer .tcv_filter_menu {
+  top: 8px;
+  right: 12px;
+}
+
+/* The library is written for a full-page app: undo its rules for the body. */
+body {
+  overflow: visible;
+  -webkit-user-select: auto;
+  user-select: auto;
+  background-color: transparent;
+}

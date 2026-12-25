@@ -75,21 +75,58 @@ test("project routes isolate Three.js and format loaders stay lazy", async ({ pa
   page.on("request", (request) => requests.push(request.url()));
 
   await page.goto("/project/", { waitUntil: "networkidle" });
-  expect(requests.some((url) => /ModelBrowser|STLModel|FBXModel|GLBModel/.test(url))).toBeFalsy();
+  expect(requests.some((url) => /ModelBrowser|CadViewer|STLModel|FBXModel|GLBModel/.test(url))).toBeFalsy();
 
   requests.length = 0;
   await page.goto("/project/grid-lmia/", { waitUntil: "networkidle" });
-  expect(requests.some((url) => /ModelBrowser|STLModel|FBXModel|GLBModel/.test(url))).toBeFalsy();
+  expect(requests.some((url) => /ModelBrowser|CadViewer|STLModel|FBXModel|GLBModel/.test(url))).toBeFalsy();
 
   requests.length = 0;
   await page.goto("/project/3d-models/", { waitUntil: "networkidle" });
   expect(requests.some((url) => /ModelBrowser/.test(url))).toBeTruthy();
-  expect(requests.some((url) => /STLModel|OBJModel|PLYModel|FBXModel|GLBModel/.test(url))).toBeFalsy();
+  expect(requests.some((url) => /CadViewer|STLModel|OBJModel|PLYModel|FBXModel|GLBModel/.test(url))).toBeFalsy();
 
   await page.getByRole("button", { name: "snowboard_vise.STL" }).click();
   await expect(page.locator("canvas")).toBeVisible();
   await expect.poll(() => requests.some((url) => /STLModel/.test(url))).toBeTruthy();
   expect(requests.some((url) => /OBJModel|PLYModel|FBXModel|GLBModel/.test(url))).toBeFalsy();
+});
+
+test("the CAD viewer reports the size of a picked face and recovers from a failed load", async ({ page, isMobile }) => {
+  await page.goto("/project/3d-models/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "snowboard_vise.STL" }).click();
+  const viewer = page.locator(".cad-viewer[data-status=ready]");
+  await expect(viewer).toBeVisible();
+
+  // The library's stylesheet must not lock the page.
+  await page.evaluate(() => window.scrollTo(0, 300));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect(page.locator("body")).toHaveCSS("overflow", "visible");
+  await expect(page.locator("body")).toHaveCSS("user-select", "auto");
+
+  await page.getByRole("button", { name: "Properties", exact: true }).click();
+  await page.getByRole("button", { name: "Front", exact: true }).click();
+  await viewer.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const box = (await viewer.boundingBox())!;
+  const panel = page.getByText("Properties (mesh based)");
+  // The part has many cut-outs, so go down one of its solid ribs.
+  await expect(async () => {
+    for (const y of [0.42, 0.44, 0.46, 0.48, 0.5]) {
+      const [px, py] = [box.x + box.width * 0.3, box.y + box.height * y];
+      if (isMobile) await page.touchscreen.tap(px, py);
+      else await page.mouse.click(px, py);
+      await page.waitForTimeout(300);
+      if (await panel.isVisible()) return;
+    }
+    throw new Error("Nothing was picked");
+  }).toPass({ timeout: 20_000 });
+
+  await page.route("**/TM_FrontPlate.STL", (route) => route.abort());
+  await page.getByRole("button", { name: "TM_FrontPlate.STL" }).click();
+  await expect(page.getByText("This model could not be loaded.")).toBeVisible();
+  await page.unroute("**/TM_FrontPlate.STL");
+  await page.getByRole("button", { name: "Retry model" }).click();
+  await expect(viewer).toBeVisible();
 });
 
 test("navigation exposes an active page on desktop and mobile", async ({ page, isMobile }) => {

@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
+import { BoxGeometry, CylinderGeometry } from "three";
+import {
+  EDGE,
+  FACE,
+  buildCadModel,
+  centerTriangles,
+} from "../src/components/three/cad-topology.ts";
+
+const soup = (geometry) => geometry.toNonIndexed().getAttribute("position").array;
+const count = (list, type) => [...list].filter((value) => value === type).length;
+
+function volume({ vertices, triangles }) {
+  const p = (i) => vertices.subarray(triangles[i] * 3, triangles[i] * 3 + 3);
+  let sum = 0;
+  for (let i = 0; i < triangles.length; i += 3) {
+    const [a, b, c] = [p(i), p(i + 1), p(i + 2)];
+    sum +=
+      a[0] * (b[1] * c[2] - b[2] * c[1]) +
+      a[1] * (b[2] * c[0] - b[0] * c[2]) +
+      a[2] * (b[0] * c[1] - b[1] * c[0]);
+  }
+  return sum / 6;
+}
+
+test("a box becomes six planes, twelve lines, and eight corners", () => {
+  const { shape, closed } = buildCadModel(soup(new BoxGeometry(10, 20, 30)));
+  assert.equal(closed, true);
+  assert.deepEqual([...shape.face_types], Array(6).fill(FACE.plane));
+  assert.deepEqual([...shape.triangles_per_face], Array(6).fill(2));
+  assert.deepEqual([...shape.edge_types], Array(12).fill(EDGE.line));
+  assert.equal(shape.obj_vertices.length / 3, 8);
+});
+
+test("a tessellated cylinder becomes one curved face, two caps, and two circles", () => {
+  const { shape } = buildCadModel(soup(new CylinderGeometry(5, 5, 12, 48)));
+  assert.equal(count(shape.face_types, FACE.cylinder), 1);
+  assert.equal(count(shape.face_types, FACE.plane), 2);
+  assert.deepEqual([...shape.edge_types], [EDGE.circle, EDGE.circle]);
+});
+
+test("a hexagonal prism keeps its flat sides", () => {
+  const { shape } = buildCadModel(soup(new CylinderGeometry(5, 5, 12, 6)));
+  assert.deepEqual([...shape.face_types], Array(8).fill(FACE.plane));
+  assert.deepEqual([...shape.edge_types], Array(18).fill(EDGE.line));
+});
+
+test("an open mesh is reported, and an empty one is rejected", () => {
+  assert.equal(buildCadModel([0, 0, 0, 1, 0, 0, 0, 1, 0]).closed, false);
+  assert.throws(() => buildCadModel([]), /no triangles/);
+});
+
+for (const [name, size] of [
+  ["snowboard_vise", [218.0487, 200, 18]],
+  ["TM_FrontPlate", [220, 160, 3]],
+  ["TM_BasePlate_half", [224, 85.5, 4]],
+]) {
+  test(`${name}.STL keeps its size and volume and is centred on 0,0,0`, async () => {
+    const file = await readFile(new URL(`../public/3Dmodels/${name}.STL`, import.meta.url));
+    const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+    const positions = centerTriangles(
+      new STLLoader().parse(buffer).getAttribute("position").array,
+    );
+    const { shape, bounds, closed } = buildCadModel(positions);
+    size.forEach((expected, axis) => {
+      assert.ok(Math.abs(bounds.max[axis] - bounds.min[axis] - expected) < 1e-3);
+      assert.ok(Math.abs(bounds.max[axis] + bounds.min[axis]) < 1e-3);
+    });
+    const raw = volume({ vertices: positions, triangles: positions.map((_, i) => i).slice(0, positions.length / 3) });
+    assert.ok(Math.abs(volume(shape) / raw - 1) < 1e-5);
+    assert.equal(closed, true);
+    assert.equal([...shape.triangles_per_face].reduce((a, b) => a + b, 0), shape.triangles.length / 3);
+  });
+}
