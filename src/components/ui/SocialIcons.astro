@@ -1,6 +1,10 @@
 ---
 import { Icon } from 'astro-icon/components'
+import { getLocale } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
 import { social } from '@/settings'
+
+const t = common[getLocale(Astro.currentLocale)]
 ---
 
 <ul class="social-icons -mx-2.5 flex flex-wrap gap-1">
@@ -9,7 +13,7 @@ import { social } from '@/settings'
       <a
         class="btn btn-square btn-ghost"
         href={href}
-        aria-label={label}
+        aria-label={href.startsWith('mailto:') ? t.email : label}
         target={href.startsWith('http') ? '_blank' : undefined}
         rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
       >

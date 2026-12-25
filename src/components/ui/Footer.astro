@@ -1,19 +1,29 @@
 ---
+import { getLocale } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
 import { profile, social } from '../../settings'
 import SocialIcons from './SocialIcons.astro'
 
 const { fullName } = profile
 const email = social.find(({ href }) => href.startsWith('mailto:'))!.href
+
+const t = common[getLocale(Astro.currentLocale)].footer
+const creditLinks = new Map([
+  ['{template}', { text: 'Astro Academia', href: 'https://github.com/maiobarbero/astro_academia' }],
+  ['{author}', { text: 'Matteo Barbero', href: 'http://maiobarbero.dev' }],
+])
+const credit = t.credit.split(/(\{\w+\})/).map((part) => creditLinks.get(part) ?? part)
 ---
 
 <footer class="site-footer">
   <div class="wrap site-footer-row">
     <a class="site-footer-mail" href={email}>{email.replace('mailto:', '')}</a>
     <SocialIcons />
-    <p>© {new Date().getFullYear()} {fullName}. All rights reserved.</p>
+    <p>{t.copyright(new Date().getFullYear(), fullName)}</p>
     <p>
-      Built with <a href="https://github.com/maiobarbero/astro_academia" target="_blank" rel="noopener noreferrer">Astro Academia</a>{' '}
-      by <a href="http://maiobarbero.dev" target="_blank" rel="noopener noreferrer">Matteo Barbero</a>
+      {credit.map((part) =>
+        typeof part === 'string' ? part : <a href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a>
+      )}
     </p>
   </div>
 </footer>

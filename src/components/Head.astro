@@ -1,5 +1,7 @@
 ---
 import {template} from '@/settings'
+import AlternateLinks from './i18n/AlternateLinks.astro'
+import { getLocale, OG_LOCALE } from '@/i18n/locales'
 import fontURL from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url'
 interface Props {
 	title: string
@@ -31,6 +33,7 @@ const imageURL = new URL(image, Astro.site ?? Astro.url)
 
 <!-- Canonical URL -->
 <link rel='canonical' href={canonicalURL} />
+<AlternateLinks />
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
@@ -39,6 +42,7 @@ const imageURL = new URL(image, Astro.site ?? Astro.url)
 
 <!-- Open Graph / Facebook -->
 <meta property='og:type' content={type} />
+<meta property='og:locale' content={OG_LOCALE[getLocale(Astro.currentLocale)]} />
 <meta property='og:url' content={Astro.url} />
 <meta property='og:title' content={title} />
 <meta property='og:description' content={description} />

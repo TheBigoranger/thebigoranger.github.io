@@ -6,7 +6,9 @@ import { ClientRouter } from 'astro:transitions'
 import Footer from '../components/ui/Footer.astro'
 import Head from '../components/Head.astro'
 import Navbar from '../components/ui/Navbar.astro'
-import { seo, template } from '../settings'
+import { getSeo } from '@/i18n/data/settings'
+import { getLocale, HTML_LANG } from '@/i18n/locales'
+import { template } from '../settings'
 import profilePicture from '@/assets/Yicheng Xu.jpg'
 
 type Props = {
@@ -16,6 +18,9 @@ type Props = {
 	type?: 'website' | 'article'
 	variant?: 'default' | 'blog'
 }
+
+const locale = getLocale(Astro.currentLocale)
+const seo = getSeo(locale)
 
 const {
 	title = seo.title,
@@ -28,7 +33,7 @@ const {
 const isBlog = variant === 'blog'
 ---
 <!doctype html>
-<html lang='en'>
+<html lang={HTML_LANG[locale]}>
 	<head>
 		{template.transitions && <ClientRouter /> }
 

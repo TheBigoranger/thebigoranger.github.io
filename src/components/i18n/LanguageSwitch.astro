@@ -2,11 +2,6 @@
 import { getLocale, HTML_LANG, localizePath, otherLocale } from "@/i18n/locales";
 import { common } from "@/i18n/messages/common";
 
-interface Props {
-  class?: string;
-}
-
-const { class: className } = Astro.props;
 const locale = getLocale(Astro.currentLocale);
 const target = otherLocale(locale);
 const { text, label } = common[locale].languageSwitch;
@@ -14,7 +9,7 @@ const { text, label } = common[locale].languageSwitch;
 
 {/* A full reload, because ClientRouter does not rerun inline scripts that both pages share. */}
 <a
-  class:list={["btn btn-ghost btn-sm", className]}
+  class="btn btn-ghost h-11 px-1.5"
   href={localizePath(Astro.url.pathname, target)}
   hreflang={HTML_LANG[target]}
   lang={HTML_LANG[target]}

@@ -1,7 +1,10 @@
 ---
 import { profile, template } from '@/settings'
-import { getCollection } from 'astro:content'
 import { Icon } from 'astro-icon/components'
+import LanguageSwitch from '@/components/i18n/LanguageSwitch.astro'
+import { getLocale, localizePath } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
+import { getPosts } from '@/i18n/posts'
 import DarkLightController from './DarkLightController.astro'
 
 interface Props {
@@ -10,40 +13,44 @@ interface Props {
 }
 
 const { themeToggle = true } = Astro.props
-const isBlogPopulated = await getCollection('blog').then((collection) => collection.length > 0)
+const locale = getLocale(Astro.currentLocale)
+const t = common[locale]
+const isBlogPopulated = (await getPosts(locale)).length > 0
 
-const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/'
+// The English path, so that `match` works in both languages.
+const pathname = localizePath(Astro.url.pathname, 'en').replace(/\/+$/, '') || '/'
 const links = [
-  { href: `${template.base}/`, label: 'Home', match: '/' },
-  { href: `${template.base}/research`, label: 'Research', match: '/research' },
-  { href: `${template.base}/papers`, label: 'Papers', match: '/papers' },
-  { href: `${template.base}/cv`, label: 'CV', match: '/cv' },
-  { href: `${template.base}/project`, label: 'Projects', match: '/project' },
+  { path: '/', label: t.nav.home, match: '/' },
+  { path: '/research', label: t.nav.research, match: '/research' },
+  { path: '/papers', label: t.nav.papers, match: '/papers' },
+  { path: '/cv', label: t.nav.cv, match: '/cv' },
+  { path: '/project', label: t.nav.projects, match: '/project' },
 ]
 if (isBlogPopulated) {
-  links.push({ href: `${template.base}/blog/1`, label: 'Blog', match: '/blog' })
+  links.push({ path: '/blog/1', label: t.nav.blog, match: '/blog' })
 }
 const isActive = (match: string) =>
   match === '/' ? pathname === '/' : pathname === match || pathname.startsWith(`${match}/`)
 ---
 
 <header class="site-header">
-  <a class="skip-link" href="#content">Skip to content</a>
+  <a class="skip-link" href="#content">{t.skipToContent}</a>
   <div class="wrap site-header-row">
     <p class="site-name">{profile.fullName}</p>
     <!-- A popover on phones, a plain row from 48rem up. It works without JavaScript. -->
-    <nav id="site-nav" class="site-nav" aria-label="Main" popover>
+    <nav id="site-nav" class="site-nav" aria-label={t.navigationLabel} popover>
       <ul>
         {links.map((link) => (
           <li>
-            <a href={link.href} aria-current={isActive(link.match) ? 'page' : undefined}>{link.label}</a>
+            <a href={`${template.base}${localizePath(link.path, locale)}`} aria-current={isActive(link.match) ? 'page' : undefined}>{link.label}</a>
           </li>
         ))}
       </ul>
     </nav>
     <div class="site-header-tools">
+      <LanguageSwitch />
       {themeToggle && <DarkLightController />}
-      <button type="button" class="nav-trigger btn btn-square btn-ghost" popovertarget="site-nav" aria-label="Open navigation">
+      <button type="button" class="nav-trigger btn btn-square btn-ghost" popovertarget="site-nav" aria-label={t.openNavigation}>
         <Icon name="heroicons:bars-3" class="size-6" />
       </button>
     </div>

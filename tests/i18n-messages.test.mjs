@@ -13,6 +13,9 @@ function leaves(value, path = []) {
   return Object.entries(value).flatMap(([key, child]) => leaves(child, [...path, key]));
 }
 
+const placeholders = (entries) =>
+  entries.map(([path, text]) => [path, (text.match(/\{\w+\}/g) ?? []).sort()]).sort();
+
 test("every dictionary is complete in Chinese", async () => {
   const files = (await readdir(directory)).filter((file) => file.endsWith(".ts"));
   assert.ok(files.length > 0, "no message files found");
@@ -31,6 +34,7 @@ test("every dictionary is complete in Chinese", async () => {
         leaves(en).map(([path]) => path).sort(),
         `${file}: keys differ`,
       );
+      assert.deepEqual(placeholders(chinese), placeholders(leaves(en)), `${file}: placeholders differ`);
       for (const [path, text] of chinese) {
         known.add(path);
         assert.ok(typeof text === "string" && text.trim(), `${file}: ${path} is empty`);
