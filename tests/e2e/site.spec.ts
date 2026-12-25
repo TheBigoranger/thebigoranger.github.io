@@ -31,7 +31,7 @@ test("primary routes render without browser errors", async ({ page }) => {
 test("equation references navigate to stable anchors", async ({ page }) => {
   await page.goto("/blog/some-math-facts-algebra/");
   const reference = page.locator('a[href="#eq-cone-normal"]').first();
-  const targetTag = page.locator("#eq-cone-normal .katex-html > .tag");
+  const targetTag = page.locator("#eq-cone-normal .katex-html > .katex-tag");
   await expect(reference).toHaveText(await targetTag.innerText());
   await reference.click();
   await expect(page).toHaveURL(/#eq-cone-normal$/);
@@ -41,8 +41,8 @@ test("equation references navigate to stable anchors", async ({ page }) => {
 test("long GriD-LMIA equations keep their tags after the formula", async ({ page }) => {
   await page.goto("/blog/introducing-grid-lmia/");
   const equation = page.locator("#eq-pd-lmi-problem");
-  const tag = equation.locator(".katex-html > .tag");
-  const formulaRows = equation.locator(".katex-html > .base");
+  const tag = equation.locator(".katex-html > .katex-tag");
+  const formulaRows = equation.locator(".katex-html > .katex-base");
   await expect(tag).toHaveText("(1)");
   const tagBox = await tag.boundingBox();
   expect(tagBox).not.toBeNull();
@@ -143,7 +143,7 @@ test("article and table of contents share numbered stable anchors", async ({ pag
   await expect(page).toHaveURL(new RegExp(`#${headingId}$`));
 
   const equationReference = page.locator('a[href="#eq-cone-normal"]').first();
-  const equationTag = page.locator("#eq-cone-normal .katex-html > .tag");
+  const equationTag = page.locator("#eq-cone-normal .katex-html > .katex-tag");
   await expect(equationReference).toHaveText(await equationTag.innerText());
 });
 
