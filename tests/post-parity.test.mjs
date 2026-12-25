@@ -76,6 +76,16 @@ test("a faithful translation has no problems", async () => {
   assert.deepEqual(await comparePosts(english, chinese), []);
 });
 
+test("the words inside \\text{} of a formula may be translated", async () => {
+  const formula = (words) => `K^* = y\n\\quad\\text{${words}}`;
+  const [en, zh] = [[english, "is stable"], [chinese, "是稳定的"]].map(([post, words]) =>
+    post.replace("K^* = y", () => formula(words)),
+  );
+  assert.deepEqual(await comparePosts(en, zh), []);
+  const renamed = zh.replace("\\text{", "\\textbf{");
+  assert.match((await comparePosts(en, renamed)).join(), /display math/);
+});
+
 for (const [name, from, to, problem] of [
   ["display equation changed", "K^* = y\n", "K^* = z\n", /display math.*= z/s],
   ["inline math missing", " $x$ ", " ", /inline math.*"x"/],

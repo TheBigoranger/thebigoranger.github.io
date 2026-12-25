@@ -11,9 +11,14 @@ function toTimestamp(value: string): number {
   return MONTH_YEAR.test(value) ? Date.parse(value) : 0;
 }
 
-/** Split "Sep 2021 - Dec 2026" into timestamps. A single date is both start and end. */
+/** The timestamps of "Sep 2021 - Dec 2026", or the only one of "May 2026". */
+export function periodTimestamps(time: string): number[] {
+  return time.split(" - ").map((part) => toTimestamp(part.trim()));
+}
+
+/** Both edges of a period. A single date is both start and end. */
 export function parsePeriod(time: string): { start: number; end: number } {
-  const parts = time.split(" - ").map((part) => toTimestamp(part.trim()));
+  const parts = periodTimestamps(time);
   return { start: parts[0], end: parts.at(-1)! };
 }
 

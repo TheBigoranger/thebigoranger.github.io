@@ -77,8 +77,8 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
         <div>
           <p class="lead">{grid.summary}</p>
           <p class="link-row links">
-            {/* Documentation, GitHub and paper; the releases are on the project page. */}
-            {grid.links.slice(0, 3).map(({ label, href }) => (
+            {/* The releases are on the project page. */}
+            {grid.links.filter(({ href }) => !href.endsWith('/releases')).map(({ label, href }) => (
               <ExternalLink href={href}>{label}</ExternalLink>
             ))}
           </p>

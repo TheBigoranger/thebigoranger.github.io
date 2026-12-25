@@ -1,6 +1,7 @@
 import { profile, seo } from "../../settings.ts";
 import type { Locale } from "../locales.ts";
 import { chineseText } from "./chinese-text.ts";
+import { organizations } from "./cv.ts";
 
 /** Keyed by `field` in `profile.research_areas`. */
 const researchAreas = {
@@ -31,25 +32,40 @@ const researchAreas = {
   },
 };
 
-export function getProfile(locale: Locale): typeof profile {
-  if (locale === "en") return profile;
+/** The keys below are the full English text, so a change in `src/settings.ts` asks for a new translation. */
+const titles = { "Systems Engineer": "系统工程师" };
+
+const seoTexts = {
+  "Yicheng Xu | Systems Engineer in Control & Optimization":
+    "Yicheng Xu | 控制与优化方向系统工程师",
+  "Research in multi-agent systems, dynamic output feedback, anti-windup control, event-trigger control, distributed optimization, linear parameter varying system and control barrier function.":
+    "研究方向包括多智能体系统、动态输出反馈、抗饱和控制、事件触发控制、分布式优化、线性变参数系统和控制障碍函数。",
+};
+
+export function localizeProfile(english: typeof profile): typeof profile {
   return {
-    ...profile,
-    title: "系统工程师",
-    institute: "Applied Materials（应用材料公司）",
-    research_areas: profile.research_areas.map((area) => ({
+    ...english,
+    title: chineseText(titles, english.title),
+    institute: chineseText(organizations, english.institute),
+    research_areas: english.research_areas.map((area) => ({
       ...area,
       ...chineseText(researchAreas, area.field),
     })),
   };
 }
 
-export function getSeo(locale: Locale): typeof seo {
-  if (locale === "en") return seo;
+export function localizeSeo(english: typeof seo): typeof seo {
   return {
-    ...seo,
-    title: "Yicheng Xu | 控制与优化方向系统工程师",
-    description:
-      "研究方向包括多智能体系统、动态输出反馈、抗饱和控制、事件触发控制、分布式优化、线性变参数系统和控制障碍函数。",
+    ...english,
+    title: chineseText(seoTexts, english.title),
+    description: chineseText(seoTexts, english.description),
   };
+}
+
+export function getProfile(locale: Locale): typeof profile {
+  return locale === "en" ? profile : localizeProfile(profile);
+}
+
+export function getSeo(locale: Locale): typeof seo {
+  return locale === "en" ? seo : localizeSeo(seo);
 }

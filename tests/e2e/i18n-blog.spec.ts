@@ -9,9 +9,19 @@ test("the Chinese feed lists only Chinese posts", async ({ request }) => {
   expect(feed).toContain("<title>谈谈动力学</title>");
   expect(feed).not.toContain("<title>On Dynamics</title>");
 
-  const [, ...items] = feed.split("<item>");
+  const [channel, ...items] = feed.split("<item>");
+  expect(channel).toContain("<link>https://www.ethanyxu.com/zh/</link>");
   expect(items.length).toBeGreaterThan(0);
   for (const item of items) expect(item).toMatch(/<link>https:\/\/www\.ethanyxu\.com\/zh\/blog\/[^<]+<\/link>/);
+});
+
+test("every page announces the feed of its own language", async ({ page }) => {
+  for (const [path, feed] of [["/", "/rss.xml"], ["/zh/", "/zh/rss.xml"], ["/zh/blog/on-dynamics/", "/zh/rss.xml"]]) {
+    await page.goto(path);
+    const link = page.locator('link[rel="alternate"][type="application/rss+xml"]');
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute("href", `https://www.ethanyxu.com${feed}`);
+  }
 });
 
 const posts = ["introducing-grid-lmia", "on-dynamics", "some-math-facts-algebra", "some-math-facts-control"];

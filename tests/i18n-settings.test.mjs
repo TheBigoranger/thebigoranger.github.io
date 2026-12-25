@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chineseText } from "../src/i18n/data/chinese-text.ts";
-import { getProfile, getSeo } from "../src/i18n/data/settings.ts";
+import { getProfile, getSeo, localizeProfile, localizeSeo } from "../src/i18n/data/settings.ts";
 import { profile, seo } from "../src/settings.ts";
 
 const han = /\p{Script=Han}/u;
@@ -37,4 +37,13 @@ test("a record without Chinese text throws and names the record", () => {
   assert.equal(chineseText({ MAS: "多智能体系统" }, "MAS"), "多智能体系统");
   assert.throws(() => chineseText({}, "MAS"), /Missing Chinese text for "MAS"/);
   assert.throws(() => chineseText({}, "constructor"), /constructor/);
+});
+
+test("changed English settings throw until their Chinese text is updated", () => {
+  for (const field of ["title", "institute"]) {
+    assert.throws(() => localizeProfile({ ...profile, [field]: "New text" }), /Missing Chinese text for "New text"/);
+  }
+  for (const field of ["title", "description"]) {
+    assert.throws(() => localizeSeo({ ...seo, [field]: "New text" }), /Missing Chinese text for "New text"/);
+  }
 });

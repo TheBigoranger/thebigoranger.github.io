@@ -21,7 +21,7 @@ $$
 
 $$
 \lVert x\rVert_p\le \lVert x\rVert_q
-\quad\text{and, more precisely,}\quad
+\quad\text{且反过来有}\quad
 \lVert x\rVert_q\le n^{1/q-1/p}\lVert x\rVert_p.
 \label{norm-comparison}
 $$
@@ -194,7 +194,7 @@ $$
 $$
 M\succeq0
 \quad\Longleftrightarrow\quad
-C\succ0\ \text{and}\ A-BC^{-1}B^\top\succeq0.
+C\succ0\ \text{且}\ A-BC^{-1}B^\top\succeq0.
 \label{schur-complement}
 $$
 

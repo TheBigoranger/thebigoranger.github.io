@@ -9,6 +9,8 @@ const HAN = /\p{Script=Han}/u;
 const CJK = String.raw`[\p{Script=Han}\u3000-\u303F\uFF00-\uFFEF]`;
 const BROKEN_LINE = new RegExp(`.{0,10}${CJK}[ \\t]*\\n[ \\t]*${CJK}.{0,10}`, "gu");
 const STRAY_ASTERISK = /.{0,10}\*.{0,10}/gu;
+/** Words inside a formula, which are translated. */
+const FORMULA_WORDS = /\\text\{[^{}]*\}/g;
 const INLINE_TAGS = new Set(["a", "del", "em", "strong"]);
 /** Marks English text in a Chinese post, such as its references. */
 const ENGLISH_BLOCK = /<div lang="en">([\s\S]*?)<\/div>/g;
@@ -51,7 +53,9 @@ async function analyse(source) {
       const value = node.children.map((child) => child.value).join("");
       const isMath = node.properties.className?.includes("language-math");
       const isBlock = parent.tagName === "pre";
-      if (isMath) (isBlock ? post.displayMath : post.inlineMath).push(value);
+      if (isMath) {
+        (isBlock ? post.displayMath : post.inlineMath).push(value.replace(FORMULA_WORDS, "\\text{}"));
+      }
       else (isBlock ? post.code : post.inlineCode).push(value);
     });
   };

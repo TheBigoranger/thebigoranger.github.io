@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as english from "../src/data/cv_plain.ts";
-import { experienceKey, getCv, localizeExperience } from "../src/i18n/data/cv.ts";
+import { experienceKey, getCv, localizeExperience, localizePresentation, localizeSelfDescription } from "../src/i18n/data/cv.ts";
 import { linkText } from "../src/lib/utils.ts";
 
 const han = /\p{Script=Han}/u;
@@ -76,4 +76,18 @@ test("an experience without Chinese text throws and names it", () => {
   const acme = { ...english.experiences[0], company: "Acme" };
   assert.equal(experienceKey(acme), "Acme | Dec 2026 - Present");
   assert.throws(() => localizeExperience(acme), /Missing Chinese text for .*Acme/);
+});
+
+test("a changed English introduction throws until its Chinese text is updated", () => {
+  assert.throws(() => localizeSelfDescription({ text: "New introduction" }), /Missing Chinese text for "New introduction"/);
+});
+
+test("a talk needs only a title and a time", () => {
+  const talk = { title: "A talk", time: "May 2026" };
+  assert.deepEqual(localizePresentation(talk), talk);
+});
+
+test("a talk description without Chinese text throws and names the talk", () => {
+  const talk = { ...english.presentations[0], title: "A talk", description: "Contributed talk." };
+  assert.throws(() => localizePresentation(talk), /Missing Chinese text for .*A talk/);
 });

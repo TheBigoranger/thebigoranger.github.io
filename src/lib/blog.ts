@@ -9,6 +9,18 @@ export function compareBlogPosts(a: BlogEntry, b: BlogEntry): number {
   return byDate || a.id.localeCompare(b.id, "en");
 }
 
+/** Throw if a post exists in one language only: its language switch would lead to a missing page. */
+export function assertSamePosts(english: { id: string }[], chinese: { id: string }[]): void {
+  const missingId = (posts: { id: string }[], others: { id: string }[]) =>
+    posts.find(({ id }) => !others.some((other) => other.id === id))?.id;
+  for (const [language, id] of [
+    ["Chinese", missingId(english, chinese)],
+    ["English", missingId(chinese, english)],
+  ]) {
+    if (id) throw new Error(`Missing ${language} post for "${id}"`);
+  }
+}
+
 export function blogDateISO(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
