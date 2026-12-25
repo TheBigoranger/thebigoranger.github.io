@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as english from "../src/data/cv_plain.ts";
+import { experienceKey, getCv, localizeExperience } from "../src/i18n/data/cv.ts";
+
+const han = /\p{Script=Han}/u;
+const zh = getCv("zh");
+const anchorTags = (html) => html.match(/<a [^>]*>/g) ?? [];
+const math = (text) => text.match(/\$[^$]+\$/g) ?? [];
+const pairs = (list) => {
+  assert.equal(zh[list].length, english[list].length);
+  return english[list].map((en, index) => [en, zh[list][index]]);
+};
+
+/** Translated where the English has text, and empty where the English is empty. */
+function assertTranslated(en, chinese, fields) {
+  for (const field of fields) {
+    if (en[field]) assert.match(chinese[field], han, `${field} of "${en.title ?? en.degree}"`);
+    else assert.equal(chinese[field], en[field]);
+  }
+}
+
+function assertUnchanged(en, chinese, fields) {
+  for (const field of fields) assert.equal(chinese[field], en[field]);
+}
+
+test("English CV is the original data", () => {
+  const { selfDescription, experiences, education, presentations, skills } = english;
+  assert.deepEqual(getCv("en"), { selfDescription, experiences, education, presentations, skills });
+});
+
+test("the introduction is Chinese and keeps the advisor's name, which the page links", () => {
+  assert.match(zh.selfDescription.text, han);
+  assert.match(zh.selfDescription.text, /Faryar Jabbari/);
+});
+
+test("experiences are translated with the same links and dates", () => {
+  for (const [en, chinese] of pairs("experiences")) {
+    assertTranslated(en, chinese, ["company", "title", "location", "description"]);
+    assertUnchanged(en, chinese, ["time", "tag"]);
+    assert.deepEqual(anchorTags(chinese.description), anchorTags(en.description));
+  }
+});
+
+test("education is translated with the same dates and grades", () => {
+  for (const [en, chinese] of pairs("education")) {
+    assertTranslated(en, chinese, ["school", "degree", "major", "location", "description"]);
+    assertUnchanged(en, chinese, ["time", "gpa"]);
+  }
+});
+
+test("presentations keep the English title and event", () => {
+  for (const [en, chinese] of pairs("presentations")) {
+    assertTranslated(en, chinese, ["location", "linkText"]);
+    assertUnchanged(en, chinese, ["title", "event", "time", "link"]);
+  }
+});
+
+test("skills are translated and keep their math", () => {
+  for (const [en, chinese] of pairs("skills")) {
+    assertTranslated(en, chinese, ["title"]);
+    assert.ok(chinese.description);
+    assert.deepEqual(math(chinese.description), math(en.description));
+  }
+});
+
+test("record keys are unique, so no record takes the text of another", () => {
+  const keys = english.experiences.map(experienceKey);
+  assert.equal(new Set(keys).size, keys.length);
+});
+
+test("an experience without Chinese text throws and names it", () => {
+  const acme = { ...english.experiences[0], company: "Acme" };
+  assert.equal(experienceKey(acme), "Acme | Dec 2026 - Present");
+  assert.throws(() => localizeExperience(acme), /Missing Chinese text for .*Acme/);
+});
