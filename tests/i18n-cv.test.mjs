@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { extraDetails, splitSkills } from "../src/lib/cv-entries.ts";
 import * as english from "../src/data/cv_plain.ts";
 import { experienceKey, getCv, localizeExperience, localizePresentation, localizeSelfDescription } from "../src/i18n/data/cv.ts";
 
@@ -41,6 +42,10 @@ test("experiences are translated with the same links and dates", () => {
     assertTranslated(en, chinese, ["company", "title", "location", "description"]);
     assertUnchanged(en, chinese, ["time", "tag"]);
     assert.deepEqual(anchorTags(chinese.description), anchorTags(en.description));
+    assert.equal(chinese.details.length, en.details.length);
+    for (const detail of chinese.details) assert.match(detail, han);
+    assert.equal(extraDetails(chinese).length, extraDetails(en).length, `repeated details of "${en.title}"`);
+    assert.equal(splitSkills(chinese.skills).length, splitSkills(en.skills).length);
   }
 });
 
@@ -75,6 +80,12 @@ test("an experience without Chinese text throws and names it", () => {
   const acme = { ...english.experiences[0], company: "Acme" };
   assert.equal(experienceKey(acme), "Acme | Dec 2026 - Present");
   assert.throws(() => localizeExperience(acme), /Missing Chinese text for .*Acme/);
+});
+
+test("a new bullet or skill of an experience throws until it has Chinese text", () => {
+  const [experience] = english.experiences;
+  assert.throws(() => localizeExperience({ ...experience, details: ["New bullet"] }), /Missing Chinese text for "New bullet"/);
+  assert.throws(() => localizeExperience({ ...experience, skills: "MATLAB, Welding" }), /Missing Chinese text for "Welding"/);
 });
 
 test("a changed English introduction throws until its Chinese text is updated", () => {

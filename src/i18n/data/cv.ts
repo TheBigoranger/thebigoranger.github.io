@@ -6,6 +6,7 @@ import {
   skills,
 } from "../../data/cv_plain.ts";
 import type { Presentation } from "../../types/cv.ts";
+import { splitSkills } from "../../lib/cv-entries.ts";
 import type { Locale } from "../locales.ts";
 import { chineseText } from "./chinese-text.ts";
 
@@ -87,6 +88,43 @@ const experienceTexts = {
   },
 };
 
+/** Keyed by the full English bullet. One that repeats the description takes the text of the description. */
+const experienceDetails = {
+  "Led the student team that built a lithography stepper, a spin coater, and a tube furnace":
+    "带领学生团队搭建步进式光刻机、匀胶机和管式炉",
+  "Patterned 8-micron features on silicon; managed UROP and Calit2 IRT funding":
+    "在硅片上制作出 8 微米的图形；管理 UROP 与 Calit2 IRT 经费",
+  "Developed distributed output-feedback control for constrained multi-agent systems":
+    "针对受约束多智能体系统，提出分布式输出反馈控制方法",
+  "Built GriD-LMIA, an open-source MATLAB toolbox for parameter-dependent LMIs":
+    "开发 GriD-LMIA，一个面向参数依赖线性矩阵不等式（LMI）的开源 MATLAB 工具箱",
+  "Co-developed Matrix Control Barrier Functions with Caltech, tested on hardware":
+    "与加州理工学院合作提出矩阵控制障碍函数，并在硬件上完成测试",
+  "Supported and graded students in MAE 80: Dynamics with Professor Faryar Jabbari":
+    "协助 Faryar Jabbari 教授的“MAE 80：动力学”课程，负责学生辅导与评分",
+  "Led development of a hot, damp, sanitized towelette device, later commercialized (WhoopyWipes.com)":
+    "主导开发一款提供温热、湿润且经过消毒的擦巾的设备，后来实现商业化（WhoopyWipes.com）",
+  "Identified market opportunities for an electrical and electronics manufacturer":
+    "为一家电气与电子产品制造商发掘市场机会",
+};
+
+/** Keyed by one skill of an experience. */
+const experienceSkills = {
+  "3D printing": "3D 打印",
+  Arduino: "Arduino",
+  Communication: "沟通",
+  Control: "控制",
+  MATLAB: "MATLAB",
+  Mentoring: "学生指导",
+  Optimization: "优化",
+  PCB: "PCB",
+  Photolithography: "光刻",
+  "Signal processing": "信号处理",
+  SolidWorks: "SolidWorks",
+  "Strategy consulting": "战略咨询",
+  Teaching: "教学",
+};
+
 /** Keyed by `degree | time`. */
 const educationTexts = {
   "Doctor of Philosophy | Sep 2021 - Dec 2026": {
@@ -146,9 +184,14 @@ export function experienceKey({ company, time }: Pick<Experience, "company" | "t
 }
 
 export function localizeExperience(experience: Experience): Experience {
+  const texts = chineseText(experienceTexts, experienceKey(experience));
   return {
     ...experience,
-    ...chineseText(experienceTexts, experienceKey(experience)),
+    ...texts,
+    details: experience.details.map((detail) =>
+      detail === experience.description ? texts.description : chineseText(experienceDetails, detail),
+    ),
+    skills: splitSkills(experience.skills).map((skill) => chineseText(experienceSkills, skill)).join(", "),
     company: chineseText(organizations, experience.company),
     location: chineseText(locations, experience.location),
   };
@@ -180,7 +223,7 @@ export function localizePresentation(item: Presentation): Presentation {
 /**
  * The CV text shown on the site. `time` stays in English because pages sort by
  * it; format it with `formatPeriod`. Fields that only the CV export uses
- * (`details`, `skills` of an experience) stay in English too.
+ * (`tag` of an experience, `gpa` of a degree) stay as they are too.
  */
 export function getCv(locale: Locale): typeof english {
   if (locale === "en") return english;

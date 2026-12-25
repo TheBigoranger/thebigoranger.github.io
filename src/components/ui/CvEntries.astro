@@ -1,0 +1,92 @@
+---
+import { Icon } from 'astro-icon/components'
+import { formatPeriod } from '@/i18n/format'
+import { getLocale } from '@/i18n/locales'
+import { cv } from '@/i18n/messages/cv'
+import { extraDetails, groupByOrganization, isBrief, splitSkills } from '@/lib/cv-entries'
+import { isExperience } from '@/types/cv'
+import type { Education, Experience } from '@/types/cv'
+
+interface Props {
+  /** Latest first. The first entry is the most prominent. */
+  elements: (Experience | Education)[]
+}
+
+const { elements } = Astro.props
+const locale = getLocale(Astro.currentLocale)
+const t = cv[locale]
+
+const groups = groupByOrganization(elements, (element) => (isExperience(element) ? element.company : element.school))
+---
+
+<ul class="grid gap-6">
+  {
+    groups.map(({ organization, location, entries }) => {
+      const brief = isBrief(entries)
+      const latest = entries[0] === elements[0]
+
+      return (
+        <li
+          class:list={[
+            'rounded-xl border bg-base-200 text-base-content',
+            brief ? 'px-6 py-4 text-sm' : 'p-6',
+            latest ? 'border-accent/35' : 'border-transparent',
+          ]}
+        >
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h3 class:list={['font-semibold', brief ? 'text-base' : 'text-xl']}>{organization}</h3>
+            {location && <span class="text-sm text-base-content/75">{location}</span>}
+          </div>
+
+          <ul class="divide-y divide-base-content/15">
+            {entries.map((element) => {
+              const experience = isExperience(element)
+              const title = experience ? element.title : element.degree
+              const details = experience ? extraDetails(element) : []
+              const skills = experience ? splitSkills(element.skills) : []
+
+              return (
+                <li
+                  class:list={[
+                    'grid gap-x-4 gap-y-1 last:pb-0 md:grid-cols-[11rem_minmax(0,1fr)] md:items-baseline',
+                    brief ? 'py-3' : 'py-4',
+                  ]}
+                >
+                  <time class="text-sm text-base-content/75">{formatPeriod(element.time, locale)}</time>
+
+                  <div>
+                    <h4 class:list={element === elements[0] ? 'text-2xl font-bold' : 'text-base font-semibold'}>{title}</h4>
+                    {!experience && element.major && <p class="mt-1">{t.major}{element.major}</p>}
+                    {element.description && (
+                      <p class="prose-links mt-1 [&_a]:text-primary" set:html={element.description} />
+                    )}
+
+                    {(details.length > 0 || skills.length > 0) && (
+                      <details class="group mt-1">
+                        <summary class="flex w-fit cursor-pointer items-center py-1 text-sm font-medium focus-visible:outline-offset-2">
+                          <span>{details.length > 0 ? t.details : t.skills} <span class="sr-only">{title}</span></span>
+                          <Icon name="heroicons:chevron-down" class="ml-1 size-4 shrink-0 transition-transform group-open:rotate-180" />
+                        </summary>
+
+                        {details.length > 0 && (
+                          <ul class="mt-1 list-disc space-y-1 pl-5">
+                            {details.map((detail) => <li>{detail}</li>)}
+                          </ul>
+                        )}
+                        {skills.length > 0 && (
+                          <ul class="mt-2 flex flex-wrap gap-2" aria-label={t.skills}>
+                            {skills.map((skill) => <li class="badge badge-outline badge-sm">{skill}</li>)}
+                          </ul>
+                        )}
+                      </details>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </li>
+      )
+    })
+  }
+</ul>

@@ -8,9 +8,9 @@ export const cv = defineMessages({
     publications: "Publications",
     presentations: "Presentations & Conferences",
     skills: "Skills",
-    // The text before a major and a company, with the space that English needs.
+    // The text before a major, with the space that English needs.
     major: "in ",
-    company: "at ",
+    details: "Details",
     link: "Link",
   },
   zh: {
@@ -21,7 +21,7 @@ export const cv = defineMessages({
     presentations: "学术报告与会议",
     skills: "专业技能",
     major: "专业：",
-    company: "单位：",
+    details: "详情",
     link: "链接",
   },
 });

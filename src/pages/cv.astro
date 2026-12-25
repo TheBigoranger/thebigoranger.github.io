@@ -1,6 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro'
-import CvTimeline from '@/components/ui/CvTimeline.astro'
+import CvEntries from '@/components/ui/CvEntries.astro'
 import List from '@/components/ui/List.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
 import { getCv } from '@/i18n/data/cv'
@@ -46,7 +46,7 @@ const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end')
         <h2 class="text-2xl font-bold mb-6 border-b border-base-content/15 pb-2">
           {t.education}
         </h2>
-        <CvTimeline elements={orderedEducations} colored={true} />
+        <CvEntries elements={orderedEducations} />
       </section>
     )
   }
@@ -57,7 +57,7 @@ const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end')
         <h2 class="text-2xl font-bold mb-6 border-b border-base-content/15 pb-2">
           {t.experiences}
         </h2>
-        <CvTimeline elements={orderedExperiences} colored={true} />
+        <CvEntries elements={orderedExperiences} />
       </section>
     )
   }

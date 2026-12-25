@@ -4,6 +4,10 @@ export interface Experience {
   title: string;
   location?: string;
   description?: string;
+  /** Bullets for the CV export; the site shows those that add to the description. */
+  details?: string[];
+  /** Separated by ", ". */
+  skills?: string;
 }
 
 export interface Presentation {
