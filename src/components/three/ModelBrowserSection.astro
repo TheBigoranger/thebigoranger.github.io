@@ -3,7 +3,10 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import ModelBrowser, { type BrowserModel } from "@/components/three/ModelBrowser";
 import { getModelFormat } from "@/components/three/model-format";
-import { modelsMetaByBaseName } from "@/data/3Dmodels";
+import { getModelMeta, localizeTag } from "@/i18n/data/models";
+import { getLocale } from "@/i18n/locales";
+
+const locale = getLocale(Astro.currentLocale);
 
 const OTHERS = "Others";
 const publicUrl = (file: string) => `${import.meta.env.BASE_URL}3Dmodels/${file}`;
@@ -22,7 +25,7 @@ const models: BrowserModel[] = files
   .sort((a, b) => a.localeCompare(b))
   .map((file) => {
     const baseName = path.parse(file).name;
-    const meta = modelsMetaByBaseName[baseName];
+    const meta = getModelMeta(baseName, locale);
     const source = sourceByBaseName.get(baseName);
     return {
       name: file,
@@ -37,9 +40,10 @@ const models: BrowserModel[] = files
 
 const groups = Object.entries(Object.groupBy(models, (model) => model.tag))
   .map(([tag, items = []]) => ({ tag, items }))
-  .sort((a, b) => Number(a.tag === OTHERS) - Number(b.tag === OTHERS) || a.tag.localeCompare(b.tag));
+  .sort((a, b) => Number(a.tag === OTHERS) - Number(b.tag === OTHERS) || a.tag.localeCompare(b.tag))
+  .map(({ tag, items }) => ({ tag: localizeTag(tag, locale), items }));
 ---
 
 <div class="mt-12">
-  <ModelBrowser client:only="react" groups={groups} />
+  <ModelBrowser client:only="react" locale={locale} groups={groups} />
 </div>

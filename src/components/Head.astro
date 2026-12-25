@@ -1,5 +1,8 @@
 ---
 import {template} from '@/settings'
+import AlternateLinks from './i18n/AlternateLinks.astro'
+import { getSeo } from '@/i18n/data/settings'
+import { getLocale, localizePath, OG_LOCALE } from '@/i18n/locales'
 interface Props {
 	title: string
 	description: string
@@ -8,6 +11,7 @@ interface Props {
 	forcedTheme?: 'light'
 }
 
+const locale = getLocale(Astro.currentLocale)
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 
 const { title, description, image, type = 'website', forcedTheme } = Astro.props
@@ -28,6 +32,13 @@ const imageURL = new URL(image, Astro.site ?? Astro.url)
 
 <!-- Canonical URL -->
 <link rel='canonical' href={canonicalURL} />
+<AlternateLinks />
+<link
+	rel='alternate'
+	type='application/rss+xml'
+	title={getSeo(locale).title}
+	href={new URL(localizePath('/rss.xml', locale), Astro.site)}
+/>
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
@@ -36,6 +47,7 @@ const imageURL = new URL(image, Astro.site ?? Astro.url)
 
 <!-- Open Graph / Facebook -->
 <meta property='og:type' content={type} />
+<meta property='og:locale' content={OG_LOCALE[locale]} />
 <meta property='og:url' content={Astro.url} />
 <meta property='og:title' content={title} />
 <meta property='og:description' content={description} />

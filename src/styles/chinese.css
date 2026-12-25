@@ -1,0 +1,38 @@
+/* Typographic corrections for Chinese text. Both languages share every other style. */
+:lang(zh) {
+    --font-serif: Georgia, Cambria, "Times New Roman", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+}
+
+/* Chinese typefaces have no italic; the browser would slant them. */
+:is(.italic, em):lang(zh) {
+    font-style: normal;
+}
+
+.blog-prose em:lang(zh) {
+    font-weight: 600;
+}
+
+/* Keep "2026年5月" on one line. */
+time:lang(zh) {
+    word-break: keep-all;
+}
+
+/* As a flex container, a summary would put its gap around every inline formula. */
+.blog-prose summary:lang(zh) {
+    display: block;
+    padding-left: 2.2rem;
+    position: relative;
+}
+
+.blog-prose summary:lang(zh)::before {
+    left: 1rem;
+    position: absolute;
+    top: calc(0.9rem + 0.7em - 0.225rem);
+}
+
+/* See rehype-math-punctuation.mjs. On the narrowest phones a long formula has to break inside. */
+@media (min-width: 22.5rem) {
+    .math-unit {
+        white-space: nowrap;
+    }
+}

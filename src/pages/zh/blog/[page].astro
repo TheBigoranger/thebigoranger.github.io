@@ -1,0 +1,11 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getPosts } from "@/i18n/posts";
+import BlogIndex from "@/pages/blog/[page].astro";
+import { template } from "@/settings";
+
+export const getStaticPaths = (async ({ paginate }) =>
+  paginate(await getPosts("zh"), { pageSize: template.postPerPage })) satisfies GetStaticPaths;
+---
+
+<BlogIndex {...Astro.props} />

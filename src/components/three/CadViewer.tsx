@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Display, Viewer, type Shapes, type Theme } from "three-cad-viewer";
 import "three-cad-viewer/css";
 import "./cad-viewer.css";
+import { HTML_LANG, type Locale } from "@/i18n/locales";
+import { models } from "@/i18n/messages/models";
 import { buildCadModel, centerTriangles } from "./cad-topology";
 import type { ModelFormat } from "./model-format";
 
@@ -16,10 +18,6 @@ const LOADERS: Record<ModelFormat, () => Promise<{ default: (url: string) => Pro
 type Tool = "distance" | "properties";
 type SectionAxis = 0 | 1 | 2;
 
-const TOOL_HINTS: Record<Tool, string> = {
-  distance: "Click two faces, edges, or corners to measure between them. Drag still rotates.",
-  properties: "Click a face, edge, or corner to see its size. Drag still rotates.",
-};
 const VIEWS = ["iso", "front", "top", "right"] as const;
 
 const siteTheme = (): Theme =>
@@ -54,9 +52,10 @@ async function loadShapes(format: ModelFormat, url: string, name: string): Promi
   };
 }
 
-type Props = { name: string; url: string; format: ModelFormat; height: number };
+type Props = { name: string; url: string; format: ModelFormat; height: number; locale: Locale };
 
-export default function CadViewer({ name, url, format, height }: Props) {
+export default function CadViewer({ name, url, format, height, locale }: Props) {
+  const t = models[locale].viewer;
   const hostRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -88,6 +87,7 @@ export default function CadViewer({ name, url, format, height }: Props) {
           treeWidth: 0,
           glass: true,
           theme: siteTheme(),
+          locale: HTML_LANG[locale],
           tools: true,
           pinning: false,
           measureTools: true,
@@ -158,7 +158,7 @@ export default function CadViewer({ name, url, format, height }: Props) {
       cancelled = true;
       cleanup();
     };
-  }, [name, url, format, height, attempt]);
+  }, [name, url, format, height, locale, attempt]);
 
   const chooseTool = (next: Tool) => {
     const display = viewerRef.current?.display;
@@ -213,12 +213,12 @@ export default function CadViewer({ name, url, format, height }: Props) {
 
   return (
     <div className="relative flex flex-col overflow-hidden rounded-2xl bg-base-200" style={{ height }}>
-      <div className="flex flex-wrap items-center gap-2 p-3" role="toolbar" aria-label="3D viewer tools">
-        {button("Measure", () => chooseTool("distance"), tool === "distance")}
-        {button("Properties", () => chooseTool("properties"), tool === "properties")}
-        {button("Section", () => chooseSection(section ? null : 0), section !== null)}
+      <div className="flex flex-wrap items-center gap-2 p-3" role="toolbar" aria-label={t.toolbar}>
+        {button(t.measure, () => chooseTool("distance"), tool === "distance")}
+        {button(t.properties, () => chooseTool("properties"), tool === "properties")}
+        {button(t.section, () => chooseSection(section ? null : 0), section !== null)}
         {button(
-          "Transparent",
+          t.transparent,
           () => {
             viewerRef.current?.viewer.setTransparent(!transparent);
             setTransparent(!transparent);
@@ -227,11 +227,11 @@ export default function CadViewer({ name, url, format, height }: Props) {
         )}
         <div className="flex gap-2 sm:ml-auto">
           {VIEWS.map((view) =>
-            button(view[0].toUpperCase() + view.slice(1), () =>
+            button(t.views[view], () =>
               viewerRef.current?.viewer.presetCamera(view),
             ),
           )}
-          {button("Reset", resetViewer)}
+          {button(t.reset, resetViewer)}
         </div>
       </div>
       {section && (
@@ -242,7 +242,7 @@ export default function CadViewer({ name, url, format, height }: Props) {
           <input
             type="range"
             className="range range-xs flex-1"
-            aria-label="Section position in millimetres"
+            aria-label={t.sectionPosition}
             min={-section.limit}
             max={section.limit}
             step={section.limit / 200}
@@ -253,30 +253,25 @@ export default function CadViewer({ name, url, format, height }: Props) {
         </div>
       )}
       <p className="px-3 pb-2 text-xs opacity-70" aria-live="polite">
-        {tool
-          ? TOOL_HINTS[tool]
-          : "Drag to rotate around 0,0,0. Right-drag or Shift-drag to pan. Scroll to zoom."}
+        {tool ? t.toolHints[tool] : t.hint}
       </p>
       <div ref={hostRef} className="cad-viewer min-h-0 flex-1" data-status={status} />
       {status === "loading" && (
         <div className="absolute inset-0 grid place-items-center text-sm opacity-70" role="status">
-          Loading model…
+          {t.loading}
         </div>
       )}
       {status === "error" && (
         <div className="absolute inset-0 grid place-items-center p-8 text-center" role="alert">
           <div className="max-w-md">
-            <p className="font-bold">This model could not be loaded.</p>
-            <p className="mt-2 text-sm opacity-70">
-              The file may be incomplete or use an unsupported variant. Select another model or
-              retry this one.
-            </p>
+            <p className="font-bold">{t.failed}</p>
+            <p className="mt-2 text-sm opacity-70">{t.failedHint}</p>
             <button
               className="btn btn-sm mt-4"
               type="button"
               onClick={() => setAttempt((value) => value + 1)}
             >
-              Retry model
+              {t.retry}
             </button>
           </div>
         </div>

@@ -1,37 +1,50 @@
 ---
 import { Image } from 'astro:assets'
-import { profile } from '../../settings'
 import SocialIcons from './SocialIcons.astro'
 import ProfilePictures from '@/assets/Yicheng Xu.jpg'
-import { getCollection } from 'astro:content'
 import { template } from '@/settings'
+import LanguageSwitch from '../i18n/LanguageSwitch.astro'
+import { getProfile } from '@/i18n/data/settings'
+import { getLocale, localizePath } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
+import { getPosts } from '@/i18n/posts'
 
-const isBlogPopulated = await getCollection('blog').then(collection => collection.length > 0)
+interface Props {
+	/** Show the language switch on wide screens, for pages without a top bar there. */
+	languageSwitch?: boolean
+}
 
-const { fullName, title } = profile
-const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/'
+const { languageSwitch = false } = Astro.props
+const locale = getLocale(Astro.currentLocale)
+const t = common[locale]
+
+const isBlogPopulated = (await getPosts(locale)).length > 0
+const { fullName, title } = getProfile(locale)
+// The English path, so that `match` works in both languages.
+const pathname = localizePath(Astro.url.pathname, 'en').replace(/\/+$/, '') || '/'
 const links = [
-	{ href: `${template.base}/`, label: 'Home', match: '/' },
-	{ href: `${template.base}/research`, label: 'Research', match: '/research' },
-	{ href: `${template.base}/papers`, label: 'Papers', match: '/papers' },
-	{ href: `${template.base}/cv`, label: 'CV', match: '/cv' },
-	{ href: `${template.base}/project`, label: 'Projects', match: '/project' },
+	{ path: '/', label: t.nav.home, match: '/' },
+	{ path: '/research', label: t.nav.research, match: '/research' },
+	{ path: '/papers', label: t.nav.papers, match: '/papers' },
+	{ path: '/cv', label: t.nav.cv, match: '/cv' },
+	{ path: '/project', label: t.nav.projects, match: '/project' },
 ]
 if (isBlogPopulated) {
-	links.push({ href: `${template.base}/blog/1`, label: 'Blog', match: '/blog' })
+	links.push({ path: '/blog/1', label: t.nav.blog, match: '/blog' })
 }
 const isActive = (match: string) =>
 	match === '/' ? pathname === '/' : pathname === match || pathname.startsWith(`${match}/`)
 ---
 
-<aside class='px-4 pt-4 h-screen w-[20rem] bg-base-200 text-base-content flex flex-col'>
+<aside class='relative px-4 pt-4 h-screen w-[20rem] bg-base-200 text-base-content flex flex-col'>
+	{languageSwitch && <LanguageSwitch class='absolute top-4 right-4 max-lg:hidden' />}
 	<div class='flex flex-col my-8 justify-between h-full'>
 		<div>
 			<div class='flex justify-center items-center flex-col'>
 				<Image
 					class='mask mask-circle size-44'
 					src={ProfilePictures}
-					alt={`Profile picture of ${fullName}`}
+					alt={t.profilePictureAlt(fullName)}
 				/>
 				<h1 class="text-lg font-black mt-8 hidden lg:block">
 					{title} <span>{fullName}</span>
@@ -43,7 +56,7 @@ const isActive = (match: string) =>
 					{links.map((link) => (
 						<li>
 							<a
-								href={link.href}
+								href={`${template.base}${localizePath(link.path, locale)}`}
 								class:list={['text-lg', { 'menu-active font-semibold': isActive(link.match) }]}
 								aria-current={isActive(link.match) ? 'page' : undefined}
 							>

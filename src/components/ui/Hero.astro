@@ -1,7 +1,11 @@
 ---
 import { Image } from 'astro:assets'
 import SocialIcons from './SocialIcons.astro'
-import { selfDescription, links } from '../../data/cv_plain'
+import { links } from '../../data/cv_plain'
+import { getCv } from '@/i18n/data/cv'
+import { getLocale } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
+import { home } from '@/i18n/messages/home'
 
 import { cvPdfUrl } from '@/settings'
 
@@ -34,17 +38,20 @@ function applyLinks(text: string, linkDefs?: LinkDef[] | null): string {
   return result
 }
 
+const locale = getLocale(Astro.currentLocale)
+const t = home[locale]
+const { selfDescription } = getCv(locale)
 const heroHTML = applyLinks(selfDescription?.text?.trim?.() ?? '', links as LinkDef[])
 const { fullName, title, institute, profilePicture } = Astro.props
 ---
 
 <div class='flex-1'>
   <h1 class='text-4xl font-bold mb-4'>
-    Hi! I'm <span class='text-secondary'>{fullName}</span>
+    {t.greeting}<span class='text-secondary'>{fullName}</span>
   </h1>
 
   <p class='mb-4 text-xl text-base-content/75'>
-    {title}{institute ? ` at ${institute}` : ''}
+    {t.role(title, institute)}
   </p>
 
   <p class="text-lg mb-6" set:html={heroHTML}></p>
@@ -58,7 +65,7 @@ const { fullName, title, institute, profilePicture } = Astro.props
       download
       class="text-sm font-medium underline underline-offset-4 hover:text-primary transition-colors"
     >
-      Download CV (PDF)
+      {common[locale].downloadCv}
     </a>
   </div>
 </div>

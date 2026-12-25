@@ -1,6 +1,9 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { isExperience } from '@/types/cv';
+import { formatPeriod } from '@/i18n/format'
+import { getLocale } from '@/i18n/locales'
+import { cv } from '@/i18n/messages/cv'
 import type { Experience, Education } from '@/types/cv';
 
 interface Props {
@@ -9,6 +12,8 @@ interface Props {
 }
 
 const { elements, colored } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const t = cv[locale];
 ---
 
 <ul class="timeline timeline-snap-icon max-md:timeline-compact timeline-vertical">
@@ -22,7 +27,7 @@ const { elements, colored } = Astro.props;
         <div
           class={`${index % 2 === 0 ? 'timeline-start' : 'timeline-end'} mb-10 md:text-end`}
         >
-          <time class="font-mono italic">{element.time}</time>
+          <time class="font-mono italic">{formatPeriod(element.time, locale)}</time>
 
           {
             isExperience(element) ? (
@@ -32,7 +37,7 @@ const { elements, colored } = Astro.props;
 
                 {element.company && (
                   <div class="text-base font-normal italic mt-1">
-                    <span class="not-italic">at</span> {element.company}
+                    <span class="not-italic">{t.company}</span>{element.company}
                   </div>
                 )}
               </div>
@@ -42,7 +47,7 @@ const { elements, colored } = Astro.props;
                 {element.degree}
                 {element.major && (
                   <div class="text-base font-normal mt-1">
-                    in <span class="italic">{element.major}</span>
+                    {t.major}<span class="italic">{element.major}</span>
                   </div>
                 )}
               </div>

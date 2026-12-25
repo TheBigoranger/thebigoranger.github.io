@@ -1,5 +1,7 @@
 import { Suspense, lazy, useState } from "react";
 import type { ModelLink } from "@/data/3Dmodels";
+import type { Locale } from "@/i18n/locales";
+import { models } from "@/i18n/messages/models";
 import ModelDetails from "./ModelDetails";
 import { getModelFormat } from "./model-format";
 
@@ -19,9 +21,10 @@ export type BrowserModel = {
   tag: string;
 };
 
-type Props = { groups: { tag: string; items: BrowserModel[] }[] };
+type Props = { locale: Locale; groups: { tag: string; items: BrowserModel[] }[] };
 
-export default function ModelBrowser({ groups }: Props) {
+export default function ModelBrowser({ locale, groups }: Props) {
+  const t = models[locale].browser;
   const [selected, setSelected] = useState<BrowserModel | null>(null);
   const format = selected && getModelFormat(selected.name);
 
@@ -29,7 +32,7 @@ export default function ModelBrowser({ groups }: Props) {
     <>
       <div className="grid w-full grid-cols-1 gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl bg-base-200 p-5 lg:sticky lg:top-6">
-          <div className="mb-4 font-black">3D Models</div>
+          <div className="mb-4 font-black">{t.heading}</div>
           {groups.length > 0 ? (
             <div className="grid gap-3">
               {groups.map(({ tag, items }) => (
@@ -54,9 +57,9 @@ export default function ModelBrowser({ groups }: Props) {
               ))}
             </div>
           ) : (
-            <p className="text-sm opacity-70">No supported model files were found.</p>
+            <p className="text-sm opacity-70">{t.empty}</p>
           )}
-          <div className="mt-6 text-xs opacity-60">Select a filename to load its viewer.</div>
+          <div className="mt-6 text-xs opacity-60">{t.hint}</div>
         </aside>
 
         <div className="min-w-0">
@@ -68,23 +71,29 @@ export default function ModelBrowser({ groups }: Props) {
                   style={{ height: VIEWER_HEIGHT }}
                   role="status"
                 >
-                  Loading viewer…
+                  {t.loading}
                 </div>
               }
             >
-              <CadViewer name={selected.name} url={selected.url} format={format} height={VIEWER_HEIGHT} />
+              <CadViewer
+                name={selected.name}
+                url={selected.url}
+                format={format}
+                height={VIEWER_HEIGHT}
+                locale={locale}
+              />
             </Suspense>
           ) : (
             <div
               className="grid place-items-center rounded-2xl bg-base-200 text-sm"
               style={{ height: VIEWER_HEIGHT }}
             >
-              <span className="opacity-60">Select a model on the left to view it.</span>
+              <span className="opacity-60">{t.nothingSelected}</span>
             </div>
           )}
         </div>
       </div>
-      <ModelDetails model={selected} />
+      <ModelDetails locale={locale} model={selected} />
     </>
   );
 }

@@ -1,27 +1,40 @@
 ---
 import Layout from '@/layouts/Layout.astro'
+import { getLocale, localizePath } from '@/i18n/locales'
+import { notFound } from '@/i18n/messages/not-found'
+
+const locale = getLocale(Astro.currentLocale)
+const t = notFound[locale]
 ---
 
-<Layout title="404 - Page Not Found">
+<Layout title={t.title}>
+  {/* GitHub Pages answers every unknown address with the English page. */}
+  {locale === 'en' && (
+    <script is:inline>
+      if (/^\/zh(\/|$)/.test(location.pathname) && !location.pathname.startsWith('/zh/404')) {
+        location.replace('/zh/404/')
+      }
+    </script>
+  )}
   <div class="min-h-[70vh] flex flex-col items-center justify-center text-center">
     <h1 class="text-9xl font-black text-base-content mb-4">404</h1>
-    <h2 class="text-4xl font-bold text-base-content mb-8">Page Not Found</h2>
+    <h2 class="text-4xl font-bold text-base-content mb-8">{t.heading}</h2>
       <p class="text-lg text-base-content/80 mb-8">
-        Looks like this page went on a coffee break. ☕<br/>
-        Even our smartest algorithms couldn't find it!
+        {t.lines[0]}<br/>
+        {t.lines[1]}
       </p>
     <div class="flex gap-4">
       <a
-        href="/"
+        href={localizePath('/', locale)}
         class="btn btn-primary text-primary-content"
       >
-        Go Home
+        {t.home}
       </a>
       <button
         class="btn btn-outline btn-accent"
         onclick="history.back()"
       >
-        Go Back
+        {t.back}
       </button>
     </div>
   </div>

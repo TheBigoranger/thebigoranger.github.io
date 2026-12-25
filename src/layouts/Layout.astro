@@ -6,10 +6,14 @@ import { Icon } from 'astro-icon/components'
 
 import BetterIcon from '../components/ui/BetterIcon.astro'
 import DarkLightController from '../components/ui/DarkLightController.astro'
+import LanguageSwitch from '../components/i18n/LanguageSwitch.astro'
 import Navbar from '../components/ui/Navbar.astro'
 import Head from '../components/Head.astro'
 
-import { seo, profile, template } from '../settings'
+import { getProfile, getSeo } from '@/i18n/data/settings'
+import { getLocale, HTML_LANG } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
+import { template } from '../settings'
 import Footer from '../components/ui/Footer.astro'
 import profilePicture from '@/assets/Yicheng Xu.jpg'
 
@@ -21,6 +25,11 @@ type Props = {
 	type?: 'website' | 'article'
 	variant?: 'default' | 'blog'
 }
+
+const locale = getLocale(Astro.currentLocale)
+const t = common[locale]
+const seo = getSeo(locale)
+const profile = getProfile(locale)
 
 const {
 	title = seo.title,
@@ -34,7 +43,7 @@ const {
 const isBlog = variant === 'blog'
 ---
 <!doctype html>
-<html lang='en'>
+<html lang={HTML_LANG[locale]}>
 	<head>
 		{template.transitions && <ClientRouter /> }
 
@@ -52,17 +61,18 @@ const isBlog = variant === 'blog'
 							{!isBlog && template.menu_left &&
 								<DarkLightController/>
 							}
-							<label for='my-drawer' class='btn btn-square btn-ghost lg:hidden' aria-label="Open navigation">
+							<label for='my-drawer' class='btn btn-square btn-ghost lg:hidden' aria-label={t.openNavigation}>
 								<BetterIcon><Icon name='heroicons:bars-3' class='size-6' /></BetterIcon>
 							</label>
 						</div>
 
 						<div class='navbar-center gap-1.5 text-lg font-black lg:hidden'>
-							<span>{profile.title}</span>
+							<span class='max-[28rem]:hidden'>{profile.title}</span>
 							<span>{profile.fullName}</span>
 						</div>
 
 						<div class='navbar-end'>
+							<LanguageSwitch />
 							{!isBlog && !template.menu_left &&
 								<DarkLightController/>
 							}
@@ -81,8 +91,8 @@ const isBlog = variant === 'blog'
 
 			<!-- Drawer side -->
 			<div class='drawer-side z-40'>
-				<label for='my-drawer' aria-label='close sidebar' class='drawer-overlay'></label>
-				<Navbar />
+				<label for='my-drawer' aria-label={t.closeSidebar} class='drawer-overlay'></label>
+				<Navbar languageSwitch={isBlog} />
 			</div>
 		</div>
 	</body>

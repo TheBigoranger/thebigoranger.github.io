@@ -1,23 +1,31 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import ModelBrowserSection from '@/components/three/ModelBrowserSection.astro'
+import { getLocalizedProject } from '@/i18n/data/projects'
+import { getProfile } from '@/i18n/data/settings'
+import { getLocale, localizePath } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
+import { models } from '@/i18n/messages/models'
+
+const locale = getLocale(Astro.currentLocale)
+const t = models[locale]
+const { fullName } = getProfile(locale)
 ---
 
 <Layout
-  title="3D Models | Yicheng Xu"
-  description="Interactive previews and source downloads for Yicheng Xu's 3D-printing projects."
+  title={`${t.title} | ${fullName}`}
+  description={t.description(fullName)}
   fullWidth
 >
   <section class="w-full px-4 py-8 sm:px-6 sm:py-10">
-    <a href="/project" class="link link-hover text-sm">← All projects</a>
+    <a href={localizePath('/project', locale)} class="link link-hover text-sm">← {common[locale].allProjects}</a>
     <div class="mt-5 text-center">
       <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">
-        Mechanical design
+        {getLocalizedProject('3d-models', locale).category}
       </p>
-      <h1 class="mt-2 text-4xl font-black">3D Models</h1>
+      <h1 class="mt-2 text-4xl font-black">{t.title}</h1>
       <p class="mx-auto mt-4 max-w-2xl text-base-content/70">
-        Select a file to inspect it interactively, measure the geometry, or download the
-        printable mesh and available SolidWorks source.
+        {t.lead}
       </p>
     </div>
     <ModelBrowserSection />

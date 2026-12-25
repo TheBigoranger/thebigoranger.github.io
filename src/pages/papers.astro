@@ -1,15 +1,22 @@
 ---
 import Layout from '@/layouts/Layout.astro'
+import { getProfile } from '@/i18n/data/settings'
+import { getLocale } from '@/i18n/locales'
+import { papers } from '@/i18n/messages/papers'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
 import { publications } from '@/lib/publications'
+
+const locale = getLocale(Astro.currentLocale)
+const t = papers[locale]
+const { fullName } = getProfile(locale)
 ---
 
 <Layout
-  title="Publications | Yicheng Xu"
-  description="Journal articles, conference papers, and research software publications by Yicheng Xu."
+  title={`${t.title} | ${fullName}`}
+  description={t.description(fullName)}
 >
   <section>
-    <h1 class="text-3xl font-bold">Publications</h1>
+    <h1 class="text-3xl font-bold">{t.title}</h1>
     <div class="mt-8">
       <PublicationsList elements={publications} />
     </div>

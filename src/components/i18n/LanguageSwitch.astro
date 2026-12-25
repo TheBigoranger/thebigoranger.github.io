@@ -14,7 +14,7 @@ const { text, label } = common[locale].languageSwitch;
 
 {/* A full reload, because ClientRouter does not rerun inline scripts that both pages share. */}
 <a
-  class:list={["btn btn-ghost btn-sm", className]}
+  class:list={["btn btn-ghost", className]}
   href={localizePath(Astro.url.pathname, target)}
   hreflang={HTML_LANG[target]}
   lang={HTML_LANG[target]}

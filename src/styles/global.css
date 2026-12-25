@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
+@import "./chinese.css";
 
 @plugin "@tailwindcss/typography";
 
@@ -140,7 +141,7 @@
 
 .blog-article-header h1 {
     color: #111827;
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    font-family: var(--font-serif);
     font-size: clamp(2.25rem, 7vw, 3rem);
     font-weight: 700;
     letter-spacing: -0.035em;
@@ -180,7 +181,7 @@
 
 .blog-prose {
     color: #273244;
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    font-family: var(--font-serif);
     font-size: 1rem;
     line-height: 1.75;
 }
@@ -196,7 +197,7 @@
 
 .blog-prose :where(h1, h2, h3, h4, h5, h6) {
     color: #111827;
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    font-family: var(--font-serif);
     font-weight: 700;
     letter-spacing: -0.018em;
     line-height: 1.22;
@@ -331,7 +332,7 @@
 
 .blog-index-intro h1 {
     color: #111827;
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    font-family: var(--font-serif);
     font-size: clamp(2.5rem, 8vw, 3.5rem);
     letter-spacing: -0.04em;
     line-height: 1;
@@ -371,7 +372,7 @@
 
 .blog-stream-content h2 {
     color: #172033;
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    font-family: var(--font-serif);
     font-size: clamp(1.45rem, 4vw, 1.8rem);
     font-weight: 700;
     letter-spacing: -0.025em;

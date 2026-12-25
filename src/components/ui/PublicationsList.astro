@@ -12,7 +12,7 @@ const authorList = new Intl.ListFormat('en-US')
 
 <ul class="space-y-3">
   {elements.map(({ title, authors, year, venue, link, doi, arxiv }) => (
-    <li class="leading-relaxed">
+    <li class="leading-relaxed" lang="en">
       {year > 0 && <span class="font-semibold">[{year}] </span>}
       <span>
         {authorList.formatToParts(authors).map(({ value }) => (value === profile.fullName ? <strong>{value}</strong> : value))}

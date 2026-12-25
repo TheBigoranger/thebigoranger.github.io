@@ -1,34 +1,39 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import type { GetStaticPaths } from "astro";
 import BlogToc from "@/components/ui/BlogToc.astro";
 import Layout from "@/layouts/Layout.astro";
-import { blogDateISO, formatBlogDate } from "@/lib/blog";
+import { getProfile } from "@/i18n/data/settings";
+import { getLocale } from "@/i18n/locales";
+import { blog } from "@/i18n/messages/blog";
+import { getPosts } from "@/i18n/posts";
+import { blogDateISO, formatBlogDate, type BlogEntry } from "@/lib/blog";
 import { numberHeadings } from "@/lib/heading-numbers.mjs";
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 
-export async function getStaticPaths() {
-  const posts = await getCollection("blog");
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
+export const getStaticPaths = (async () =>
+  (await getPosts("en")).map((post) => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths;
+
+interface Props {
+  post: BlogEntry;
 }
 
-const { post } = Astro.props as { post: CollectionEntry<"blog"> };
+const { post } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const t = blog[locale];
 const { title, date, tags, excerpt } = post.data;
 const { Content, headings } = await render(post);
 const toc = numberHeadings(headings);
 ---
 
-<Layout title={`${title} | Yicheng Xu`} description={excerpt} type="article" fullWidth variant="blog">
+<Layout title={`${title} | ${getProfile(locale).fullName}`} description={excerpt} type="article" fullWidth variant="blog">
   <div class="blog-article-layout">
     <article class="blog-article" data-blog-article>
       <header class="blog-article-header">
         <h1>{title}</h1>
         <div class="blog-article-meta">
-          <time datetime={blogDateISO(date)}>{formatBlogDate(date)}</time>
+          <time datetime={blogDateISO(date)}>{formatBlogDate(date, locale)}</time>
           {tags.length > 0 && (
-            <div class="blog-tags" aria-label="Tags">
+            <div class="blog-tags" aria-label={t.tags}>
               {tags.map((tag: string) => (
                 <span>{tag}</span>
               ))}

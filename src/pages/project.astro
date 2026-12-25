@@ -1,22 +1,28 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import ProjectCard from '@/components/ui/ProjectCard.astro'
-import { projects } from '@/data/projects'
+import { getProjects } from '@/i18n/data/projects'
+import { getProfile } from '@/i18n/data/settings'
+import { getLocale } from '@/i18n/locales'
+import { projectsPage } from '@/i18n/messages/projects'
+
+const locale = getLocale(Astro.currentLocale)
+const t = projectsPage[locale]
+const { fullName } = getProfile(locale)
 ---
 
 <Layout
-  title="Projects | Yicheng Xu"
-  description="Open-source research software and mechanical design projects by Yicheng Xu."
+  title={`${t.title} | ${fullName}`}
+  description={t.description(fullName)}
 >
   <section>
-    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Selected work</p>
-    <h1 class="mt-2 text-4xl font-black">Projects</h1>
+    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">{t.eyebrow}</p>
+    <h1 class="mt-2 text-4xl font-black">{t.title}</h1>
     <p class="mt-4 max-w-3xl text-lg leading-relaxed text-base-content/75">
-      Research software and mechanical designs built to make technical work easier to inspect,
-      reproduce, and reuse.
+      {t.lead}
     </p>
     <div class="mt-10 grid gap-6 md:grid-cols-2">
-      {projects.map((project) => <ProjectCard project={project} />)}
+      {getProjects(locale).map((project) => <ProjectCard project={project} />)}
     </div>
   </section>
 </Layout>

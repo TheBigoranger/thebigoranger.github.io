@@ -1,13 +1,17 @@
 ---
 import { Icon } from 'astro-icon/components'
+import { getLocale } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
 import { social } from '@/settings'
+
+const t = common[getLocale(Astro.currentLocale)]
 ---
 
 <div class="flex flex-wrap items-center justify-between">
   {social.map(({ label, href, icon }) => (
     <a
       href={href}
-      aria-label={label}
+      aria-label={href.startsWith('mailto:') ? t.email : label}
       target={href.startsWith('http') ? '_blank' : undefined}
       rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
       class="inline-flex size-12 items-center justify-center rounded-xl transition-all duration-300 hover:bg-primary/20"

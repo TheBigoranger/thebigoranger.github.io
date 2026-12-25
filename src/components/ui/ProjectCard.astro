@@ -1,11 +1,14 @@
 ---
 import type { ProjectRecord } from '@/data/projects'
+import { getLocale } from '@/i18n/locales'
+import { projectsPage } from '@/i18n/messages/projects'
 
 interface Props {
   project: ProjectRecord
 }
 
 const { project } = Astro.props
+const t = projectsPage[getLocale(Astro.currentLocale)]
 ---
 
 <article class="card h-full border border-base-300 bg-base-200 shadow-sm">
@@ -17,12 +20,12 @@ const { project } = Astro.props
       <a href={project.href} class="hover:text-accent">{project.title}</a>
     </h2>
     <p class="leading-relaxed text-base-content/75">{project.summary}</p>
-    <ul class="mt-2 flex flex-wrap gap-2" aria-label={project.title + ' technologies'}>
+    <ul class="mt-2 flex flex-wrap gap-2" aria-label={t.technologies(project.title)}>
       {project.tags.map((tag) => <li class="badge badge-outline">{tag}</li>)}
     </ul>
     <div class="card-actions mt-4 justify-end">
       <a class="btn btn-primary btn-sm" href={project.href}>
-        View project
+        {t.view}
         <span aria-hidden="true">→</span>
       </a>
     </div>
