@@ -1,6 +1,7 @@
 ---
 /** Live six-agent formation. The first frame is computed at build time, so it also works without JavaScript. */
 import katex from 'katex'
+import { Icon } from 'astro-icon/components'
 import {
   DEFAULTS,
   DT,
@@ -45,138 +46,144 @@ const math = (tex: string, displayMode = false) => katex.renderToString(tex, { d
 const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
 ---
 
-<div class:list={['formation', { controls }]} data-formation data-still-time={STILL_TIME}>
-  <figure class="stage">
-    <svg
-      viewBox="-4.4 -2.7 8.8 5.4"
-      role="group"
-      aria-label="Simulation: six agents follow a leader around a round obstacle that none of them can enter."
-      data-stage
-    >
-      <g class="trails">
-        {trails.map((parts) => parts.map((d) => <path d={d} data-trail />))}
-      </g>
-      <g class="links">
-        {links.map((l) => <path d={l.d} stroke-width={l.width} data-link />)}
-      </g>
-      <circle r={OBSTACLE_RADIUS} class="obstacle" />
-      <text class="obstacle-label" y="0.1" text-anchor="middle"><tspan class="var">h</tspan>(<tspan class="var">x</tspan>) &lt; 0</text>
-      <g class="leader-links">
-        {leaderLinks(formation).map((d) => <path d={d} data-leader-link />)}
-      </g>
-      {formation.agents.map(([x, y], i) => (
-        <g
-          class:list={['agent', { filtered: formation.status[i].filtered, saturated: formation.status[i].saturated }]}
-          transform={`translate(${x.toFixed(3)} ${(-y).toFixed(3)})`}
-          data-body={i}
-          aria-label={`Agent ${i + 1} of ${N}. Move it with the arrow keys.`}
-        >
-          <circle r="0.52" class="grip" />
-          <circle r={AGENT_RADIUS + 0.13} class="limit-ring" />
-          <circle r={AGENT_RADIUS} class="dot" />
-        </g>
-      ))}
-      <g
-        class="leader"
-        transform={`translate(${formation.leader[0].toFixed(3)} ${(-formation.leader[1]).toFixed(3)})`}
-        data-body="-1"
-        aria-label="Leader. Move it with the arrow keys."
+<div class:list={['@container', { 'rounded-xl bg-base-200 p-4 text-base-content sm:p-6': controls }]} data-formation data-still-time={STILL_TIME}>
+  <div class:list={{ 'grid gap-6 @3xl:grid-cols-[minmax(0,1fr)_16rem]': controls }}>
+    <figure class="stage min-w-0">
+      <svg
+        viewBox="-4.4 -2.7 8.8 5.4"
+        role="group"
+        aria-label="Simulation: six agents follow a leader around a round obstacle that none of them can enter."
+        data-stage
       >
-        <circle r="0.55" class="grip" />
-        <path d="M0-.27.27 0 0 .27-.27 0Z" class="dot" />
-      </g>
-    </svg>
-    <figcaption>
-      <p class="invite" data-live-only hidden>Drag the leader or any agent.</p>
-      <p class="playback" data-live-only hidden>
-        <button type="button" class="btn btn-sm btn-outline" data-run>Pause</button>
-        <button type="button" class="btn btn-sm btn-outline" data-reset>Reset</button>
-      </p>
-      <ul>
-        <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M0-7 7 0 0 7-7 0Z" class="key-leader" /></svg>Leader</li>
-        <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5" class="key-full" /></svg>Agent</li>
-        <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5" class="key-steered" /></svg>Steered by the barrier</li>
-        <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="4" class="key-full" /><circle r="7.5" class="key-ring" /></svg>At the speed limit</li>
-      </ul>
-      <slot />
-    </figcaption>
-  </figure>
+        <g class="trails">
+          {trails.map((parts) => parts.map((d) => <path d={d} data-trail />))}
+        </g>
+        <g class="links">
+          {links.map((l) => <path d={l.d} stroke-width={l.width} data-link />)}
+        </g>
+        <circle r={OBSTACLE_RADIUS} class="obstacle" />
+        <text class="obstacle-label" y="0.1" text-anchor="middle"><tspan class="var">h</tspan>(<tspan class="var">x</tspan>) &lt; 0</text>
+        <g class="leader-links">
+          {leaderLinks(formation).map((d) => <path d={d} data-leader-link />)}
+        </g>
+        {formation.agents.map(([x, y], i) => (
+          <g
+            class:list={['agent', { filtered: formation.status[i].filtered, saturated: formation.status[i].saturated }]}
+            transform={`translate(${x.toFixed(3)} ${(-y).toFixed(3)})`}
+            data-body={i}
+            aria-label={`Agent ${i + 1} of ${N}. Move it with the arrow keys.`}
+          >
+            <circle r="0.52" class="grip" />
+            <circle r={AGENT_RADIUS + 0.13} class="limit-ring" />
+            <circle r={AGENT_RADIUS} class="dot" />
+          </g>
+        ))}
+        <g
+          class="leader"
+          transform={`translate(${formation.leader[0].toFixed(3)} ${(-formation.leader[1]).toFixed(3)})`}
+          data-body="-1"
+          aria-label="Leader. Move it with the arrow keys."
+        >
+          <circle r="0.55" class="grip" />
+          <path d="M0-.27.27 0 0 .27-.27 0Z" class="dot" />
+        </g>
+      </svg>
+      <figcaption>
+        <p class="invite" data-live-only hidden>Drag the leader or any agent.</p>
+        <p class="playback" data-live-only hidden>
+          <button type="button" class="btn btn-sm btn-outline" data-run>Pause</button>
+          <button type="button" class="btn btn-sm btn-outline" data-reset>Reset</button>
+        </p>
+        <ul>
+          <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M0-7 7 0 0 7-7 0Z" class="key-leader" /></svg>Leader</li>
+          <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5" class="key-full" /></svg>Agent</li>
+          <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5" class="key-steered" /></svg>Steered by the barrier</li>
+          <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="4" class="key-full" /><circle r="7.5" class="key-ring" /></svg>At the speed limit</li>
+        </ul>
+        <slot />
+      </figcaption>
+    </figure>
 
-  {controls && (
-    <div class="panel">
-      <div class="pairs">
-        <div class="pair">
-          <label for="f-umax">
-            <span>Speed limit <i class="var">u</i><sub>max</sub></span>
-            <span class="setting"><b data-value="uMax">{DEFAULTS.uMax.toFixed(1)}</b> units/s</span>
-          </label>
-          <input id="f-umax" type="range" {...LIMITS.uMax} value={DEFAULTS.uMax} data-param="uMax" disabled />
-          <p class="reading"><b><span data-reading="saturated">{readings.saturated}</span> of {N}</b> agents at the limit</p>
-        </div>
-        <div class="pair">
-          <label for="f-alpha">
-            <span>Barrier rate <i class="var">α</i></span>
-            <span class="setting"><b data-value="alpha">{DEFAULTS.alpha.toFixed(1)}</b> per s</span>
-          </label>
-          <input id="f-alpha" type="range" {...LIMITS.alpha} value={DEFAULTS.alpha} data-param="alpha" disabled />
-          <p class="reading"><b data-reading="smallest">{readings.smallest.toFixed(3)}</b> smallest <i class="var">h</i>(<i class="var">x</i>) now</p>
-        </div>
-        <div class="pair">
-          <label for="f-range">
-            <span>Radio range <i class="var">r</i></span>
-            <span class="setting"><b data-value="range">{DEFAULTS.range.toFixed(1)}</b> units</span>
-          </label>
-          <input id="f-range" type="range" {...LIMITS.range} value={DEFAULTS.range} data-param="range" disabled />
-          <p class="reading"><b data-reading="ratio">{formatRatio(readings.ratio)}</b> Laplacian <i class="var">λ</i><sub>max</sub> / <i class="var">λ</i><sub>2</sub><span data-reading="split" hidden>, split</span></p>
-        </div>
-      </div>
+    {controls && (
+      <Fragment>
+        <figure class="flex min-w-0 flex-col">
+          <figcaption class="mb-3 flex flex-wrap justify-between gap-x-4 text-sm">
+            <span class="basis-full font-semibold">Barrier value <i class="var">h</i>(<i class="var">x</i>) of each agent</span>
+            <span>Last {PLOT_SECONDS} s</span>
+            <span>Lowest <b class="tabular-nums" data-reading="lowest">{formatLowest(lowest)}</b></span>
+          </figcaption>
+          <div class="plot relative ml-5 h-36 grow">
+            <svg class="absolute size-full" viewBox={`0 0 ${PLOT.width} ${PLOT.height}`} preserveAspectRatio="none" role="img" aria-label="The barrier value of every agent stays at or above zero.">
+              <rect y={zero} width="100%" height="100%" class="unsafe" />
+              {plot.map((d, i) => <path d={d} class:list={{ smallest: i === N }} data-barrier />)}
+            </svg>
+            <span class="tick" style="top: 0">6</span>
+            <span class="tick" style={`top: ${(3 / (PLOT.high - PLOT.low)) * 100}%`}>3</span>
+            <span class="tick" style={`top: ${zero}`}>0</span>
+            <span class="absolute left-2 pt-1 text-xs leading-none text-accent" style={`top: ${zero}`}>inside the obstacle</span>
+          </div>
+        </figure>
 
-      <figure class="plot">
-        <figcaption>
-          <span>Barrier value <i class="var">h</i>(<i class="var">x</i>) of each agent, last {PLOT_SECONDS} s</span>
-          <span>Lowest <b data-reading="lowest">{formatLowest(lowest)}</b></span>
-        </figcaption>
-        <div class="plot-area">
-          <svg viewBox={`0 0 ${PLOT.width} ${PLOT.height}`} preserveAspectRatio="none" role="img" aria-label="The barrier value of every agent stays at or above zero.">
-            <rect y={zero} width="100%" height="100%" class="unsafe" />
-            {plot.map((d, i) => <path d={d} class:list={{ smallest: i === N }} data-barrier />)}
-          </svg>
-          <span class="tick" style="top: 0">6</span>
-          <span class="tick" style={`top: ${(3 / (PLOT.high - PLOT.low)) * 100}%`}>3</span>
-          <span class="tick" style={`top: ${zero}`}>0</span>
-          <span class="unsafe-label" style={`top: ${zero}`}>inside the obstacle</span>
+        <div class="grid gap-x-4 gap-y-6 border-t border-base-content/15 pt-6 text-sm @lg:grid-cols-3 @3xl:col-span-2 @3xl:gap-x-8">
+          <div>
+            <label for="f-umax" class="flex justify-between gap-1 whitespace-nowrap">
+              <span class="font-semibold">Speed limit <i class="var">u</i><sub>max</sub></span>
+              <span><b class="tabular-nums" data-value="uMax">{DEFAULTS.uMax.toFixed(1)}</b> units/s</span>
+            </label>
+            <input id="f-umax" type="range" class="range range-xs my-2 w-full pointer-coarse:range-md" {...LIMITS.uMax} value={DEFAULTS.uMax} data-param="uMax" disabled />
+            <p class="text-base-content/70"><b class="tabular-nums text-base-content"><span data-reading="saturated">{readings.saturated}</span> of {N}</b> agents at the limit</p>
+          </div>
+          <div>
+            <label for="f-alpha" class="flex justify-between gap-1 whitespace-nowrap">
+              <span class="font-semibold">Barrier rate <i class="var">α</i></span>
+              <span><b class="tabular-nums" data-value="alpha">{DEFAULTS.alpha.toFixed(1)}</b> per s</span>
+            </label>
+            <input id="f-alpha" type="range" class="range range-xs my-2 w-full pointer-coarse:range-md" {...LIMITS.alpha} value={DEFAULTS.alpha} data-param="alpha" disabled />
+            <p class="text-base-content/70"><b class="tabular-nums text-base-content" data-reading="smallest">{readings.smallest.toFixed(3)}</b> smallest <i class="var">h</i>(<i class="var">x</i>) now</p>
+          </div>
+          <div>
+            <label for="f-range" class="flex justify-between gap-1 whitespace-nowrap">
+              <span class="font-semibold">Radio range <i class="var">r</i></span>
+              <span><b class="tabular-nums" data-value="range">{DEFAULTS.range.toFixed(1)}</b> units</span>
+            </label>
+            <input id="f-range" type="range" class="range range-xs my-2 w-full pointer-coarse:range-md" {...LIMITS.range} value={DEFAULTS.range} data-param="range" disabled />
+            <p class="text-base-content/70"><b class="tabular-nums text-base-content" data-reading="ratio">{formatRatio(readings.ratio)}</b> Laplacian <i class="var">λ</i><sub>max</sub> / <i class="var">λ</i><sub>2</sub><span data-reading="split" hidden>, split</span></p>
+          </div>
         </div>
-      </figure>
 
-      <details class="model">
-        <summary>The model behind this picture</summary>
-        <div class="model-text">
-          <p>
-            Each agent is a planar single integrator with a bounded input. With formation offsets
-            <Fragment set:html={math('d_i')} />, leader position <Fragment set:html={math('x_0')} /> and{' '}
-            <Fragment set:html={math('z_i = x_i - d_i')} />, the nominal command is
-          </p>
-          <div set:html={math(String.raw`\begin{gathered}\dot x_i = u_i,\quad \|u_i\|\le u_{\max}\\ v_i = k\Big(\textstyle\sum_j w_{ij}(z_j-z_i)+g_i(x_0-z_i)\Big)\\ w_{ij}=\big(1-\|x_i-x_j\|^2/r^2\big)^2\ \text{within range},\ \text{else } 0\end{gathered}`, true)} />
-          <p>
-            Two agents hear the leader. The leader is a reference point, so it may cross the obstacle.
-            The applied command is the closest admissible one, solved exactly:
-          </p>
-          <div set:html={math(String.raw`\begin{gathered}u_i=\arg\min_u\ \|u-v_i\|^2\\ \text{s.t.}\ \ 2x_i^\top u\ge-\alpha h(x_i),\ \ \|u\|\le u_{\max}\\ h(x)=\|x\|^2-R^2\end{gathered}`, true)} />
-          <p>
-            <Fragment set:html={math('u=0')} /> is always admissible when <Fragment set:html={math(String.raw`h\ge0`)} />, so the
-            speed limit and the barrier never conflict. The input is held for <Fragment set:html={math(String.raw`\Delta=1/60`)} /> s, which gives
-          </p>
-          <div set:html={math(String.raw`\begin{gathered}h(x_i+\Delta u_i)=h(x_i)+2\Delta x_i^\top u_i+\Delta^2\|u_i\|^2\\ \ge(1-\alpha\Delta)\,h(x_i)\ge0\end{gathered}`, true)} />
-          <p>
-            The ratio uses the Laplacian of the weights <Fragment set:html={math('w_{ij}')} /> between the six agents, recomputed as they move. It is infinite when the network splits, because <Fragment set:html={math(String.raw`\lambda_2=0`)} />.
-            An agent you hold follows your pointer and stops at the obstacle edge. Agents are points, drawn larger than they are, and do not avoid one another here.
-            Constants: <Fragment set:html={math(`R=${OBSTACLE_RADIUS}`)} />, <Fragment set:html={math('k=1.5')} />, <Fragment set:html={math('g_1=g_4=3')} />, sampled at {Math.round(1 / DT)} Hz.
-            This is a teaching example, not a result from the papers.
-          </p>
-        </div>
-      </details>
-    </div>
-  )}
+        <details class="group min-w-0 border-t border-base-content/15 pt-4 @3xl:col-span-2">
+          <summary class="flex cursor-pointer items-center justify-between font-semibold">
+            The model behind this picture
+            <Icon name="heroicons:chevron-down" class="ml-2 size-5 shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <div class="mt-4 gap-8 space-y-3 @3xl:columns-2">
+        <p>
+          Each agent is a planar single integrator with a bounded input. With formation offsets{' '}
+          <Fragment set:html={math('d_i')} />, leader position <Fragment set:html={math('x_0')} /> and{' '}
+          <Fragment set:html={math('z_i = x_i - d_i')} />, the nominal command is
+        </p>
+        <div class="break-inside-avoid" set:html={math(String.raw`\begin{gathered}\dot x_i = u_i,\quad \|u_i\|\le u_{\max}\\ v_i = k\Big(\textstyle\sum_j w_{ij}(z_j-z_i)+g_i(x_0-z_i)\Big)\\ w_{ij}=\big(1-\|x_i-x_j\|^2/r^2\big)^2\ \text{within range},\ \text{else } 0\end{gathered}`, true)} />
+        <p>
+          Two agents hear the leader. The leader is a reference point, so it may cross the obstacle.
+          The applied command is the closest admissible one, solved exactly:
+        </p>
+        <div class="break-inside-avoid" set:html={math(String.raw`\begin{gathered}u_i=\arg\min_u\ \|u-v_i\|^2\\ \text{s.t.}\ \ 2x_i^\top u\ge-\alpha h(x_i),\ \ \|u\|\le u_{\max}\\ h(x)=\|x\|^2-R^2\end{gathered}`, true)} />
+        <p>
+          <Fragment set:html={math('u=0')} /> is always admissible when <Fragment set:html={math(String.raw`h\ge0`)} />, so the
+          speed limit and the barrier never conflict. The input is held for <Fragment set:html={math(String.raw`\Delta=1/60`)} /> s, which gives
+        </p>
+        <div class="break-inside-avoid" set:html={math(String.raw`\begin{gathered}h(x_i+\Delta u_i)=h(x_i)+2\Delta x_i^\top u_i+\Delta^2\|u_i\|^2\\ \ge(1-\alpha\Delta)\,h(x_i)\ge0\end{gathered}`, true)} />
+        <p>
+          The ratio uses the Laplacian of the weights <Fragment set:html={math('w_{ij}')} /> between the six agents, recomputed as they move. It is infinite when the network splits, because <Fragment set:html={math(String.raw`\lambda_2=0`)} />.
+          An agent you hold follows your pointer and stops at the obstacle edge. Agents are points, drawn larger than they are, and do not avoid one another here.
+          Constants: <Fragment set:html={math(`R=${OBSTACLE_RADIUS}`)} />, <Fragment set:html={math('k=1.5')} />, <Fragment set:html={math('g_1=g_4=3')} />, sampled at {Math.round(1 / DT)} Hz.
+          This is a teaching example, not a result from the papers.
+        </p>
+          </div>
+        </details>
+      </Fragment>
+    )}
+  </div>
 </div>
 
 <script>
@@ -303,7 +310,7 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    font-size: 0.95rem;
+    font-size: 0.875rem;
     gap: 0.5rem 1.5rem;
   }
 
@@ -350,127 +357,6 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
     stroke-width: 1.4;
   }
 
-  .panel {
-    display: grid;
-    gap: 1.75rem 3.5rem;
-    padding-block: 1.75rem 2.25rem;
-  }
-
-  .pairs {
-    display: grid;
-    gap: 1.4rem;
-  }
-
-  .pair {
-    display: grid;
-    gap: 0 1.25rem;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .pair label {
-    display: flex;
-    font-weight: 600;
-    grid-column: 1 / -1;
-    justify-content: space-between;
-  }
-
-  .setting {
-    font-weight: 450;
-  }
-
-  .setting b,
-  .reading b,
-  .plot b {
-    font-weight: 700;
-  }
-
-  .pair input {
-    grid-column: 1 / -1;
-  }
-
-  .reading {
-    color: var(--muted);
-    grid-column: 1 / -1;
-  }
-
-  .reading b {
-    color: var(--color-base-content);
-    display: inline-block;
-    font-size: 1.35rem;
-    font-stretch: 105%;
-    line-height: 1.2;
-    margin-right: 0.3rem;
-  }
-
-  input[type="range"] {
-    appearance: none;
-    background: transparent;
-    cursor: pointer;
-    height: 2.5rem;
-    width: 100%;
-  }
-
-  input[type="range"]:disabled {
-    cursor: default;
-    opacity: 0.55;
-  }
-
-  input[type="range"]::-webkit-slider-runnable-track {
-    background: var(--color-base-content);
-    border-radius: 2px;
-    height: 3px;
-  }
-
-  input[type="range"]::-moz-range-track {
-    background: var(--color-base-content);
-    border-radius: 2px;
-    height: 3px;
-  }
-
-  input[type="range"]::-webkit-slider-thumb {
-    appearance: none;
-    background: var(--color-base-content);
-    border: 0;
-    border-radius: 0.25rem;
-    height: 1.6rem;
-    margin-top: calc(-0.8rem + 1.5px);
-    width: 0.9rem;
-  }
-
-  input[type="range"]::-moz-range-thumb {
-    background: var(--color-base-content);
-    border: 0;
-    border-radius: 0.25rem;
-    height: 1.6rem;
-    width: 0.9rem;
-  }
-
-  .plot {
-    min-width: 0;
-  }
-
-  .plot figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    font-weight: 600;
-    gap: 0 1.5rem;
-    justify-content: space-between;
-    margin-bottom: 0.6rem;
-  }
-
-  .plot-area {
-    height: 11.5rem;
-    margin-left: 1.4rem;
-    position: relative;
-  }
-
-  .plot svg {
-    display: block;
-    height: 100%;
-    overflow: hidden;
-    width: 100%;
-  }
-
   .plot path {
     fill: none;
     opacity: 0.45;
@@ -490,8 +376,8 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
   }
 
   .tick {
-    font-size: 0.9rem;
-    left: -1.4rem;
+    font-size: 0.875rem;
+    left: -1.25rem;
     line-height: 1;
     position: absolute;
     transform: translateY(-50%);
@@ -499,51 +385,6 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
 
   .tick:first-of-type {
     transform: none;
-  }
-
-  .unsafe-label {
-    color: var(--color-accent);
-    font-size: 0.85rem;
-    left: 0.6rem;
-    line-height: 1;
-    padding-top: 0.25rem;
-    position: absolute;
-  }
-
-  .model summary {
-    cursor: pointer;
-    font-weight: 600;
-    padding-block: 0.6rem;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    width: fit-content;
-  }
-
-  .model-text {
-    line-height: 1.6;
-    max-width: 68ch;
-    padding-block: 0.5rem;
-  }
-
-  @media (min-width: 40rem) {
-    .pair {
-      grid-template-columns: minmax(0, 1fr) 13rem;
-    }
-
-    .pair label { grid-column: 1; }
-    .pair input { grid-column: 1; }
-
-    .pair .reading {
-      align-self: center;
-      grid-column: 2;
-      grid-row: 1 / span 2;
-      line-height: 1.3;
-    }
-
-    .reading b {
-      display: block;
-      font-size: 1.6rem;
-    }
   }
 
   .playback {
@@ -559,26 +400,5 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
     border-color: currentColor;
     color: inherit;
     min-height: 2.5rem;
-  }
-
-  .controls {
-    background: var(--color-base-200);
-    border-radius: var(--radius-box);
-    color: var(--color-base-content);
-    margin-top: 2rem;
-    padding: clamp(1.25rem, 3vw, 2.5rem);
-  }
-
-  @media (min-width: 64rem) {
-    .controls {
-      align-items: start;
-      display: grid;
-      gap: 2.5rem 3.5rem;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    .controls .panel {
-      padding-block: 0;
-    }
   }
 </style>
