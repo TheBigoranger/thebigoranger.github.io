@@ -1,67 +1,113 @@
 ---
-import { Icon } from 'astro-icon/components';
-import { isExperience } from '@/types/cv';
 import { formatPeriod } from '@/i18n/format'
 import { getLocale } from '@/i18n/locales'
 import { cv } from '@/i18n/messages/cv'
-import type { Experience, Education } from '@/types/cv';
+import { axisYears, monthAxis, placePeriod } from '@/lib/dates'
+import type { CvSection } from '@/types/cv'
 
 interface Props {
-  elements: (Experience | Education)[];
-  colored: boolean;
+  sections: CvSection[]
 }
 
-const { elements, colored } = Astro.props;
-const locale = getLocale(Astro.currentLocale);
-const t = cv[locale];
+const { sections } = Astro.props
+const locale = getLocale(Astro.currentLocale)
+
+const axis = monthAxis(sections.flatMap(({ entries }) => entries))
+const years = axisYears(axis)
+const yearColumns = years.map(({ months }) => `minmax(0, ${months}fr)`).join(' ')
+
+// The second colour is mixed rather than transparent, so the year lines do not show through.
+const barColors = {
+  education: 'bg-accent',
+  experiences: 'bg-[color-mix(in_oklab,var(--color-base-content)_60%,var(--color-base-200))]',
+}
+
+/** Columns before, under and after a bar. The bar keeps a visible width when its period is very short. */
+function barColumns(time: string) {
+  const { before, during, after } = placePeriod(time, axis)
+  return {
+    columns: `minmax(0, ${before}fr) minmax(0.375rem, ${during}fr) minmax(0, ${after}fr)`,
+    dateFirst: before > after,
+  }
+}
 ---
 
-<ul class="timeline timeline-snap-icon max-md:timeline-compact timeline-vertical">
-  {
-    elements.map((element, index) => (
-      <li>
-        <div class="timeline-middle">
-          <Icon name="heroicons:check-circle-20-solid" class:list={['h-5 w-5', { 'text-accent': colored }]} />
-        </div>
+<nav aria-label={cv[locale].overview} class="@container mb-12 rounded-xl bg-base-200 p-4 sm:p-6">
+  <div class="relative">
+    <div
+      aria-hidden="true"
+      class="absolute inset-y-0 right-0 left-0 grid text-xs tabular-nums text-base-content/75 sm:left-52"
+      style={{ gridTemplateColumns: yearColumns }}
+    >
+      {
+        years.map(({ year, months }, index) => (
+          <span class:list={['border-l border-base-content/15 pl-1', { '@max-2xl:invisible': index % 2 === 1 }]}>
+            {months >= 6 && year}
+          </span>
+        ))
+      }
+    </div>
 
-        <div
-          class={`${index % 2 === 0 ? 'timeline-start md:text-end' : 'timeline-end'} mb-10 px-2`}
-        >
-          <time class="font-mono text-sm text-base-content/75">{formatPeriod(element.time, locale)}</time>
+    <div class="relative space-y-4 pt-7">
+      {
+        sections.map(({ id, title, entries }) => (
+          <div>
+            <p id={`overview-${id}`} class="flex w-fit items-center gap-2 bg-base-200 pr-2 font-semibold">
+              <span class:list={['size-3 rounded-sm forced-color-adjust-none', barColors[id]]} />
+              {title}
+            </p>
+            <ul aria-labelledby={`overview-${id}`}>
+              {entries.map((entry) => {
+                const { columns, dateFirst } = barColumns(entry.time)
+                return (
+                  <li>
+                    <a
+                      href={`#${entry.id}`}
+                      data-cv-entry={entry.id}
+                      class="group grid min-h-7 items-center rounded-sm text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-sm:gap-1 max-sm:py-1 sm:grid-cols-[13rem_1fr]"
+                    >
+                      <span class="w-fit bg-base-200 pr-2 underline-offset-4 group-hover:underline group-data-active:underline">
+                        {entry.title}
+                      </span>
+                      <span class="grid items-center" style={{ gridTemplateColumns: columns }}>
+                        <span
+                          class:list={[
+                            'col-start-2 row-start-1 h-3 rounded-sm outline-offset-2 outline-base-content forced-color-adjust-none group-hover:outline-2 group-data-active:outline-2',
+                            barColors[id],
+                          ]}
+                        />
+                        <time
+                          class:list={[
+                            'row-start-1 bg-base-200 text-xs whitespace-nowrap tabular-nums text-base-content/75 max-sm:sr-only sm:mx-2',
+                            dateFirst ? 'col-start-1 justify-self-end' : 'col-start-3 justify-self-start',
+                          ]}
+                        >
+                          {formatPeriod(entry.time, locale)}
+                        </time>
+                      </span>
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</nav>
 
-          {
-            isExperience(element) ? (
-              // EXPERIENCE BLOCK
-              <div>
-                <div class="text-lg font-black">{element.title}</div>
-
-                {element.company && (
-                  <div class="text-base font-normal italic mt-1">
-                    <span class="not-italic">{t.company}</span>{element.company}
-                  </div>
-                )}
-              </div>
-            ) : (
-              // EDUCATION BLOCK
-              <div class="text-lg font-black">
-                {element.degree}
-                {element.major && (
-                  <div class="text-base font-normal mt-1">
-                    {t.major}<span class="italic">{element.major}</span>
-                  </div>
-                )}
-              </div>
-            )
-          }
-
-          <div class="prose-links mt-1 [&_a]:text-primary" set:html={element.description}></div>
-
-          <div class="mt-1 text-sm text-base-content/75">{element.location}</div>
-        </div>
-
-        <hr class:list={[{ 'bg-accent': colored }]} />
-      </li>
-    ))
+<script>
+  // Highlight a bar and its entry together. The listeners are on the document,
+  // so they keep working when the ClientRouter replaces the page.
+  function highlight({ target }: Event, active: boolean) {
+    const id = target instanceof Element && target.closest<HTMLElement>('[data-cv-entry]')?.dataset.cvEntry
+    if (!id) return
+    for (const element of document.querySelectorAll(`[data-cv-entry="${id}"]`)) {
+      element.toggleAttribute('data-active', active)
+    }
   }
-</ul>
 
+  for (const type of ['pointerover', 'focusin']) document.addEventListener(type, (event) => highlight(event, true))
+  for (const type of ['pointerout', 'focusout']) document.addEventListener(type, (event) => highlight(event, false))
+</script>

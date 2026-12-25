@@ -1,0 +1,35 @@
+---
+import { formatPeriod } from '@/i18n/format'
+import { getLocale } from '@/i18n/locales'
+import { cv } from '@/i18n/messages/cv'
+import type { CvEntry } from '@/types/cv'
+
+interface Props {
+  entries: CvEntry[]
+}
+
+const { entries } = Astro.props
+const locale = getLocale(Astro.currentLocale)
+---
+
+<ul class="space-y-2">
+  {
+    entries.map(({ id, title, organization, time, major, location, description }) => (
+      <li
+        id={id}
+        data-cv-entry={id}
+        class="-mx-4 scroll-mt-4 rounded-xl px-4 py-3 transition-colors hover:bg-base-200 target:bg-base-200 data-active:bg-base-200"
+      >
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+          <h3 class="text-lg font-bold">{title}</h3>
+          <time class="text-sm tabular-nums text-base-content/75">{formatPeriod(time, locale)}</time>
+        </div>
+        {major && (
+          <p>{cv[locale].major}<span class="italic">{major}</span></p>
+        )}
+        <p class="text-sm text-base-content/75">{[organization, location].filter(Boolean).join(' · ')}</p>
+        {description && <p class="prose-links mt-1 [&_a]:text-primary" set:html={description} />}
+      </li>
+    ))
+  }
+</ul>

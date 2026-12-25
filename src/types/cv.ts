@@ -1,9 +1,19 @@
-export interface Experience {
-  company: string;
-  time: string;
+/** A degree or a role, as the CV page shows it. */
+export interface CvEntry {
+  /** Anchor of the entry on the page. */
+  id: string;
   title: string;
-  location?: string;
-  description?: string;
+  organization: string;
+  time: string;
+  major?: string;
+  location: string;
+  description: string;
+}
+
+export interface CvSection {
+  id: "education" | "experiences";
+  title: string;
+  entries: CvEntry[];
 }
 
 export interface Presentation {
@@ -14,15 +24,6 @@ export interface Presentation {
   link?: string;
   linkText?: string;
   description?: string;
-}
-
-export interface Education {
-  school: string;
-  time: string;
-  degree: string;
-  location?: string;
-  description?: string;
-  major?: string;
 }
 
 export interface Publication {
@@ -36,8 +37,4 @@ export interface Publication {
   doi: string;
   /** arXiv identifier, such as 2508.11795 */
   arxiv: string;
-}
-
-export function isExperience(element: Experience | Education): element is Experience {
-  return "company" in element;
 }

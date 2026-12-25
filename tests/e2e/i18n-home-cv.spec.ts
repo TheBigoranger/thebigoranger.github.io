@@ -27,7 +27,7 @@ test("the Chinese CV keeps the order and links of the English one", async ({ pag
   expect(await targets()).toEqual(english);
   await expect(page.locator("main h1")).toHaveText("个人简历");
   await expect(page.locator("main h2")).toHaveText(["教育经历", "工作与研究经历", "论文发表", "学术报告与会议", "专业技能"]);
-  await expect(page.locator(".timeline").nth(1).locator("time").first()).toHaveText("2026年12月 – 至今");
+  await expect(page.locator("#experiences-1 time")).toHaveText("2026年12月 – 至今");
   const text = await page.locator("main").innerText();
   expect(text).not.toMatch(ENGLISH_DATE);
   expect(text).not.toMatch(/^(at|in) /m);
@@ -57,7 +57,7 @@ test("Chinese dates are not broken between number and unit", async ({ page }) =>
       }).length);
     expect(broken, `at ${width}`).toBe(0);
   }
-  await expect(page.locator("main section ul:not(.timeline) time").first()).toBeVisible();
+  await expect(page.locator("main section li time").first()).toBeVisible();
 });
 
 test("Chinese text is not slanted", async ({ page }) => {
