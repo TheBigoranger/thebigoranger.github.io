@@ -16,7 +16,7 @@ certificate.
 [GriD-LMIA](https://github.com/TheBigoranger/GriD-LMIA) is a MATLAB layer for
 writing those parameter-dependent expressions and replacing the continuum
 condition with finite, inspectable constraints. It targets researchers who
-already understand LMIs and want to compare grid and Bernstein-style
+already understand LMIs and want to compare Bernstein-based
 certificates without hand-assembling coefficient arrays.
 
 Using the notation of the software paper, a general rate-dependent PD-LMI
@@ -46,13 +46,19 @@ synthesis, performance, and other parameter-dependent matrix inequalities.
 
 The toolbox is organized around four ideas:
 
-- `pdvar` declares scheduling parameters and their box domains.
-- `pdmat` represents matrices whose entries depend on those parameters.
-- `pdlmi` stores a parameter-dependent matrix inequality before it is
-  converted to finite YALMIP constraints.
-- `rhodiff` differentiates a parameter-dependent expression with respect to
-  the scheduling variables, which is useful when bounds on parameter rates
-  enter an LPV condition.
+- `pdmat` holds known parameter-dependent matrix data on a parameter grid,
+  stored as Bernstein coefficients on each cell.
+- `pdvar` creates a parameter-dependent decision matrix on such a grid. It is
+  continuous across cells by default.
+- `pdlmi` stores a parameter-dependent matrix inequality and its certificate
+  choice before it is converted to finite YALMIP constraints. Comparing
+  expressions with `<=` or `>=` creates one.
+- `rhodiff` forms the rate-weighted derivative of a `pdmat` or `pdvar` on each
+  cell, with one row per vertex of the rate box. It is needed when bounds on
+  parameter rates enter an LPV condition.
+
+There is no separate object for the scheduling parameter: the grid vectors
+passed to `pdmat` and `pdvar` define its box domain and the cells.
 
 The project keeps parameter dependence explicit until certificate selection.
 That separation makes the model easier to audit: the control condition and
@@ -74,34 +80,32 @@ every requested inequality in $\eqref{pd-lmi-problem}$ over the full domain.
 
 ## Minimal example
 
-The following sketch asks for a parameter-dependent quadratic certificate on
-$\rho\in[-1,1]$. Exact option names can evolve, so use the
+The following sketch asks for a parameter-dependent quadratic certificate for
+each constant $\rho\in[-1,1]$, so no derivative term appears. Exact option names can evolve, so use the
 [online documentation](https://thebigoranger.github.io/GriD-LMIA/) for the
 installed release.
 
 ```matlab
-yalmip('clear');
-rho = pdvar('rho', [-1 1]);
+yalmip("clear")
 
-A = [-1, rho; -rho, -2];
-P = pdmat('P', 2, 2, rho, 2, 'symmetric');
+grid = {[-1 0 1]};
+A = pdmat(grid, @(rho) [-1, rho; -rho, -2], Degree=1);
+P = pdvar(2, grid, "symmetric", Degree=2);
 eps0 = 1e-6;
 
-conditions = [
-    pdlmi(P - eps0*eye(2), '>=', 0), ...
-    pdlmi(-(A'*P + P*A) - eps0*eye(2), '>=', 0)
-];
+positive = P >= eps0*eye(2);
+stable = A'*P + P*A <= -eps0*eye(2);
 
-constraints = conditions.grid('points', 21);
-diagnostics = optimize(constraints, [], sdpsettings('solver', 'mosek'));
-assert(diagnostics.problem == 0);
+F = [positive, stable];
+diagnostics = optimize(F, [], sdpsettings("solver", "mosek"));
+assert(diagnostics.problem == 0)
 ```
 
 This is intentionally a small analysis problem. In an LPV synthesis problem,
 decision substitutions and controller recovery still require the usual care;
 the toolbox does not make a bilinear condition convex.
 
-## Grid or Bernstein certificate?
+## Sampling or a Bernstein certificate?
 
 <div class="certificate-flow" role="img" aria-label="A parameter-dependent LMI is modeled, converted to a finite certificate, and then solved by YALMIP and an SDP solver.">
   <div class="certificate-flow__step">
@@ -111,7 +115,7 @@ the toolbox does not make a bilinear condition convex.
   <div class="certificate-flow__arrow" aria-hidden="true">→</div>
   <div class="certificate-flow__step">
     <strong>Finite certificate</strong>
-    <span>Grid or Bernstein conditions</span>
+    <span>Direct, Pólya, or Gram conditions</span>
   </div>
   <div class="certificate-flow__arrow" aria-hidden="true">→</div>
   <div class="certificate-flow__step">
@@ -120,10 +124,11 @@ the toolbox does not make a bilinear condition convex.
   </div>
 </div>
 
-A grid certificate evaluates the matrix inequality at chosen parameter
-points. It is intuitive and useful for debugging, but pointwise feasibility
-alone does not certify values between points unless an additional bound or
-margin argument is supplied.
+Sampling evaluates the matrix inequality at chosen parameter points. It is
+intuitive and useful for debugging, but pointwise feasibility alone does not
+certify values between points unless an additional bound or margin argument is
+supplied. The grid in GriD-LMIA is not such a sample: it splits the box into
+cells, and the certificate covers every point of each cell.
 
 A Bernstein certificate works with polynomial coefficients on a box.
 Convex-hull properties can turn coefficient conditions into a sufficient
@@ -157,7 +162,7 @@ the conservatism of coefficient certificates: a finite set of matrix tests
 proves a continuum statement, but the sufficient coefficient condition need
 not be necessary.
 
-I generally use a grid first to find modeling errors and estimate margins,
+I generally use sampling first to find modeling errors and estimate margins,
 then use a certificate appropriate to the required guarantee. A dense plot is
 evidence; it is not automatically a proof.
 

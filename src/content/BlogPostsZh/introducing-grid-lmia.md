@@ -9,7 +9,7 @@ excerpt: "介绍 GriD-LMIA：一个用于在盒形域上构造并验证参数依
 
 线性变参数（LPV）系统和非线性系统的许多分析与综合条件都是参数依赖线性矩阵不等式（PD-LMI）：对于紧集中的每一个参数值，对称矩阵不等式都必须成立。YALMIP 非常擅长描述约束个数有限的半定规划（SDP），但针对连续域的全称量词仍然需要一个证书（certificate）。
 
-[GriD-LMIA](https://github.com/TheBigoranger/GriD-LMIA) 是一个 MATLAB 层，用于编写这类参数依赖表达式，并把连续域上的条件替换为有限个可检查的约束。它面向已经熟悉 LMI 的研究者，便于比较网格证书与伯恩斯坦（Bernstein）类证书，而无需手工拼装系数数组。
+[GriD-LMIA](https://github.com/TheBigoranger/GriD-LMIA) 是一个 MATLAB 层，用于编写这类参数依赖表达式，并把连续域上的条件替换为有限个可检查的约束。它面向已经熟悉 LMI 的研究者，便于比较基于伯恩斯坦（Bernstein）多项式的各种证书，而无需手工拼装系数数组。
 
 采用软件论文中的记号，该工具箱处理的一般变化率依赖 PD-LMI 可以写为
 
@@ -30,10 +30,12 @@ $$
 
 该工具箱围绕四个概念组织：
 
-- `pdvar` 声明调度参数及其盒形域。
-- `pdmat` 表示元素依赖于这些参数的矩阵。
-- `pdlmi` 存储尚未转换为有限个 YALMIP 约束的参数依赖矩阵不等式。
-- `rhodiff` 对参数依赖表达式关于调度变量求导；当 LPV 条件涉及参数变化率的界时，这一功能很有用。
+- `pdmat` 存放参数网格上已知的参数依赖矩阵数据，在每个单元上以伯恩斯坦系数表示。
+- `pdvar` 在这样的网格上创建参数依赖的决策矩阵，默认在单元之间保持连续。
+- `pdlmi` 存储尚未转换为有限个 YALMIP 约束的参数依赖矩阵不等式及其证书选择。用 `<=` 或 `>=` 比较表达式即可得到它。
+- `rhodiff` 在每个单元上构造 `pdmat` 或 `pdvar` 按参数变化率加权的导数，变化率盒的每个顶点对应一行。当 LPV 条件涉及参数变化率的界时，需要用到它。
+
+调度参数本身没有单独的对象：传给 `pdmat` 和 `pdvar` 的网格向量给出了它的盒形域和单元划分。
 
 在选定证书之前，该项目始终显式保留参数依赖性。这种分离使模型更易于审查：控制条件与用于验证它的松弛不会在不知不觉中混为一谈。
 
@@ -50,29 +52,27 @@ $$
 
 ## 最小示例 {#minimal-example}
 
-下面的示意代码在 $\rho\in[-1,1]$ 上寻找一个参数依赖的二次型证书。具体选项名称可能随版本变化，请以所安装版本的[在线文档](https://thebigoranger.github.io/GriD-LMIA/)为准。
+下面的示意代码针对每个固定不变的 $\rho\in[-1,1]$ 寻找一个参数依赖的二次型证书，因此不含导数项。具体选项名称可能随版本变化，请以所安装版本的[在线文档](https://thebigoranger.github.io/GriD-LMIA/)为准。
 
 ```matlab
-yalmip('clear');
-rho = pdvar('rho', [-1 1]);
+yalmip("clear")
 
-A = [-1, rho; -rho, -2];
-P = pdmat('P', 2, 2, rho, 2, 'symmetric');
+grid = {[-1 0 1]};
+A = pdmat(grid, @(rho) [-1, rho; -rho, -2], Degree=1);
+P = pdvar(2, grid, "symmetric", Degree=2);
 eps0 = 1e-6;
 
-conditions = [
-    pdlmi(P - eps0*eye(2), '>=', 0), ...
-    pdlmi(-(A'*P + P*A) - eps0*eye(2), '>=', 0)
-];
+positive = P >= eps0*eye(2);
+stable = A'*P + P*A <= -eps0*eye(2);
 
-constraints = conditions.grid('points', 21);
-diagnostics = optimize(constraints, [], sdpsettings('solver', 'mosek'));
-assert(diagnostics.problem == 0);
+F = [positive, stable];
+diagnostics = optimize(F, [], sdpsettings("solver", "mosek"));
+assert(diagnostics.problem == 0)
 ```
 
 这里特意选用了一个小规模的分析问题。在 LPV 综合问题中，决策变量代换和控制器恢复仍需像往常一样谨慎处理；该工具箱不会把双线性条件变成凸条件。
 
-## 网格证书还是伯恩斯坦证书？ {#grid-or-bernstein-certificate}
+## 采样还是伯恩斯坦证书？ {#sampling-or-a-bernstein-certificate}
 
 <div class="certificate-flow" role="img" aria-label="对参数依赖 LMI 建模，将其转换为有限证书，再由 YALMIP 和 SDP 求解器求解。">
   <div class="certificate-flow__step">
@@ -80,7 +80,7 @@ assert(diagnostics.problem == 0);
   </div>
   <div class="certificate-flow__arrow" aria-hidden="true">→</div>
   <div class="certificate-flow__step">
-    <strong>有限证书</strong> <span>网格或伯恩斯坦条件</span>
+    <strong>有限证书</strong> <span>直接、Pólya 或 Gram 条件</span>
   </div>
   <div class="certificate-flow__arrow" aria-hidden="true">→</div>
   <div class="certificate-flow__step">
@@ -88,7 +88,7 @@ assert(diagnostics.problem == 0);
   </div>
 </div>
 
-网格证书在选定的参数点上检验矩阵不等式。它直观且便于调试，但仅有逐点可行性并不能保证不等式在网格点之间成立，除非另外给出界或裕度方面的论证。
+采样是在选定的参数点上检验矩阵不等式。它直观且便于调试，但仅有逐点可行性并不能保证不等式在采样点之间成立，除非另外给出界或裕度方面的论证。GriD-LMIA 中的网格并不是这样的采样：它把盒形域划分为若干单元，证书覆盖每个单元中的所有点。
 
 伯恩斯坦证书处理的是盒形域上的多项式系数。利用凸包性质，可以把系数条件转化为充分的全局证书。所得结果可能偏保守，系数个数也会随参数维数和多项式次数增长，但它保证的是整个连续域，而不只是采样点。
 
@@ -114,7 +114,7 @@ $$
 
 条件 $\eqref{bernstein-certificate}$ 同时说明了系数证书的吸引力与保守性：有限个矩阵检验就能证明连续域上的命题，但这一充分的系数条件未必是必要的。
 
-我通常先用网格查找建模错误并估计裕度，再根据所需的保证选用合适的证书。密集采样的图可以作为佐证，但并不自动构成证明。
+我通常先用采样查找建模错误并估计裕度，再根据所需的保证选用合适的证书。密集采样的图可以作为佐证，但并不自动构成证明。
 
 ## 安装与可复现性 {#installation-and-reproducibility}
 
