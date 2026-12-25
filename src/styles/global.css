@@ -19,6 +19,11 @@
     --muted: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
 
+/* The primary colour is too dark for text on the dark theme. */
+[data-theme="dark"] :is(.link-primary, .prose-links a) {
+    color: color-mix(in oklab, var(--color-primary) 45%, var(--color-base-content));
+}
+
 .equation-anchor {
     scroll-margin-top: 2rem;
     width: 100%;

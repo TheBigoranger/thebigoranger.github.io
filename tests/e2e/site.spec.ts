@@ -291,3 +291,21 @@ test("proof details preserve keyboard behavior, nesting, and contained math", as
   await expect(outer.locator(".katex-display").first()).toBeVisible();
   expect(await outer.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBeTruthy();
 });
+
+test("the home page formation runs, pauses, and follows the keyboard", async ({ page }) => {
+  await page.goto("/");
+  const leader = page.getByRole("button", { name: /^Leader/ });
+  const position = () => leader.getAttribute("transform");
+  const start = await position();
+  await expect.poll(position).not.toBe(start);
+
+  await page.getByRole("button", { name: "Pause" }).click();
+  const paused = await position();
+  await page.waitForTimeout(300);
+  expect(await position()).toBe(paused);
+
+  await leader.press("ArrowRight");
+  expect(await position()).not.toBe(paused);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});

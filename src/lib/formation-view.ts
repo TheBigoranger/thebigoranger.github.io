@@ -2,12 +2,8 @@
 import {
   LEADER_LINKS,
   N,
-  barrier,
-  conditionNumber,
-  formationLaplacian,
   linkWeight,
   type Formation,
-  type Params,
   type Sample,
   type Vec,
 } from './formation'
@@ -16,10 +12,9 @@ export const AGENT_RADIUS = 0.15
 /** Samples per second kept in the history (every 4th step of 1/60 s) */
 export const SAMPLE_EVERY = 4
 export const SAMPLE_RATE = 60 / SAMPLE_EVERY
-export const PLOT_SECONDS = 12
 export const TRAIL_SECONDS = 4
-/** The plot covers h from -0.8 to 6; larger values are cut off at the top. */
-export const PLOT = { width: 480, height: 170, low: -0.8, high: 6 }
+/** Moment of the first frame, in seconds */
+export const STILL_TIME = 29.6
 
 const TRAIL_PARTS = 3
 
@@ -40,12 +35,12 @@ export function trailPaths(history: Sample[]): string[][] {
 
 export type Link = { d: string; width: number }
 
-/** All 15 possible links between agents, then the leader's own links. */
-export function linksOf(f: Formation, range: number): Link[] {
+/** All 15 possible links between agents. */
+export function linksOf(f: Formation): Link[] {
   const links: Link[] = []
   for (let i = 0; i < N; i++) {
     for (let j = i + 1; j < N; j++) {
-      const w = linkWeight(f.agents[i], f.agents[j], range)
+      const w = linkWeight(f.agents[i], f.agents[j])
       links.push({ d: `M${point(f.agents[i])}L${point(f.agents[j])}`, width: Number((0.085 * w).toFixed(3)) })
     }
   }
@@ -54,42 +49,3 @@ export function linksOf(f: Formation, range: number): Link[] {
 
 export const leaderLinks = (f: Formation) =>
   LEADER_LINKS.map((i) => `M${point(f.leader)}L${point(f.agents[i])}`)
-
-const plotY = (h: number) =>
-  ((PLOT.high - h) / (PLOT.high - PLOT.low)) * PLOT.height
-
-/** h(x_i) of each agent over the plotted time, then the smallest of the six. */
-export function barrierPaths(history: Sample[]): string[] {
-  const total = PLOT_SECONDS * SAMPLE_RATE
-  const recent = history.slice(-total - 1)
-  const first = total + 1 - recent.length
-  const line = (value: (s: Sample) => number) =>
-    'M' +
-    recent
-      .map((s, k) => `${(((first + k) / total) * PLOT.width).toFixed(1)} ${plotY(value(s)).toFixed(1)}`)
-      .join('L')
-  return [
-    ...Array.from({ length: N }, (_, i) => line((s) => barrier(s.agents[i]))),
-    line((s) => Math.min(...s.agents.map(barrier))),
-  ]
-}
-
-export const formatRatio = (ratio: number | null) =>
-  ratio === null ? '∞' : ratio >= 1000 ? 'over 1000' : ratio.toPrecision(ratio < 10 ? 2 : 3)
-
-/** The lowest value gets very close to zero, so small ones keep their exponent. */
-export const formatLowest = (h: number) => (h > 0 && h < 0.001 ? h.toExponential(1) : h.toFixed(3))
-
-export type Readings = {
-  saturated: number
-  smallest: number
-  ratio: number | null
-}
-
-export function readingsOf(f: Formation, p: Params): Readings {
-  return {
-    saturated: f.status.filter((s) => s.saturated).length,
-    smallest: Math.min(...f.agents.map(barrier)),
-    ratio: conditionNumber(formationLaplacian(f, p.range)),
-  }
-}
