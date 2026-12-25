@@ -1,15 +1,23 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import { getProject } from '@/data/projects'
+import { getLocalizedProject } from '@/i18n/data/projects'
+import { getProfile } from '@/i18n/data/settings'
+import { getLocale, localizePath } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
+import { gridLmia } from '@/i18n/messages/grid-lmia'
 import { getLatestGitHubRelease } from '@/lib/github-release'
 import katex from 'katex'
 
-const project = getProject('grid-lmia')
+const locale = getLocale(Astro.currentLocale)
+const t = gridLmia[locale]
+const project = getLocalizedProject('grid-lmia', locale)
 const release = await getLatestGitHubRelease(
   project.repository!,
   project.fallbackRelease!,
 )
-const linkByLabel = Object.fromEntries(project.links.map((link) => [link.label, link]))
+// The English labels are the keys in both languages.
+const linkByLabel = Object.fromEntries(getProject('grid-lmia').links.map((link) => [link.label, link]))
 const matlabExample = `yalmip("clear")
 
 grid = {[0 1], [-1 1]};
@@ -35,11 +43,11 @@ const problemEquation = katex.renderToString(
 ---
 
 <Layout
-  title="GriD-LMIA | Yicheng Xu"
+  title={`GriD-LMIA | ${getProfile(locale).fullName}`}
   description={project.summary}
 >
-  <article class="mx-auto max-w-4xl">
-    <a href="/project" class="link link-hover text-sm">← All projects</a>
+  <article class="mx-auto w-full max-w-4xl">
+    <a href={localizePath('/project', locale)} class="link link-hover text-sm">← {common[locale].allProjects}</a>
 
     <header class="mt-6 border-b border-base-300 pb-10">
       <div class="flex flex-wrap items-center gap-3">
@@ -51,7 +59,7 @@ const problemEquation = katex.renderToString(
           href={release.url}
           target="_blank"
           rel="noopener noreferrer"
-          title={release.source === 'fallback' ? 'Fallback release metadata' : 'Latest GitHub release'}
+          title={release.source === 'fallback' ? t.fallbackRelease : t.latestRelease}
         >
           {release.tagName}
         </a>
@@ -60,81 +68,54 @@ const problemEquation = katex.renderToString(
       <p class="mt-5 text-xl leading-relaxed text-base-content/75">{project.summary}</p>
       <div class="mt-7 flex flex-wrap gap-3">
         <a class="btn btn-primary" href={linkByLabel.Documentation.href} target="_blank" rel="noopener noreferrer">
-          Read documentation
+          {t.readDocumentation}
         </a>
         <a class="btn btn-outline" href={linkByLabel.GitHub.href} target="_blank" rel="noopener noreferrer">
-          View source
+          {t.viewSource}
         </a>
         <a class="btn btn-ghost" href={linkByLabel.Paper.href} target="_blank" rel="noopener noreferrer">
-          Read paper
+          {t.readPaper}
         </a>
       </div>
     </header>
 
     <div class="prose mt-10 max-w-none prose-headings:text-base-content prose-p:text-base-content/80">
-      <h2>The problem it solves</h2>
+      <h2>{t.problem.heading}</h2>
       <p>
-        Parameter-dependent linear matrix inequalities must hold over a continuous parameter
-        domain. When scheduling parameters vary with time, derivatives of parameter-dependent
-        decisions also enter the conditions. Standard semidefinite programming solvers need a
-        finite collection of constraints, so the continuum condition needs a finite certificate.
+        {t.problem.text}
       </p>
       <div class="project-problem-equation not-prose my-7 rounded-2xl border border-accent/35 bg-accent/10 px-4 py-5">
         <div set:html={problemEquation} />
         <p class="mt-3 text-center text-sm text-base-content/70">
-          Search for parameter-dependent decision functions that certify the matrix inequality
-          over every admissible parameter and rate—not only at sampled points.
+          {t.problem.caption}
         </p>
       </div>
 
-      <h2>How GriD-LMIA represents the problem</h2>
+      <h2>{t.representation.heading}</h2>
       <div class="not-prose grid gap-4 sm:grid-cols-2">
-        <section class="rounded-xl bg-base-200 p-5">
-          <h3 class="font-bold">pdmat</h3>
-          <p class="mt-2 text-sm leading-relaxed text-base-content/70">
-            Known parameter-dependent matrix data represented cell by cell.
-          </p>
-        </section>
-        <section class="rounded-xl bg-base-200 p-5">
-          <h3 class="font-bold">pdvar</h3>
-          <p class="mt-2 text-sm leading-relaxed text-base-content/70">
-            Continuous parameter-dependent decision matrices with shared face values.
-          </p>
-        </section>
-        <section class="rounded-xl bg-base-200 p-5">
-          <h3 class="font-bold">rhodiff</h3>
-          <p class="mt-2 text-sm leading-relaxed text-base-content/70">
-            Cell-wise derivatives evaluated against scheduling-rate vertices.
-          </p>
-        </section>
-        <section class="rounded-xl bg-base-200 p-5">
-          <h3 class="font-bold">pdlmi</h3>
-          <p class="mt-2 text-sm leading-relaxed text-base-content/70">
-            Direct, Pólya, and box-specific Gram certificates exported to YALMIP.
-          </p>
-        </section>
+        {Object.entries(t.representation.terms).map(([name, text]) => (
+          <section class="rounded-xl bg-base-200 p-5">
+            <h3 class="font-bold">{name}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-base-content/70">{text}</p>
+          </section>
+        ))}
       </div>
 
-      <h2>Minimal anisotropic example</h2>
+      <h2>{t.example}</h2>
       <pre><code class="language-matlab">{matlabExample}</code></pre>
 
-      <h2>Certificate choices</h2>
+      <h2>{t.choices.heading}</h2>
       <p>
-        Direct Bernstein coefficient inequalities are the default. Pólya elevation, Putinar,
-        SparsePutinar, SparseFullBox, and FullBox certificates are explicit alternatives. A
-        failed finite certificate is inconclusive for the original continuous-domain inequality;
-        solver results should only be accepted after checking the YALMIP diagnostic.
+        {t.choices.text}
       </p>
 
-      <h2>Requirements and scope</h2>
+      <h2>{t.scope.heading}</h2>
       <ul>
-        <li>MATLAB, a complete YALMIP installation, and a supported SDP solver.</li>
-        <li>Tensor-product box grids and affine decision expressions.</li>
-        <li>Box-specific fixed-order certificates rather than a general SOS parser.</li>
+        {t.scope.items.map((item) => <li>{item}</li>)}
       </ul>
 
       <div class="not-prose mt-10 rounded-2xl border border-base-300 bg-base-200 p-6">
-        <h2 class="text-xl font-bold">Continue with the project</h2>
+        <h2 class="text-xl font-bold">{t.links}</h2>
         <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
           {project.links.map((link) => (
             <a
