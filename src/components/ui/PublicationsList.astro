@@ -1,41 +1,131 @@
 ---
-import { profile } from '@/settings'
 import type { Publication } from '@/types/cv'
+import { paperLink } from '@/lib/publications'
+import { profile } from '@/settings'
 
 interface Props {
   elements: Publication[]
+  headingLevel?: 'h2' | 'h3'
+  /** Leave the abstracts out where the list has to stay short. */
+  abstracts?: boolean
+  /** Research areas of each paper by .bib key, for the filter on the Papers page. */
+  areas?: Record<string, string[]>
 }
 
-const { elements } = Astro.props
+const { elements, headingLevel: Heading = 'h3', abstracts = true, areas } = Astro.props
+
 const authorList = new Intl.ListFormat('en-US')
+const years = [...new Set(elements.map(({ year }) => year))]
 ---
 
-<ul class="space-y-3">
-  {elements.map(({ title, authors, year, venue, link, doi, arxiv }) => (
-    <li class="leading-relaxed">
-      {year > 0 && <span class="font-semibold">[{year}] </span>}
-      <span>
-        {authorList.formatToParts(authors).map(({ value }) => (value === profile.fullName ? <strong>{value}</strong> : value))}
-        {authors.length > 0 && ', '}
-      </span>
-      <span>“</span>
-      {link ? (
-        <a class="font-semibold underline hover:no-underline" href={link} target="_blank" rel="noopener noreferrer">
-          {title}
-        </a>
-      ) : (
-        <span class="font-semibold">{title}</span>
-      )}
-      <span>.”</span>
-      {venue && <span> <em>{venue}</em>.</span>}
-      <span class="ml-2 inline-flex gap-3 text-sm text-base-content/65">
-        {doi && (
-          <a href={'https://doi.org/' + doi} target="_blank" rel="noopener noreferrer">DOI</a>
-        )}
-        {arxiv && (
-          <a href={'https://arxiv.org/abs/' + arxiv} target="_blank" rel="noopener noreferrer">arXiv</a>
-        )}
-      </span>
-    </li>
+<div class="papers">
+  {years.map((year) => (
+    <section class="papers-year" data-papers-year>
+      <Heading class="papers-year-label">{year}</Heading>
+      <ul>
+        {elements.filter((paper) => paper.year === year).map((paper) => {
+          const doi = paper.doi && `https://doi.org/${paper.doi}`
+          const arxiv = paper.arxiv && `https://arxiv.org/abs/${paper.arxiv}`
+          const link = paperLink(paper)
+          return (
+            <li class="paper" data-areas={areas?.[paper.key]?.join('|')}>
+              <p class="paper-title">
+                {link
+                  ? <a href={link} target="_blank" rel="noopener noreferrer">{paper.title}</a>
+                  : paper.title}
+              </p>
+              <p class="paper-meta">
+                {authorList.formatToParts(paper.authors).map(({ value }) => (value === profile.fullName ? <strong>{value}</strong> : value))}
+              </p>
+              <p class="paper-meta">
+                {paper.venue && <em>{paper.venue}</em>}
+                {doi && <a href={doi} target="_blank" rel="noopener noreferrer" aria-label={`DOI of ${paper.title}`}>DOI</a>}
+                {arxiv && <a href={arxiv} target="_blank" rel="noopener noreferrer" aria-label={`arXiv page of ${paper.title}`}>arXiv</a>}
+              </p>
+              {abstracts && paper.abstract && (
+                <details class="fold paper-abstract">
+                  <summary>Abstract</summary>
+                  <p>{paper.abstract}</p>
+                </details>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   ))}
-</ul>
+</div>
+
+<style is:global>
+  .fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .papers {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .papers-year {
+    border-top: 1px solid var(--color-base-300);
+    display: grid;
+    gap: 0.75rem clamp(1.5rem, 4vw, 4rem);
+    padding-block: 1.5rem 2.25rem;
+  }
+
+  .papers-year[hidden] {
+    display: none;
+  }
+
+  .papers .papers-year-label {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-stretch: 106%;
+    font-weight: 680;
+    letter-spacing: -0.022em;
+    line-height: 1.1;
+  }
+
+  .papers ul {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .fold summary {
+    align-items: center;
+    cursor: pointer;
+    display: inline-flex;
+    font-weight: 550;
+    gap: 0.5rem;
+    list-style: none;
+    min-height: 2.5rem;
+  }
+
+  .fold summary::before {
+    border-bottom: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    content: "";
+    height: 0.45rem;
+    transform: rotate(-45deg);
+    transition: transform 160ms ease-out;
+    width: 0.45rem;
+  }
+
+  .fold[open] summary::before {
+    transform: rotate(45deg) translate(-0.1rem, -0.1rem);
+  }
+
+  .fold summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .paper-abstract p {
+    max-width: 44rem;
+    padding-bottom: 0.5rem;
+  }
+
+  @media (min-width: 60rem) {
+    .papers-year {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 10fr);
+    }
+  }
+</style>

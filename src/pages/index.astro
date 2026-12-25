@@ -1,37 +1,376 @@
 ---
+import { Image } from 'astro:assets'
+import { getCollection } from 'astro:content'
 import Layout from '../layouts/Layout.astro'
-
-import { profile } from '@/settings'
-import { recentPublications } from '@/lib/publications'
-import ProfilePictures from '@/assets/Yicheng Xu.jpg'
-import Hero from '@/components/ui/Hero.astro'
-import Grid from '@/components/ui/Grid.astro'
+import portrait from '@/assets/Yicheng Xu.jpg'
+import facts from '@/assets/parts/parts.json'
+import Certificate from '@/components/ui/Certificate.astro'
+import CertificateExample from '@/components/ui/CertificateExample.astro'
+import Formation from '@/components/ui/Formation.astro'
+import PartDrawing from '@/components/ui/PartDrawing.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
+import ResearchAreas from '@/components/ui/ResearchAreas.astro'
+import SocialIcons from '@/components/ui/SocialIcons.astro'
+import { experiences, links, selfDescription } from '@/data/cv_plain'
+import { getProject } from '@/data/projects'
+import { blogDateISO, compareBlogPosts, formatBlogDate } from '@/lib/blog'
+import { publications, recentPublications } from '@/lib/publications'
+import { linkText } from '@/lib/utils'
+import { cvPdfUrl, profile } from '@/settings'
 
-const { fullName, title, institute, research_areas } = profile
+const grid = getProject('grid-lmia')
+const models = getProject('3d-models')
+const gridLink = (label: string) => grid.links.find((link) => link.label === label)!.href
 
-
+const posts = (await getCollection('blog')).sort(compareBlogPosts).slice(0, 3)
+const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
 ---
 
 <Layout>
-	<!-- Hero Section -->
-	<section class='flex items-center gap-12 border-b pb-12'>
-		<Hero
-			fullName={fullName}
-			title={title}
-			institute={institute}
-			profilePicture={ProfilePictures}
-		/>
-	</section>
+  <section class="hero">
+    <div class="wrap hero-row">
+      <div class="hero-text">
+        <h1>{profile.fullName}</h1>
+        <p class="hero-role">{profile.title} at {profile.institute}</p>
+        <p class="hero-bio" set:html={linkText(selfDescription.text, links)} />
+        <ul class="actions">
+          <li><a class="btn btn-neutral" href="/papers">Papers</a></li>
+          <li><a class="btn btn-neutral" href={cvPdfUrl} download>Download CV (PDF)</a></li>
+          <li><a class="btn btn-outline" href="/project/grid-lmia">GriD-LMIA</a></li>
+          <li><a class="btn btn-outline" href="/project">Projects</a></li>
+        </ul>
+        <SocialIcons />
+      </div>
+      <Formation>
+        <a href="/research#formation">Change the limits and see the model</a>
+      </Formation>
+    </div>
+  </section>
 
-	<!-- Research Areas -->
-	<section class='py-12 border-b'>
-		<Grid gridTitle='Research Areas' gridItems={research_areas} />
-	</section>
+  <section class="band">
+    <div class="wrap">
+      <div class="split">
+        <h2>Research areas</h2>
+        <p class="lead">Open an area to see the papers that mention it and the sentence that does.</p>
+      </div>
+      <ResearchAreas />
+    </div>
+  </section>
 
-	<!-- Recent Publications -->
-	<section class='py-12 border-t'>
-		<h2 class='text-3xl font-bold mb-8'>Recent Publications</h2>
-		<PublicationsList elements={recentPublications()} />
-	</section>
+  <section class="band band-tint">
+    <div class="wrap">
+      <div class="split">
+        <h2><a href="/project/grid-lmia">GriD-LMIA</a></h2>
+        <div>
+          <p class="lead">{grid.summary}</p>
+          <p class="link-row">
+            <a href={gridLink('Documentation')} target="_blank" rel="noopener noreferrer">Documentation</a>
+            <a href={gridLink('GitHub')} target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href={gridLink('Paper')} target="_blank" rel="noopener noreferrer">Paper</a>
+          </p>
+        </div>
+      </div>
+      <Certificate />
+      <CertificateExample />
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <h2><a href="/project/3d-models">{models.title}</a></h2>
+          <p class="lead">{models.summary}</p>
+        </div>
+        <figure>
+          <a href="/project/3d-models#snowboard_vise.STL">
+            <PartDrawing name="snowboard_vise" label="Drawing of a snowboard vise: a flat plate with hexagonal cut-outs and two clamping slots" />
+            <figcaption>Snowboard vise, {size('snowboard_vise')}</figcaption>
+          </a>
+        </figure>
+      </div>
+      <div class="plates">
+        <figure class="plate-front">
+          <a href="/project/3d-models#TM_FrontPlate.STL">
+            <PartDrawing name="TM_FrontPlate" label="Drawing of a plate with thirteen rectangular pockets and openings" />
+            <figcaption>Front plate for the board game Terraforming Mars, {size('TM_FrontPlate')}</figcaption>
+          </a>
+        </figure>
+        <p class="scale-bar"><span></span>50 mm. Both plates are drawn at this scale, from their STL files.</p>
+        <figure class="plate-base">
+          <a href="/project/3d-models#TM_BasePlate_half.STL">
+            <PartDrawing name="TM_BasePlate_half" label="Drawing of a honeycomb plate with dovetail teeth along one edge" />
+            <figcaption>TM_BasePlate_half, {size('TM_BasePlate_half')}</figcaption>
+          </a>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-rule">
+    <div class="wrap">
+      <h2>Recent publications</h2>
+      <PublicationsList elements={recentPublications()} />
+      <p class="link-row"><a href="/papers">All {publications.length} publications</a></p>
+    </div>
+  </section>
+
+  <section class="band band-tint">
+    <div class="wrap about">
+      <Image class="portrait" src={portrait} alt={profile.fullName} widths={[320, 640]} sizes="20rem" loading="eager" />
+      <div>
+        <h2>Experience</h2>
+        <dl class="record">
+          {experiences.slice(0, 3).map((job) => (
+            <div>
+              <dt>{job.time}</dt>
+              <dd><strong>{job.title}</strong> {job.company}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="link-row"><a href="/cv">Full CV</a></p>
+      </div>
+      <div>
+        <h2>Blog</h2>
+        <dl class="record">
+          {posts.map((post) => (
+            <div>
+              <dt><time datetime={blogDateISO(post.data.date)}>{formatBlogDate(post.data.date)}</time></dt>
+              <dd><a href={`/blog/${post.id}`}>{post.data.title}</a></dd>
+            </div>
+          ))}
+        </dl>
+        <p class="link-row"><a href="/blog/1">All posts</a></p>
+      </div>
+    </div>
+  </section>
 </Layout>
+
+<style is:global>
+  .hero :focus-visible {
+    outline-color: var(--field-ink);
+  }
+
+  .record a:hover {
+    background: var(--field);
+    color: var(--field-ink);
+    text-decoration-color: currentColor;
+  }
+
+  .hero {
+    background: var(--field);
+    color: var(--field-ink);
+    overflow: clip;
+  }
+
+  .hero h1 {
+    font-size: clamp(3.25rem, 8.2vw, 6rem);
+    font-stretch: 112%;
+    font-weight: 740;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+
+  .hero-role {
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.25;
+    margin-top: 1rem;
+  }
+
+  .hero-bio {
+    margin-top: 1rem;
+    max-width: 34rem;
+  }
+
+  .hero-bio a:hover {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+
+  .hero .actions {
+    margin-top: 1.75rem;
+  }
+
+  .hero .social-icons {
+    margin-top: 1rem;
+  }
+
+  .hero figcaption a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hero .btn-neutral {
+    background: var(--field-ink);
+    border-color: var(--field-ink);
+    color: var(--field);
+  }
+
+  .hero .btn-outline {
+    border-color: var(--field-ink);
+    color: var(--field-ink);
+  }
+
+  .hero .btn-outline:hover {
+    background: var(--field-ink);
+    color: var(--field);
+  }
+
+  figure > a {
+    display: block;
+  }
+
+  figure > a:hover figcaption {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hero-row {
+    padding-block: 2rem 2.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .hero-row {
+      align-items: center;
+      display: grid;
+      column-gap: 3rem;
+      grid-template-columns: minmax(0, 32rem) minmax(0, 1fr);
+      min-height: min(calc(100svh - 4rem), 56rem);
+      padding-block: 1rem 2rem;
+    }
+
+    /* The drawing may leave the text column's grid; nothing in the margin blocks a click. */
+    .hero .hero-row .formation .stage > svg {
+      margin-left: -5rem;
+      width: calc(100% + 5rem + clamp(1.25rem, 4vw, 4rem));
+    }
+  }
+
+  .plates {
+    /* Millimetres on screen: both drawings carry 1 mm of margin on each side. */
+    --mm: calc((100vw - 2 * clamp(1.25rem, 4vw, 4rem)) / 226);
+    display: grid;
+    gap: 2.5rem;
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .plate-front {
+    order: 2;
+    width: calc(222 * var(--mm));
+  }
+
+  .plate-base {
+    order: 3;
+    width: calc(226 * var(--mm));
+  }
+
+  .split .lead {
+    margin-top: 1rem;
+  }
+
+  .scale-bar {
+    margin-top: 1.5rem;
+  }
+
+  .scale-bar span {
+    border: solid var(--color-base-content);
+    border-width: 0 2px 2px;
+    display: block;
+    height: 0.6rem;
+    margin-bottom: 0.4rem;
+    width: calc(50 * var(--mm));
+  }
+
+  @media (min-width: 60rem) {
+    .plates {
+      --mm: calc((min(100vw, 88rem) - 2 * clamp(1.25rem, 4vw, 4rem) - 5rem) / 448);
+      column-gap: 5rem;
+      grid-template-columns: calc(222 * var(--mm)) calc(226 * var(--mm));
+      grid-template-rows: 1fr auto;
+      row-gap: 1.5rem;
+    }
+
+    .plate-front {
+      grid-row: 1 / 3;
+      order: 0;
+    }
+
+    .plate-base {
+      align-self: end;
+      order: 0;
+    }
+  }
+
+  .about {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 5vw, 5rem);
+  }
+
+  .portrait {
+    aspect-ratio: 1;
+    border-radius: 0.4rem;
+    height: auto;
+    object-fit: cover;
+    width: 9rem;
+  }
+
+  .record {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .record dt {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .record strong {
+    display: block;
+    font-weight: 620;
+  }
+
+  .record + .link-row {
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    .about {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .about .portrait {
+      grid-row: 1 / 2;
+    }
+
+    .about > .portrait {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .about {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr);
+    }
+
+    .about > .portrait {
+      grid-column: auto;
+      width: 100%;
+    }
+  }
+
+  .plate-base .part-drawing .part-outline {
+    stroke-width: 1.25px;
+  }
+
+  /* Fingers get 40px, without moving the text. */
+  @media (pointer: coarse) {
+    .record a,
+    .hero-bio a {
+      margin-inline: -0.4rem;
+      padding: 0.6rem 0.4rem;
+    }
+  }
+</style>

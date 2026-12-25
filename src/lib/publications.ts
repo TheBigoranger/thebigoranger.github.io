@@ -10,6 +10,14 @@ function fullName({ firstName, lastName, name }: Creator): string {
   return name ?? [firstName, lastName].filter(Boolean).join(" ");
 }
 
+/** The .bib abstracts carry stray markup such as "<p>". */
+const cleanAbstract = (abstract: string): string =>
+  abstract.replace(/\$?<\$?\s*\/?p\s*\$?>\$?/gi, " ").replace(/\s+/g, " ").trim();
+
+/** Where the title of a paper points to, or an empty string. */
+export const paperLink = ({ link, doi, arxiv }: Publication): string =>
+  link || (doi && `https://doi.org/${doi}`) || (arxiv && `https://arxiv.org/abs/${arxiv}`);
+
 /** All entries of Mypaper.bib, newest year first; entries of one year keep their file order. */
 export const publications: Publication[] = parse(bibSource)
   .entries.map(({ key, fields }): Publication => ({
@@ -21,6 +29,7 @@ export const publications: Publication[] = parse(bibSource)
     link: text(fields.url),
     doi: text(fields.doi),
     arxiv: text(fields.eprint),
+    abstract: cleanAbstract(text(fields.abstract)),
   }))
   .sort((a, b) => b.year - a.year);
 

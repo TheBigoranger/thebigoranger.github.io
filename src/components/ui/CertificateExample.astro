@@ -1,0 +1,54 @@
+---
+/** The model behind Certificate.astro, stated in full. */
+import katex from 'katex'
+
+const math = (source: string) => katex.renderToString(source, { throwOnError: true })
+const system = math(String.raw`\dot x=A(\rho)x,\quad A(\rho)=\begin{bmatrix}0&1\\-k(\rho)&-c(\rho)\end{bmatrix}`)
+const stiffness = math(String.raw`k(\rho)=1-\tfrac12\rho_1\rho_2+\rho_1^2`)
+const damping = math(String.raw`c(\rho)=1-\rho_2+2\rho_2^2`)
+const lyapunov = math(String.raw`P=\begin{bmatrix}4&1.5\\1.5&2\end{bmatrix}`)
+const condition = math(String.raw`M(\rho)=-\bigl(A(\rho)^{\mathsf T}P+PA(\rho)\bigr)\succ0`)
+const box = math(String.raw`[-1,1]^2`)
+---
+
+<div class="certificate-example">
+  <p>
+    Example: a second-order system whose stiffness and damping depend on two parameters, and one
+    fixed matrix P. If the last line holds on the whole box <span set:html={box} />, the system is
+    exponentially stable for every parameter trajectory in the box, however fast it moves.
+  </p>
+  <div class="certificate-maths">
+    <span set:html={system} />
+    <span set:html={stiffness} />
+    <span set:html={damping} />
+    <span set:html={lyapunov} />
+    <span set:html={condition} />
+  </div>
+</div>
+
+<style is:global>
+  .certificate-example {
+    border-top: 1px solid var(--color-base-300);
+    display: grid;
+    gap: 1.25rem clamp(2rem, 5vw, 5rem);
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+  }
+
+  .certificate-example > p {
+    max-width: 38rem;
+  }
+
+  .certificate-maths {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 2.25rem;
+  }
+
+  @media (min-width: 60rem) {
+    .certificate-example {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+</style>

@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import BlogToc from "@/components/ui/BlogToc.astro";
 import Layout from "@/layouts/Layout.astro";
+import "@/styles/blog.css";
 import { blogDateISO, formatBlogDate } from "@/lib/blog";
 import { numberHeadings } from "@/lib/heading-numbers.mjs";
 import { getCollection, render } from "astro:content";
@@ -20,8 +21,8 @@ const { Content, headings } = await render(post);
 const toc = numberHeadings(headings);
 ---
 
-<Layout title={`${title} | Yicheng Xu`} description={excerpt} type="article" fullWidth variant="blog">
-  <div class="blog-article-layout">
+<Layout title={`${title} | Yicheng Xu`} description={excerpt} type="article" variant="blog">
+  <div class="wrap page blog-article-layout">
     <article class="blog-article" data-blog-article>
       <header class="blog-article-header">
         <h1>{title}</h1>
@@ -38,7 +39,7 @@ const toc = numberHeadings(headings);
       </header>
 
       <div
-        class="blog-prose prose max-w-none prose-headings:scroll-mt-8 prose-a:no-underline hover:prose-a:underline prose-pre:overflow-x-auto"
+        class="blog-prose prose max-w-none prose-headings:scroll-mt-8 prose-pre:overflow-x-auto"
       >
         <Content />
       </div>

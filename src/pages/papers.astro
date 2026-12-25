@@ -1,17 +1,115 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
-import { publications } from '@/lib/publications'
+import { publications as papers } from '@/lib/publications'
+import { evidenceFor } from '@/lib/research-evidence'
+import { profile } from '@/settings'
+
+const filters = profile.research_areas.map(({ title, field }) => ({
+  title,
+  field,
+  keys: evidenceFor(field, papers).map(({ paper }) => paper.key),
+}))
+const areas = Object.fromEntries(
+  papers.map((paper) => [paper.key, filters.filter((f) => f.keys.includes(paper.key)).map((f) => f.field)]),
+)
 ---
 
 <Layout
   title="Publications | Yicheng Xu"
   description="Journal articles, conference papers, and research software publications by Yicheng Xu."
 >
-  <section>
-    <h1 class="text-3xl font-bold">Publications</h1>
-    <div class="mt-8">
-      <PublicationsList elements={publications} />
+  <div class="wrap page">
+    <h1>Publications</h1>
+    <!-- The filter needs JavaScript, so the script reveals it. -->
+    <div class="paper-filter" data-paper-filter hidden>
+      <div role="group" aria-label="Filter by research area">
+        <button type="button" data-area="" aria-pressed="true">All areas <span>{papers.length}</span></button>
+        {filters.map(({ title, field, keys }) => (
+          <button type="button" data-area={field} aria-pressed="false">{title} <span>{keys.length}</span></button>
+        ))}
+      </div>
+      <p role="status" data-paper-count>Showing {papers.length} of {papers.length}</p>
     </div>
-  </section>
+    <PublicationsList elements={papers} headingLevel="h2" areas={areas} />
+  </div>
 </Layout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const filter = document.querySelector<HTMLElement>('[data-paper-filter]')
+    if (!filter) return
+    filter.hidden = false
+    const buttons = [...filter.querySelectorAll<HTMLButtonElement>('[data-area]')]
+    const papers = [...document.querySelectorAll<HTMLElement>('.paper')]
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const area = button.dataset.area ?? ''
+        buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
+        papers.forEach((paper) => {
+          paper.hidden = area !== '' && !(paper.dataset.areas ?? '').split('|').includes(area)
+        })
+        document.querySelectorAll<HTMLElement>('[data-papers-year]').forEach((year) => {
+          year.hidden = !year.querySelector('.paper:not([hidden])')
+        })
+        const count = papers.filter((paper) => !paper.hidden).length
+        filter.querySelector('[data-paper-count]')!.textContent = `Showing ${count} of ${papers.length}`
+      })
+    }
+  })
+</script>
+
+<style is:global>
+  .paper-filter button {
+    border: 1px solid var(--color-base-300);
+    border-radius: 0.3rem;
+    cursor: pointer;
+    font-weight: 600;
+    line-height: 1.25;
+    min-height: 2.75rem;
+  }
+
+  .paper-filter button:hover {
+    border-color: var(--color-base-content);
+  }
+
+  .paper-filter button[aria-pressed="true"] {
+    background: var(--color-neutral);
+    border-color: var(--color-neutral);
+    color: var(--color-neutral-content);
+  }
+
+  .paper-filter button[aria-pressed="true"] span {
+    color: inherit;
+  }
+
+  .paper-filter[hidden] {
+    display: none;
+  }
+
+  .paper-filter {
+    margin-top: 2rem;
+  }
+
+  .paper-filter > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .paper-filter button {
+    padding: 0.5rem 0.9rem;
+    text-align: left;
+  }
+
+  .paper-filter button span {
+    color: var(--muted);
+    font-weight: 450;
+    margin-left: 0.35rem;
+  }
+
+  .paper-filter > p {
+    color: var(--muted);
+    margin-top: 0.9rem;
+  }
+</style>

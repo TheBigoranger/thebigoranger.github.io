@@ -1,0 +1,578 @@
+---
+/** Live six-agent formation. The first frame is computed at build time, so it also works without JavaScript. */
+import katex from 'katex'
+import {
+  DEFAULTS,
+  DT,
+  LIMITS,
+  N,
+  OBSTACLE_RADIUS,
+  barrier,
+  createFormation,
+  run,
+} from '@/lib/formation'
+import {
+  AGENT_RADIUS,
+  PLOT,
+  PLOT_SECONDS,
+  barrierPaths,
+  formatLowest,
+  formatRatio,
+  leaderLinks,
+  linksOf,
+  readingsOf,
+  trailPaths,
+} from '@/lib/formation-view'
+
+// The first frame is computed here with the same code the browser runs, so the
+// picture is already a true run without JavaScript.
+const STILL_TIME = 29.6
+const formation = createFormation()
+const history = run(formation, DEFAULTS, STILL_TIME)
+const trails = trailPaths(history)
+const links = linksOf(formation, DEFAULTS.range)
+const plot = barrierPaths(history)
+const readings = readingsOf(formation, DEFAULTS)
+const lowest = Math.min(...history.flatMap((s) => s.agents.map(barrier)))
+
+interface Props {
+  /** Adds the sliders, their readings, the barrier plot and the model. */
+  controls?: boolean
+}
+
+const { controls = false } = Astro.props
+const math = (tex: string, displayMode = false) => katex.renderToString(tex, { displayMode })
+const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
+---
+
+<div class:list={['formation', { controls }]} data-formation data-still-time={STILL_TIME}>
+  <figure class="stage">
+    <svg
+      viewBox="-4.4 -2.7 8.8 5.4"
+      role="group"
+      aria-label="Simulation: six agents follow a leader around a round obstacle that none of them can enter."
+      data-stage
+    >
+      <g class="trails">
+        {trails.map((parts) => parts.map((d) => <path d={d} data-trail />))}
+      </g>
+      <g class="links">
+        {links.map((l) => <path d={l.d} stroke-width={l.width} data-link />)}
+      </g>
+      <circle r={OBSTACLE_RADIUS} class="obstacle" />
+      <text class="obstacle-label" y="0.1" text-anchor="middle"><tspan class="var">h</tspan>(<tspan class="var">x</tspan>) &lt; 0</text>
+      <g class="leader-links">
+        {leaderLinks(formation).map((d) => <path d={d} data-leader-link />)}
+      </g>
+      {formation.agents.map(([x, y], i) => (
+        <g
+          class:list={['agent', { filtered: formation.status[i].filtered, saturated: formation.status[i].saturated }]}
+          transform={`translate(${x.toFixed(3)} ${(-y).toFixed(3)})`}
+          data-body={i}
+          aria-label={`Agent ${i + 1} of ${N}. Move it with the arrow keys.`}
+        >
+          <circle r="0.52" class="grip" />
+          <circle r={AGENT_RADIUS + 0.13} class="limit-ring" />
+          <circle r={AGENT_RADIUS} class="dot" />
+        </g>
+      ))}
+      <g
+        class="leader"
+        transform={`translate(${formation.leader[0].toFixed(3)} ${(-formation.leader[1]).toFixed(3)})`}
+        data-body="-1"
+        aria-label="Leader. Move it with the arrow keys."
+      >
+        <circle r="0.55" class="grip" />
+        <path d="M0-.27.27 0 0 .27-.27 0Z" class="dot" />
+      </g>
+    </svg>
+    <figcaption>
+      <p class="invite" data-live-only hidden>Drag the leader or any agent.</p>
+      <p class="playback" data-live-only hidden>
+        <button type="button" class="btn btn-sm btn-outline" data-run>Pause</button>
+        <button type="button" class="btn btn-sm btn-outline" data-reset>Reset</button>
+      </p>
+      <ul>
+        <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M0-7 7 0 0 7-7 0Z" class="key-open" /></svg>Leader</li>
+        <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5" class="key-full" /></svg>Agent</li>
+        <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5" class="key-open" /></svg>Steered by the barrier</li>
+        <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="4" class="key-full" /><circle r="7.5" class="key-ring" /></svg>At the speed limit</li>
+      </ul>
+      <slot />
+    </figcaption>
+  </figure>
+
+  {controls && (
+    <div class="panel">
+      <div class="pairs">
+        <div class="pair">
+          <label for="f-umax">
+            <span>Speed limit <i class="var">u</i><sub>max</sub></span>
+            <span class="setting"><b data-value="uMax">{DEFAULTS.uMax.toFixed(1)}</b> units/s</span>
+          </label>
+          <input id="f-umax" type="range" {...LIMITS.uMax} value={DEFAULTS.uMax} data-param="uMax" disabled />
+          <p class="reading"><b><span data-reading="saturated">{readings.saturated}</span> of {N}</b> agents at the limit</p>
+        </div>
+        <div class="pair">
+          <label for="f-alpha">
+            <span>Barrier rate <i class="var">α</i></span>
+            <span class="setting"><b data-value="alpha">{DEFAULTS.alpha.toFixed(1)}</b> per s</span>
+          </label>
+          <input id="f-alpha" type="range" {...LIMITS.alpha} value={DEFAULTS.alpha} data-param="alpha" disabled />
+          <p class="reading"><b data-reading="smallest">{readings.smallest.toFixed(3)}</b> smallest <i class="var">h</i>(<i class="var">x</i>) now</p>
+        </div>
+        <div class="pair">
+          <label for="f-range">
+            <span>Radio range <i class="var">r</i></span>
+            <span class="setting"><b data-value="range">{DEFAULTS.range.toFixed(1)}</b> units</span>
+          </label>
+          <input id="f-range" type="range" {...LIMITS.range} value={DEFAULTS.range} data-param="range" disabled />
+          <p class="reading"><b data-reading="ratio">{formatRatio(readings.ratio)}</b> Laplacian <i class="var">λ</i><sub>max</sub> / <i class="var">λ</i><sub>2</sub><span data-reading="split" hidden>, split</span></p>
+        </div>
+      </div>
+
+      <figure class="plot">
+        <figcaption>
+          <span>Barrier value <i class="var">h</i>(<i class="var">x</i>) of each agent, last {PLOT_SECONDS} s</span>
+          <span>Lowest <b data-reading="lowest">{formatLowest(lowest)}</b></span>
+        </figcaption>
+        <div class="plot-area">
+          <svg viewBox={`0 0 ${PLOT.width} ${PLOT.height}`} preserveAspectRatio="none" role="img" aria-label="The barrier value of every agent stays at or above zero.">
+            <rect y={zero} width="100%" height="100%" class="unsafe" />
+            {plot.map((d, i) => <path d={d} class:list={{ smallest: i === N }} data-barrier />)}
+          </svg>
+          <span class="tick" style="top: 0">6</span>
+          <span class="tick" style={`top: ${(3 / (PLOT.high - PLOT.low)) * 100}%`}>3</span>
+          <span class="tick" style={`top: ${zero}`}>0</span>
+          <span class="unsafe-label" style={`top: ${zero}`}>inside the obstacle</span>
+        </div>
+      </figure>
+
+      <details class="model">
+        <summary>The model behind this picture</summary>
+        <div class="model-text">
+          <p>
+            Each agent is a planar single integrator with a bounded input. With formation offsets
+            <Fragment set:html={math('d_i')} />, leader position <Fragment set:html={math('x_0')} /> and{' '}
+            <Fragment set:html={math('z_i = x_i - d_i')} />, the nominal command is
+          </p>
+          <div set:html={math(String.raw`\begin{gathered}\dot x_i = u_i,\quad \|u_i\|\le u_{\max}\\ v_i = k\Big(\textstyle\sum_j w_{ij}(z_j-z_i)+g_i(x_0-z_i)\Big)\\ w_{ij}=\big(1-\|x_i-x_j\|^2/r^2\big)^2\ \text{within range},\ \text{else } 0\end{gathered}`, true)} />
+          <p>
+            Two agents hear the leader. The leader is a reference point, so it may cross the obstacle.
+            The applied command is the closest admissible one, solved exactly:
+          </p>
+          <div set:html={math(String.raw`\begin{gathered}u_i=\arg\min_u\ \|u-v_i\|^2\\ \text{s.t.}\ \ 2x_i^\top u\ge-\alpha h(x_i),\ \ \|u\|\le u_{\max}\\ h(x)=\|x\|^2-R^2\end{gathered}`, true)} />
+          <p>
+            <Fragment set:html={math('u=0')} /> is always admissible when <Fragment set:html={math(String.raw`h\ge0`)} />, so the
+            speed limit and the barrier never conflict. The input is held for <Fragment set:html={math(String.raw`\Delta=1/60`)} /> s, which gives
+          </p>
+          <div set:html={math(String.raw`\begin{gathered}h(x_i+\Delta u_i)=h(x_i)+2\Delta x_i^\top u_i+\Delta^2\|u_i\|^2\\ \ge(1-\alpha\Delta)\,h(x_i)\ge0\end{gathered}`, true)} />
+          <p>
+            The ratio uses the Laplacian of the weights <Fragment set:html={math('w_{ij}')} /> between the six agents, recomputed as they move. It is infinite when the network splits, because <Fragment set:html={math(String.raw`\lambda_2=0`)} />.
+            An agent you hold follows your pointer and stops at the obstacle edge. Agents are points, drawn larger than they are, and do not avoid one another here.
+            Constants: <Fragment set:html={math(`R=${OBSTACLE_RADIUS}`)} />, <Fragment set:html={math('k=1.5')} />, <Fragment set:html={math('g_1=g_4=3')} />, sampled at {Math.round(1 / DT)} Hz.
+            This is a teaching example, not a result from the papers.
+          </p>
+        </div>
+      </details>
+    </div>
+  )}
+</div>
+
+<script>
+  import { startFormation } from '@/lib/formation-client'
+
+  let stop: (() => void) | undefined
+  document.addEventListener('astro:page-load', () => {
+    stop?.()
+    const root = document.querySelector<HTMLElement>('[data-formation]')
+    stop = root ? startFormation(root) : undefined
+  })
+  document.addEventListener('astro:before-swap', () => stop?.())
+</script>
+
+<style>
+  .var {
+    font-family: KaTeX_Math, "Times New Roman", serif;
+    font-size: 1.12em;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .stage > svg {
+    display: block;
+    overflow: visible;
+    user-select: none;
+    width: 100%;
+  }
+
+  .stage path {
+    fill: none;
+    stroke: var(--field-ink);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .trails path {
+    opacity: 0.6;
+    stroke-linecap: butt;
+    stroke-width: 0.045;
+  }
+
+  .trails path:nth-child(3n + 1) { opacity: 0.18; }
+  .trails path:nth-child(3n + 2) { opacity: 0.36; }
+
+  .links path {
+    opacity: 0.8;
+  }
+
+  .stage .leader-links path {
+    opacity: 0.75;
+    stroke: color-mix(in oklab, var(--field-ink) 45%, var(--field));
+    stroke-dasharray: 0.02 0.12;
+    stroke-width: 0.055;
+  }
+
+  .obstacle {
+    fill: var(--field-ink);
+  }
+
+  .obstacle-label {
+    fill: var(--field);
+    font-size: 0.36px;
+  }
+
+  .agent,
+  .leader {
+    cursor: grab;
+    outline: none;
+    touch-action: none;
+  }
+
+  .held {
+    cursor: grabbing;
+  }
+
+  .grip {
+    fill: transparent;
+  }
+
+  .agent .dot {
+    fill: var(--field-ink);
+    stroke: var(--field);
+    stroke-width: 0.05;
+  }
+
+  .agent.filtered .dot {
+    fill: var(--field-open);
+    stroke: var(--field-ink);
+    stroke-width: 0.06;
+  }
+
+  .leader .dot {
+    fill: var(--field-open);
+    stroke: var(--field-ink);
+    stroke-width: 0.075;
+  }
+
+  .limit-ring {
+    fill: none;
+    stroke: var(--field-ink);
+    stroke-width: 0.045;
+    visibility: hidden;
+  }
+
+  .saturated .limit-ring {
+    visibility: visible;
+  }
+
+  .agent:hover .grip,
+  .leader:hover .grip,
+  .held .grip {
+    fill: color-mix(in srgb, var(--field-ink) 14%, transparent);
+  }
+
+  .agent:focus-visible .grip,
+  .leader:focus-visible .grip {
+    stroke: var(--field-ink);
+    stroke-width: 0.06;
+  }
+
+  .stage figcaption {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.95rem;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .invite {
+    font-weight: 650;
+  }
+
+  .stage ul {
+    flex-basis: 100%;
+    color: color-mix(in oklab, var(--field-ink) 85%, var(--field));
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1.1rem;
+  }
+
+  .stage li {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+
+  .stage li svg {
+    width: 1.1rem;
+  }
+
+  .stage .key-full {
+    fill: var(--field-ink);
+  }
+
+  .stage .key-open {
+    fill: var(--field-open);
+    stroke: var(--field-ink);
+    stroke-width: 1.8;
+  }
+
+  .key-ring {
+    fill: none;
+    stroke: var(--field-ink);
+    stroke-width: 1.4;
+  }
+
+  .panel {
+    display: grid;
+    gap: 1.75rem 3.5rem;
+    padding-block: 1.75rem 2.25rem;
+  }
+
+  .pairs {
+    display: grid;
+    gap: 1.4rem;
+  }
+
+  .pair {
+    display: grid;
+    gap: 0 1.25rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .pair label {
+    display: flex;
+    font-weight: 600;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .setting {
+    font-weight: 450;
+  }
+
+  .setting b,
+  .reading b,
+  .plot b {
+    font-weight: 700;
+  }
+
+  .pair input {
+    grid-column: 1 / -1;
+  }
+
+  .reading {
+    color: color-mix(in oklab, var(--field-ink) 85%, var(--field));
+    grid-column: 1 / -1;
+  }
+
+  .reading b {
+    color: var(--field-ink);
+    display: inline-block;
+    font-size: 1.35rem;
+    font-stretch: 105%;
+    line-height: 1.2;
+    margin-right: 0.3rem;
+  }
+
+  input[type="range"] {
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    height: 2.5rem;
+    width: 100%;
+  }
+
+  input[type="range"]:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    background: var(--field-ink);
+    border-radius: 2px;
+    height: 3px;
+  }
+
+  input[type="range"]::-moz-range-track {
+    background: var(--field-ink);
+    border-radius: 2px;
+    height: 3px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    background: var(--field-ink);
+    border: 0;
+    border-radius: 0.25rem;
+    height: 1.6rem;
+    margin-top: calc(-0.8rem + 1.5px);
+    width: 0.9rem;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    background: var(--field-ink);
+    border: 0;
+    border-radius: 0.25rem;
+    height: 1.6rem;
+    width: 0.9rem;
+  }
+
+  .plot {
+    min-width: 0;
+  }
+
+  .plot figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    font-weight: 600;
+    gap: 0 1.5rem;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+  }
+
+  .plot-area {
+    height: 11.5rem;
+    margin-left: 1.4rem;
+    position: relative;
+  }
+
+  .plot svg {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .plot path {
+    fill: none;
+    opacity: 0.45;
+    stroke: var(--field-ink);
+    stroke-linejoin: round;
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .plot path.smallest {
+    opacity: 1;
+    stroke-width: 3;
+  }
+
+  .unsafe {
+    fill: var(--field-ink);
+  }
+
+  .tick {
+    font-size: 0.9rem;
+    left: -1.4rem;
+    line-height: 1;
+    position: absolute;
+    transform: translateY(-50%);
+  }
+
+  .tick:first-of-type {
+    transform: none;
+  }
+
+  .unsafe-label {
+    color: var(--field);
+    font-size: 0.85rem;
+    left: 0.6rem;
+    line-height: 1;
+    padding-top: 0.25rem;
+    position: absolute;
+  }
+
+  .model summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding-block: 0.6rem;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    width: fit-content;
+  }
+
+  .model-text {
+    line-height: 1.6;
+    max-width: 68ch;
+    padding-block: 0.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr) 13rem;
+    }
+
+    .pair label { grid-column: 1; }
+    .pair input { grid-column: 1; }
+
+    .pair .reading {
+      align-self: center;
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      line-height: 1.3;
+    }
+
+    .reading b {
+      display: block;
+      font-size: 1.6rem;
+    }
+  }
+
+  .playback {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .playback[hidden] {
+    display: none;
+  }
+
+  .playback .btn {
+    border-color: currentColor;
+    color: inherit;
+    min-height: 2.5rem;
+  }
+
+  .controls {
+    background: var(--field);
+    border-radius: var(--radius-box);
+    color: var(--field-ink);
+    margin-top: 2rem;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  @media (min-width: 64rem) {
+    .controls {
+      align-items: start;
+      display: grid;
+      gap: 2.5rem 3.5rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .controls .panel {
+      padding-block: 0;
+    }
+  }
+</style>

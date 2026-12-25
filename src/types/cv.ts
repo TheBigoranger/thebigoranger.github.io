@@ -36,6 +36,7 @@ export interface Publication {
   doi: string;
   /** arXiv identifier, such as 2508.11795 */
   arxiv: string;
+  abstract: string;
 }
 
 export function isExperience(element: Experience | Education): element is Experience {

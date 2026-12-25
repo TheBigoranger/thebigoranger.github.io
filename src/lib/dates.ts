@@ -1,9 +1,14 @@
 type Dated = { time: string };
 
-/** Milliseconds for "Mon YYYY"; open-ended words such as "Present" sort after every date. */
+const MONTH_YEAR = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4}$/i;
+
+/**
+ * Milliseconds for "Mon YYYY"; open-ended words such as "Present" sort after every date.
+ * Anything else is 0. The pattern is needed because Date.parse reads "Spt 2020" as January.
+ */
 function toTimestamp(value: string): number {
   if (/^(present|now|current|today)$/i.test(value)) return Number.POSITIVE_INFINITY;
-  return Date.parse(value) || 0;
+  return MONTH_YEAR.test(value) ? Date.parse(value) : 0;
 }
 
 /** Split "Sep 2021 - Dec 2026" into timestamps. A single date is both start and end. */

@@ -2,6 +2,8 @@
 import Layout from '@/layouts/Layout.astro'
 import { getProject } from '@/data/projects'
 import { getLatestGitHubRelease } from '@/lib/github-release'
+import Certificate from '@/components/ui/Certificate.astro'
+import CertificateExample from '@/components/ui/CertificateExample.astro'
 import katex from 'katex'
 
 const project = getProject('grid-lmia')
@@ -38,86 +40,83 @@ const problemEquation = katex.renderToString(
   title="GriD-LMIA | Yicheng Xu"
   description={project.summary}
 >
-  <article class="mx-auto max-w-4xl">
-    <a href="/project" class="link link-hover text-sm">← All projects</a>
-
-    <header class="mt-6 border-b border-base-300 pb-10">
-      <div class="flex flex-wrap items-center gap-3">
-        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">
-          {project.category}
-        </p>
-        <a
-          class="badge badge-outline"
+  <article class="wrap page">
+    <p class="crumb"><a href="/project">All projects</a></p>
+    <header>
+      <h1>GriD-LMIA</h1>
+      <p class="lead">{project.summary}</p>
+      <p class="project-kind">
+        {project.category}, release <a
           href={release.url}
           target="_blank"
           rel="noopener noreferrer"
           title={release.source === 'fallback' ? 'Fallback release metadata' : 'Latest GitHub release'}
-        >
-          {release.tagName}
-        </a>
-      </div>
-      <h1 class="mt-3 text-5xl font-black tracking-tight">GriD-LMIA</h1>
-      <p class="mt-5 text-xl leading-relaxed text-base-content/75">{project.summary}</p>
-      <div class="mt-7 flex flex-wrap gap-3">
-        <a class="btn btn-primary" href={linkByLabel.Documentation.href} target="_blank" rel="noopener noreferrer">
-          Read documentation
-        </a>
-        <a class="btn btn-outline" href={linkByLabel.GitHub.href} target="_blank" rel="noopener noreferrer">
-          View source
-        </a>
-        <a class="btn btn-ghost" href={linkByLabel.Paper.href} target="_blank" rel="noopener noreferrer">
-          Read paper
-        </a>
-      </div>
+        >{release.tagName}</a>
+      </p>
+      <ul class="actions">
+        <li><a class="btn btn-neutral" href={linkByLabel.Documentation.href} target="_blank" rel="noopener noreferrer">Read documentation</a></li>
+        <li><a class="btn btn-outline" href={linkByLabel.GitHub.href} target="_blank" rel="noopener noreferrer">View source</a></li>
+        <li><a class="btn btn-outline" href={linkByLabel.Paper.href} target="_blank" rel="noopener noreferrer">Read paper</a></li>
+      </ul>
     </header>
 
-    <div class="prose mt-10 max-w-none prose-headings:text-base-content prose-p:text-base-content/80">
+    <section class="chapter">
       <h2>The problem it solves</h2>
-      <p>
-        Parameter-dependent linear matrix inequalities must hold over a continuous parameter
-        domain. When scheduling parameters vary with time, derivatives of parameter-dependent
-        decisions also enter the conditions. Standard semidefinite programming solvers need a
-        finite collection of constraints, so the continuum condition needs a finite certificate.
-      </p>
-      <div class="project-problem-equation not-prose my-7 rounded-2xl border border-accent/35 bg-accent/10 px-4 py-5">
-        <div set:html={problemEquation} />
-        <p class="mt-3 text-center text-sm text-base-content/70">
-          Search for parameter-dependent decision functions that certify the matrix inequality
-          over every admissible parameter and rate—not only at sampled points.
+      <div class="problem">
+        <p>
+          Parameter-dependent linear matrix inequalities must hold over a continuous parameter
+          domain. When scheduling parameters vary with time, derivatives of parameter-dependent
+          decisions also enter the conditions. Standard semidefinite programming solvers need a
+          finite collection of constraints, so the continuum condition needs a finite certificate.
         </p>
+        <figure class="project-problem-equation">
+          <div set:html={problemEquation} tabindex="0" role="group" aria-label="The rate-dependent matrix inequality" />
+          <figcaption>
+            Search for parameter-dependent decision functions that certify the matrix inequality
+            over every admissible parameter and rate, not only at sampled points.
+          </figcaption>
+        </figure>
       </div>
+    </section>
 
+    <section class="chapter">
+      <h2>A certificate, cell by cell</h2>
+      <p class="lead">
+        This example checks one fixed matrix P, so the page can do the arithmetic itself. The
+        toolbox searches for the decision matrices with a semidefinite programming solver.
+      </p>
+      <Certificate />
+      <CertificateExample />
+    </section>
+
+    <section class="chapter">
       <h2>How GriD-LMIA represents the problem</h2>
-      <div class="not-prose grid gap-4 sm:grid-cols-2">
-        <section class="rounded-xl bg-base-200 p-5">
-          <h3 class="font-bold">pdmat</h3>
-          <p class="mt-2 text-sm leading-relaxed text-base-content/70">
-            Known parameter-dependent matrix data represented cell by cell.
-          </p>
-        </section>
-        <section class="rounded-xl bg-base-200 p-5">
-          <h3 class="font-bold">pdvar</h3>
-          <p class="mt-2 text-sm leading-relaxed text-base-content/70">
-            Continuous parameter-dependent decision matrices with shared face values.
-          </p>
-        </section>
-        <section class="rounded-xl bg-base-200 p-5">
-          <h3 class="font-bold">rhodiff</h3>
-          <p class="mt-2 text-sm leading-relaxed text-base-content/70">
-            Cell-wise derivatives evaluated against scheduling-rate vertices.
-          </p>
-        </section>
-        <section class="rounded-xl bg-base-200 p-5">
-          <h3 class="font-bold">pdlmi</h3>
-          <p class="mt-2 text-sm leading-relaxed text-base-content/70">
-            Direct, Pólya, and box-specific Gram certificates exported to YALMIP.
-          </p>
-        </section>
-      </div>
+      <dl class="terms">
+        <div>
+          <dt><code>pdmat</code></dt>
+          <dd>Known parameter-dependent matrix data represented cell by cell.</dd>
+        </div>
+        <div>
+          <dt><code>pdvar</code></dt>
+          <dd>Continuous parameter-dependent decision matrices with shared face values.</dd>
+        </div>
+        <div>
+          <dt><code>rhodiff</code></dt>
+          <dd>Cell-wise derivatives evaluated against scheduling-rate vertices.</dd>
+        </div>
+        <div>
+          <dt><code>pdlmi</code></dt>
+          <dd>Direct, Pólya, and box-specific Gram certificates exported to YALMIP.</dd>
+        </div>
+      </dl>
+    </section>
 
+    <section class="chapter">
       <h2>Minimal anisotropic example</h2>
-      <pre><code class="language-matlab">{matlabExample}</code></pre>
+      <pre class="code" tabindex="0"><code class="language-matlab">{matlabExample}</code></pre>
+    </section>
 
+    <section class="chapter split">
       <h2>Certificate choices</h2>
       <p>
         Direct Bernstein coefficient inequalities are the default. Pólya elevation, Putinar,
@@ -125,29 +124,81 @@ const problemEquation = katex.renderToString(
         failed finite certificate is inconclusive for the original continuous-domain inequality;
         solver results should only be accepted after checking the YALMIP diagnostic.
       </p>
+    </section>
 
+    <section class="chapter split">
       <h2>Requirements and scope</h2>
-      <ul>
+      <ul class="bullets">
         <li>MATLAB, a complete YALMIP installation, and a supported SDP solver.</li>
         <li>Tensor-product box grids and affine decision expressions.</li>
         <li>Box-specific fixed-order certificates rather than a general SOS parser.</li>
       </ul>
+    </section>
 
-      <div class="not-prose mt-10 rounded-2xl border border-base-300 bg-base-200 p-6">
-        <h2 class="text-xl font-bold">Continue with the project</h2>
-        <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-          {project.links.map((link) => (
-            <a
-              class="link link-primary"
-              href={link.href}
-              target={link.external ? '_blank' : undefined}
-              rel={link.external ? 'noopener noreferrer' : undefined}
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
-      </div>
-    </div>
+    <section class="chapter split">
+      <h2>Continue with the project</h2>
+      <p class="link-row">
+        {project.links.map((link) => (
+          <a
+            href={link.href}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+          >{link.label}</a>
+        ))}
+      </p>
+    </section>
   </article>
 </Layout>
+
+<style is:global>
+  .problem > p {
+    max-width: 46rem;
+  }
+
+  .project-problem-equation {
+    margin-top: 1.75rem;
+    background: var(--color-base-200);
+    border-radius: 0.4rem;
+    min-width: 0;
+    padding: 1.25rem;
+  }
+
+  .project-problem-equation > div {
+    overflow-x: auto;
+  }
+
+  .terms > div {
+    border-top: 1px solid var(--color-base-300);
+    display: grid;
+    gap: 0.25rem clamp(1.5rem, 4vw, 4rem);
+    padding-block: 1.1rem;
+  }
+
+  .terms code {
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 60rem) {
+    .terms > div {
+      align-items: baseline;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  .code {
+    background: var(--color-base-200);
+    border-radius: 0.4rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    padding: 1.25rem;
+  }
+
+  .bullets {
+    display: grid;
+    gap: 0.5rem;
+    list-style: disc;
+    padding-left: 1.2rem;
+  }
+</style>

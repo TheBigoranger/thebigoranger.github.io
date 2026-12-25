@@ -1,23 +1,74 @@
 ---
-import { profile } from '../../settings'
+import { profile, social } from '../../settings'
+import SocialIcons from './SocialIcons.astro'
 
 const { fullName } = profile
+const email = social.find(({ href }) => href.startsWith('mailto:'))!.href
 ---
 
-<footer class='footer footer-center bg-base-100 text-base-content px-4 py-8'>
-	<aside>
-		<p>
-			© {new Date().getFullYear()} {fullName}. All rights reserved.
-		</p>
-		<p>
-			Built with <a
-				href='https://github.com/maiobarbero/astro_academia'
-				class='font-bold'
-				target='_blank' rel="noopener noreferrer">Astro Academia</a
-			> 🎓 by <a
-				href='http://maiobarbero.dev'
-        class="font-bold"
-				target='_blank' rel="noopener noreferrer">Matteo Barbero</a>
-		</p>
-	</aside>
+<footer class="site-footer">
+  <div class="wrap site-footer-row">
+    <a class="site-footer-mail" href={email}>{email.replace('mailto:', '')}</a>
+    <SocialIcons />
+    <p>© {new Date().getFullYear()} {fullName}. All rights reserved.</p>
+    <p>
+      Built with <a href="https://github.com/maiobarbero/astro_academia" target="_blank" rel="noopener noreferrer">Astro Academia</a>{' '}
+      by <a href="http://maiobarbero.dev" target="_blank" rel="noopener noreferrer">Matteo Barbero</a>
+    </p>
+  </div>
 </footer>
+
+<style is:global>
+  .site-footer :focus-visible {
+    outline-color: var(--field-ink);
+  }
+
+  .site-footer {
+    background: var(--field);
+    color: var(--field-ink);
+    font-size: 0.9375rem;
+  }
+
+  .site-footer-row {
+    align-items: center;
+    column-gap: 2rem;
+    display: grid;
+    padding-block: 2.5rem;
+    row-gap: 0.75rem;
+  }
+
+  .site-footer .site-footer-mail {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-stretch: 106%;
+    font-weight: 680;
+    justify-self: start;
+    letter-spacing: -0.02em;
+    text-decoration-thickness: 2px;
+  }
+
+  .site-footer a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  @media (min-width: 48rem) {
+    .site-footer-row {
+      grid-template-columns: 1fr auto;
+    }
+
+    .site-footer-row > :nth-child(even) {
+      justify-self: end;
+    }
+  }
+
+  .site-footer .social-icons {
+    margin-right: -0.625rem;
+  }
+
+  /* Fingers get 40px, without moving the text. */
+  @media (pointer: coarse) {
+    .site-footer p a {
+      margin-inline: -0.4rem;
+      padding: 0.6rem 0.4rem;
+    }
+  }
+</style>
