@@ -48,3 +48,153 @@ const isActive = (match: string) =>
     </div>
   </div>
 </header>
+
+<style is:global>
+  .site-header :focus-visible {
+    outline-color: var(--field-ink);
+  }
+
+  .site-header {
+    background: var(--field);
+    color: var(--field-ink);
+  }
+
+  .site-header-row {
+    align-items: center;
+    display: flex;
+    gap: 1.5rem;
+    min-height: 4rem;
+  }
+
+  .site-name {
+    font-size: 1.125rem;
+    font-stretch: 108%;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .site-header-tools {
+    align-items: center;
+    display: flex;
+    margin-left: auto;
+  }
+
+  .nav-trigger {
+    align-items: center;
+    border-radius: 0.3rem;
+    cursor: pointer;
+    display: inline-flex;
+    height: 2.75rem;
+    justify-content: center;
+    width: 2.75rem;
+  }
+
+  .nav-trigger:hover {
+    background: color-mix(in oklab, var(--field-ink) 14%, transparent);
+  }
+
+  .nav-trigger svg {
+    fill: none;
+    height: 1.5rem;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.9;
+    width: 1.5rem;
+  }
+
+  .site-nav {
+    background: var(--field);
+    border: 0;
+    color: var(--field-ink);
+    inset: 4rem 0 auto;
+    margin: 0;
+    padding: 0.5rem clamp(1.25rem, 4vw, 4rem) 1.75rem;
+    width: 100%;
+  }
+
+  .site-nav::backdrop {
+    background: rgb(20 24 34 / 45%);
+    margin-top: 4rem;
+  }
+
+  .site-nav a {
+    display: block;
+    font-size: 1.625rem;
+    font-stretch: 106%;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    padding-block: 0.6rem;
+  }
+
+  .site-nav a[aria-current],
+  .site-nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.3em;
+  }
+
+  .skip-link {
+    background: var(--color-neutral);
+    color: var(--color-neutral-content);
+    left: 1rem;
+    padding: 0.6rem 1rem;
+    position: absolute;
+    top: 0.5rem;
+    z-index: 60;
+  }
+
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  @media (min-width: 48rem) {
+    .nav-trigger {
+      display: none;
+    }
+
+    .site-nav {
+      display: block;
+      inset: auto;
+      padding: 0;
+      position: static;
+      width: auto;
+    }
+
+    .site-nav ul {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .site-nav a {
+      font-size: 1rem;
+      font-stretch: 100%;
+      font-weight: 550;
+      letter-spacing: 0;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .site-name + .site-nav {
+      margin-left: auto;
+    }
+
+    .site-header-tools {
+      margin-left: 0;
+    }
+
+    .site-header-tools:not(:has(.theme-toggle)) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .site-header:has(+ main .hero) .site-name {
+      visibility: hidden;
+    }
+  }
+</style>

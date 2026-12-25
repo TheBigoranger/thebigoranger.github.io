@@ -60,3 +60,58 @@ const areas = Object.fromEntries(
     }
   })
 </script>
+
+<style is:global>
+  .paper-filter button {
+    border: 1px solid var(--color-base-300);
+    border-radius: 0.3rem;
+    cursor: pointer;
+    font-weight: 600;
+    line-height: 1.25;
+    min-height: 2.75rem;
+  }
+
+  .paper-filter button:hover {
+    border-color: var(--color-base-content);
+  }
+
+  .paper-filter button[aria-pressed="true"] {
+    background: var(--color-neutral);
+    border-color: var(--color-neutral);
+    color: var(--color-neutral-content);
+  }
+
+  .paper-filter button[aria-pressed="true"] span {
+    color: inherit;
+  }
+
+  .paper-filter[hidden] {
+    display: none;
+  }
+
+  .paper-filter {
+    margin-top: 2rem;
+  }
+
+  .paper-filter > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .paper-filter button {
+    padding: 0.5rem 0.9rem;
+    text-align: left;
+  }
+
+  .paper-filter button span {
+    color: var(--muted);
+    font-weight: 450;
+    margin-left: 0.35rem;
+  }
+
+  .paper-filter > p {
+    color: var(--muted);
+    margin-top: 0.9rem;
+  }
+</style>

@@ -55,3 +55,77 @@ const years = [...new Set(elements.map(getYear))]
     </section>
   ))}
 </div>
+
+<style is:global>
+  .fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .papers {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .papers-year {
+    border-top: 1px solid var(--color-base-300);
+    display: grid;
+    gap: 0.75rem clamp(1.5rem, 4vw, 4rem);
+    padding-block: 1.5rem 2.25rem;
+  }
+
+  .papers-year[hidden] {
+    display: none;
+  }
+
+  .papers .papers-year-label {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-stretch: 106%;
+    font-weight: 680;
+    letter-spacing: -0.022em;
+    line-height: 1.1;
+  }
+
+  .papers ul {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .fold summary {
+    align-items: center;
+    cursor: pointer;
+    display: inline-flex;
+    font-weight: 550;
+    gap: 0.5rem;
+    list-style: none;
+    min-height: 2.5rem;
+  }
+
+  .fold summary::before {
+    border-bottom: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    content: "";
+    height: 0.45rem;
+    transform: rotate(-45deg);
+    transition: transform 160ms ease-out;
+    width: 0.45rem;
+  }
+
+  .fold[open] summary::before {
+    transform: rotate(45deg) translate(-0.1rem, -0.1rem);
+  }
+
+  .fold summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .paper-abstract p {
+    max-width: 44rem;
+    padding-bottom: 0.5rem;
+  }
+
+  @media (min-width: 60rem) {
+    .papers-year {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 10fr);
+    }
+  }
+</style>

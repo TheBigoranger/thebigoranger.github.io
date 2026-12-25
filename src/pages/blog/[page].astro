@@ -2,6 +2,7 @@
 import type { GetStaticPaths, Page } from "astro";
 import Pagination from "@/components/ui/Pagination.astro";
 import Layout from "@/layouts/Layout.astro";
+import "@/styles/blog.css";
 import { blogDateISO, compareBlogPosts, formatBlogDate } from "@/lib/blog";
 import { template } from "@/settings";
 import { getCollection } from "astro:content";

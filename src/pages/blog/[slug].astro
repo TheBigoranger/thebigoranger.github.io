@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import BlogToc from "@/components/ui/BlogToc.astro";
 import Layout from "@/layouts/Layout.astro";
+import "@/styles/blog.css";
 import { blogDateISO, formatBlogDate } from "@/lib/blog";
 import { numberHeadings } from "@/lib/heading-numbers.mjs";
 import { getCollection, render } from "astro:content";

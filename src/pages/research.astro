@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import Formation from "@/components/ui/Formation.astro";
 import ResearchAreas from "@/components/ui/ResearchAreas.astro";
 
 const currentProjects = [
@@ -29,6 +30,12 @@ const currentProjects = [
     <section class="chapter">
       <h2>Research Areas</h2>
       <ResearchAreas />
+    </section>
+
+    <section class="chapter" id="formation">
+      <h2>A formation you can disturb</h2>
+      <p class="lead">Six agents with a speed limit follow a leader, and a barrier function keeps each of them out of the obstacle.</p>
+      <Formation controls />
     </section>
 
     <section class="chapter">

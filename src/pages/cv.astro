@@ -8,66 +8,20 @@ import {
   presentations,
 } from '../data/cv'
 
-import type {
-  Experience,
-  Education,
-  Publication,
-  Presentation,
-} from '../types/cv'
+import TimeTrack from '@/components/ui/TimeTrack.astro'
+import type { Presentation } from '@/types/cv'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
 import { sortPublicationsNewToOld } from '@/lib/publications'
+import { byNewest, yearAxis } from '@/lib/time-axis'
 import { inlineMath } from '@/lib/utils'
 
-// ✅ CV PDF
-// import cvPdfUrl from '@/data/CV_YichengXu.pdf?url'
 const cvPdfUrl = '/CV_YichengXu.pdf'
 
-let orderedExperiences: Experience[] = []
-let orderedEducations: Education[] = []
-let orderedPublications: Publication[] = []
-let orderedPresentations: Presentation[] = []
-
-const orderElement = <T extends { time: string }>(a: T, b: T) => {
-  const presentValues = ['present', 'now', 'current', 'today']
-
-  const endA = (a.time as string)?.split(' - ')[1]?.toLowerCase()
-  const endB = (b.time as string)?.split(' - ')[1]?.toLowerCase()
-
-  if (endA && presentValues.includes(endA)) return -1
-  if (endB && presentValues.includes(endB)) return 1
-
-  const dateA = new Date((a.time as string)?.split(' - ')[1])
-  const dateB = new Date((b.time as string)?.split(' - ')[1])
-  return dateB.getTime() - dateA.getTime()
-}
-
-// Presentations with single-date times
-const parsePresentationTime = (time: string | undefined): number => {
-  if (!time) return 0
-  const t = time.toLowerCase().trim()
-  const presentValues = ['present', 'now', 'current', 'today']
-  if (presentValues.includes(t)) return Number.MAX_SAFE_INTEGER
-  const d = new Date(time)
-  return isNaN(d.getTime()) ? 0 : d.getTime()
-}
-
-if (experiences.length > 0) {
-  orderedExperiences = experiences.sort((a, b) => orderElement(a, b))
-}
-
-if (education.length > 0) {
-  orderedEducations = education.sort((a, b) => orderElement(a, b))
-}
-
-if (presentations && presentations.length > 0) {
-  orderedPresentations = presentations
-    .slice()
-    .sort((a, b) => parsePresentationTime(b.time) - parsePresentationTime(a.time))
-}
-
-if (publications.length > 0) {
-  orderedPublications = sortPublicationsNewToOld(publications)
-}
+const orderedExperiences = [...experiences].sort(byNewest)
+const orderedEducations = [...education].sort(byNewest)
+const orderedPresentations: Presentation[] = [...presentations].sort(byNewest)
+const orderedPublications = sortPublicationsNewToOld(publications)
+const axis = yearAxis([...experiences, ...education, ...presentations].map((item) => item.time))
 
 const sections = [
   { id: 'education', title: 'Education', shown: orderedEducations.length > 0 },
@@ -94,7 +48,8 @@ const sections = [
       {orderedEducations.length > 0 && (
         <section id="education">
           <h2>Education</h2>
-          <ul class="entries">
+          <ul class="entries timed">
+            <li class="years" aria-hidden="true"><TimeTrack axis={axis} /></li>
             {orderedEducations.map((item) => (
               <li>
                 <p class="entry-time">{item.time}</p>
@@ -104,6 +59,7 @@ const sections = [
                   {item.description && <p class="entry-note" set:html={item.description} />}
                   <p class="entry-place">{item.location}</p>
                 </div>
+                <TimeTrack axis={axis} time={item.time} />
               </li>
             ))}
           </ul>
@@ -113,7 +69,8 @@ const sections = [
       {orderedExperiences.length > 0 && (
         <section id="experiences">
           <h2>Experiences</h2>
-          <ul class="entries">
+          <ul class="entries timed">
+            <li class="years" aria-hidden="true"><TimeTrack axis={axis} /></li>
             {orderedExperiences.map((item) => (
               <li>
                 <p class="entry-time">{item.time}</p>
@@ -123,6 +80,7 @@ const sections = [
                   {item.description && <p class="entry-note" set:html={item.description} />}
                   {item.location && <p class="entry-place">{item.location}</p>}
                 </div>
+                <TimeTrack axis={axis} time={item.time} />
               </li>
             ))}
           </ul>
@@ -139,7 +97,8 @@ const sections = [
       {orderedPresentations.length > 0 && (
         <section id="presentations">
           <h2>Presentations &amp; Conferences</h2>
-          <ul class="entries">
+          <ul class="entries timed">
+            <li class="years" aria-hidden="true"><TimeTrack axis={axis} /></li>
             {orderedPresentations.map((item) => (
               <li>
                 <p class="entry-time">{item.time}</p>
@@ -154,6 +113,7 @@ const sections = [
                     </p>
                   )}
                 </div>
+                <TimeTrack axis={axis} time={item.time} />
               </li>
             ))}
           </ul>
@@ -176,3 +136,151 @@ const sections = [
     </div>
   </div>
 </Layout>
+
+<style is:global>
+  .entry-note a:hover {
+    background: var(--field);
+    color: var(--field-ink);
+    text-decoration-color: currentColor;
+  }
+
+  .entry-note a {
+    color: inherit;
+  }
+
+  .cv-header .btn {
+    height: 2.75rem;
+  }
+
+  .cv-header .btn {
+    margin-top: 1.5rem;
+  }
+
+  .cv-header nav {
+    margin-top: 1.25rem;
+  }
+
+  .cv-header nav a {
+    align-items: center;
+    display: inline-flex;
+    min-height: 2.75rem;
+  }
+
+  .cv-header nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .cv-header nav ul {
+    column-gap: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .cv-body {
+    margin-top: 2.5rem;
+  }
+
+  .cv-body > section + section {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+
+  .entries {
+    margin-top: 1.25rem;
+  }
+
+  .entries > * {
+    border-top: 1px solid var(--color-base-300);
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 1.25rem;
+  }
+
+  .entry-time {
+    color: var(--muted);
+  }
+
+  .entries h3,
+  .entries dt {
+    font-size: 1.1875rem;
+    font-weight: 620;
+    letter-spacing: -0.008em;
+    line-height: 1.35;
+  }
+
+  .entry-note {
+    margin-top: 0.4rem;
+    max-width: 42rem;
+  }
+
+  .entry-place {
+    color: var(--muted);
+  }
+
+  @media (min-width: 48rem) {
+    .entries > * {
+      grid-template-columns: 11.5rem minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .cv {
+      display: grid;
+      gap: 5rem;
+      grid-template-columns: 17rem minmax(0, 1fr);
+    }
+
+    .cv .cv-header h1 {
+      font-size: 2.75rem;
+    }
+
+    .cv-header {
+      align-self: start;
+      position: sticky;
+      top: 2.5rem;
+    }
+
+    .cv-header nav ul {
+      display: block;
+    }
+
+    .cv-body {
+      margin-top: 0;
+    }
+
+    .cv .papers-year {
+      grid-template-columns: 11.5rem minmax(0, 1fr);
+      column-gap: 2rem;
+    }
+
+    .cv .papers .papers-year-label {
+      font-size: 1.1875rem;
+      letter-spacing: 0;
+      line-height: 1.6;
+    }
+  }
+
+  .years {
+    display: none;
+  }
+
+  @media (min-width: 72rem) {
+    .timed > li {
+      grid-template-columns: 11.5rem minmax(0, 1fr) 17rem;
+      padding-block: 0;
+    }
+
+    .timed > li > :not(.track) {
+      padding-block: 1.25rem;
+    }
+
+    .timed > .years {
+      border-top: 0;
+      display: grid;
+    }
+
+    .timed > .years > .track {
+      grid-column: 3;
+    }
+  }
+</style>

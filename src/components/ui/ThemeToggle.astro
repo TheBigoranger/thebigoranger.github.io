@@ -25,3 +25,34 @@
   document.addEventListener('astro:page-load', showState)
   showState()
 </script>
+
+<style is:global>
+  .theme-toggle {
+    align-items: center;
+    border-radius: 0.3rem;
+    cursor: pointer;
+    display: inline-flex;
+    height: 2.75rem;
+    justify-content: center;
+    width: 2.75rem;
+  }
+
+  .theme-toggle:hover {
+    background: color-mix(in oklab, var(--field-ink) 14%, transparent);
+  }
+
+  .theme-toggle svg {
+    fill: none;
+    height: 1.5rem;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.9;
+    width: 1.5rem;
+  }
+
+  [data-theme="dark"] .theme-toggle-moon,
+  :root:not([data-theme="dark"]) .theme-toggle-sun {
+    display: none;
+  }
+</style>

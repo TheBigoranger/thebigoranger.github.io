@@ -42,3 +42,30 @@ const links = [
     )
   })}
 </ul>
+
+<style is:global>
+  .social-icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-left: -0.625rem;
+  }
+
+  .social-icons a {
+    align-items: center;
+    border-radius: 0.3rem;
+    display: inline-flex;
+    height: 2.75rem;
+    justify-content: center;
+    width: 2.75rem;
+  }
+
+  .social-icons a:hover {
+    background: color-mix(in oklab, var(--field-ink) 14%, transparent);
+  }
+
+  .social-icons svg {
+    height: 1.5rem;
+    width: 1.5rem;
+  }
+</style>

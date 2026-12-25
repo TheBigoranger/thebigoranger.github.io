@@ -25,3 +25,30 @@ const box = math(String.raw`[-1,1]^2`)
     <span set:html={condition} />
   </div>
 </div>
+
+<style is:global>
+  .certificate-example {
+    border-top: 1px solid var(--color-base-300);
+    display: grid;
+    gap: 1.25rem clamp(2rem, 5vw, 5rem);
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+  }
+
+  .certificate-example > p {
+    max-width: 38rem;
+  }
+
+  .certificate-maths {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 2.25rem;
+  }
+
+  @media (min-width: 60rem) {
+    .certificate-example {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+</style>

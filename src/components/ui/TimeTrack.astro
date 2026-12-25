@@ -1,0 +1,50 @@
+---
+/** One CV entry on the shared time axis, or the year labels when no `time` is given. */
+import { monthSpan, position, type Axis } from '@/lib/time-axis'
+
+interface Props {
+  axis: Axis
+  time?: string
+}
+
+const { axis, time } = Astro.props
+const span = time ? monthSpan(time) : undefined
+const left = span && position(axis, span.start)
+const width = span && position(axis, span.end) - left!
+---
+
+<div class="track" aria-hidden="true" style={`--years:${axis.years.length}`}>
+  {span
+    ? <span class="bar" style={`left:${left}%;width:${width}%`} />
+    : axis.years.map((year) => <span class="year">{String(year).slice(2)}</span>)}
+</div>
+
+<style>
+  .track {
+    background-image: linear-gradient(to right, var(--color-base-300) 1px, transparent 1px);
+    background-size: calc(100% / var(--years)) 100%;
+    border-right: 1px solid var(--color-base-300);
+    display: none;
+    position: relative;
+  }
+
+  .bar {
+    background: var(--part-2);
+    height: 0.75rem;
+    position: absolute;
+    top: 1.65rem;
+  }
+
+  .year {
+    color: var(--muted);
+    flex: 1;
+    font-size: 0.875rem;
+    padding-left: 0.3rem;
+  }
+
+  @media (min-width: 72rem) {
+    .track {
+      display: flex;
+    }
+  }
+</style>

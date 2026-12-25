@@ -1,5 +1,6 @@
 ---
 import {template} from '@/settings'
+import fontURL from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url'
 interface Props {
 	title: string
 	description: string
@@ -23,7 +24,7 @@ const imageURL = new URL(image, Astro.site ?? Astro.url)
 />
 <meta name='generator' content={Astro.generator} />
 
-<link rel='preload' href={`${template.base}/fonts/mona-sans-latin.woff2`} as='font' type='font/woff2' crossorigin />
+<link rel='preload' href={fontURL} as='font' type='font/woff2' crossorigin />
 
 <!-- Sitemap -->
 <link rel="sitemap" href={`${template.base}/sitemap-index.xml`} />
