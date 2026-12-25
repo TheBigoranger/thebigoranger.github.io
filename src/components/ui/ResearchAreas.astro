@@ -1,11 +1,15 @@
 ---
 /** Each research area opens to the papers in the .bib file that mention it. */
 import { Icon } from 'astro-icon/components'
+import { getProfile } from '@/i18n/data/settings'
+import { getLocale } from '@/i18n/locales'
+import { researchAreas } from '@/i18n/messages/research-areas'
 import { paperLink, publications } from '@/lib/publications'
 import { evidenceFor } from '@/lib/research-evidence'
-import { profile } from '@/settings'
 
-const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenceFor(area.field, publications) }))
+const locale = getLocale(Astro.currentLocale)
+const t = researchAreas[locale]
+const areas = getProfile(locale).research_areas.map((area) => ({ ...area, evidence: evidenceFor(area.field, publications) }))
 ---
 
 <div class="areas">
@@ -13,7 +17,7 @@ const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenc
     <details class="area group" name="research-area" open={index === 0}>
       <summary>
         <h3>{area.title}</h3>
-        <span class="area-count">{area.evidence.length} {area.evidence.length === 1 ? 'paper' : 'papers'}</span>
+        <span class="area-count">{t.paperCount(area.evidence.length)}</span>
         <Icon name="heroicons:plus" class="size-6 group-open:hidden" />
         <Icon name="heroicons:minus" class="hidden size-6 group-open:block" />
       </summary>
@@ -28,14 +32,14 @@ const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenc
             const link = paperLink(paper)
             return (
               <li>
-                <p class="paper-title">
+                <p class="paper-title" lang="en">
                   {link
                     ? <a href={link} target="_blank" rel="noopener noreferrer">{heading}</a>
                     : heading}
                 </p>
-                <p class="paper-meta"><em>{paper.venue}</em>, {paper.year}</p>
+                <p class="paper-meta" lang="en"><em>{paper.venue}</em>, {paper.year}</p>
                 {quote && (
-                  <blockquote>{quote.map((piece) => piece.match ? <mark>{piece.text}</mark> : piece.text)}</blockquote>
+                  <blockquote lang="en">{quote.map((piece) => piece.match ? <mark>{piece.text}</mark> : piece.text)}</blockquote>
                 )}
               </li>
             )

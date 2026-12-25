@@ -1,5 +1,7 @@
 ---
 import type { Publication } from '@/types/cv'
+import { getLocale } from '@/i18n/locales'
+import { publications as messages } from '@/i18n/messages/publications'
 import { paperLink } from '@/lib/publications'
 import { profile } from '@/settings'
 
@@ -13,6 +15,7 @@ interface Props {
 }
 
 const { elements, headingLevel: Heading = 'h3', abstracts = true, areas } = Astro.props
+const t = messages[getLocale(Astro.currentLocale)]
 
 const authorList = new Intl.ListFormat('en-US')
 const years = [...new Set(elements.map(({ year }) => year))]
@@ -29,23 +32,23 @@ const years = [...new Set(elements.map(({ year }) => year))]
           const link = paperLink(paper)
           return (
             <li class="paper" data-areas={areas?.[paper.key]?.join('|')}>
-              <p class="paper-title">
+              <p class="paper-title" lang="en">
                 {link
                   ? <a href={link} target="_blank" rel="noopener noreferrer">{paper.title}</a>
                   : paper.title}
               </p>
-              <p class="paper-meta">
+              <p class="paper-meta" lang="en">
                 {authorList.formatToParts(paper.authors).map(({ value }) => (value === profile.fullName ? <strong>{value}</strong> : value))}
               </p>
               <p class="paper-meta">
-                {paper.venue && <em>{paper.venue}</em>}
-                {doi && <a href={doi} target="_blank" rel="noopener noreferrer" aria-label={`DOI of ${paper.title}`}>DOI</a>}
-                {arxiv && <a href={arxiv} target="_blank" rel="noopener noreferrer" aria-label={`arXiv page of ${paper.title}`}>arXiv</a>}
+                {paper.venue && <em lang="en">{paper.venue}</em>}
+                {doi && <a href={doi} target="_blank" rel="noopener noreferrer" aria-label={t.doiOf(paper.title)}>DOI</a>}
+                {arxiv && <a href={arxiv} target="_blank" rel="noopener noreferrer" aria-label={t.arxivOf(paper.title)}>arXiv</a>}
               </p>
               {abstracts && paper.abstract && (
                 <details class="fold paper-abstract">
-                  <summary>Abstract</summary>
-                  <p>{paper.abstract}</p>
+                  <summary>{t.abstract}</summary>
+                  <p lang="en">{paper.abstract}</p>
                 </details>
               )}
             </li>

@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets'
-import { getCollection } from 'astro:content'
 import Layout from '../layouts/Layout.astro'
 import portrait from '@/assets/Yicheng Xu.jpg'
 import facts from '@/assets/parts/parts.json'
@@ -11,18 +10,30 @@ import PartDrawing from '@/components/ui/PartDrawing.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
 import ResearchAreas from '@/components/ui/ResearchAreas.astro'
 import SocialIcons from '@/components/ui/SocialIcons.astro'
-import { experiences, links, selfDescription } from '@/data/cv_plain'
-import { getProject } from '@/data/projects'
-import { blogDateISO, compareBlogPosts, formatBlogDate } from '@/lib/blog'
+import { links } from '@/data/cv_plain'
+import { getCv } from '@/i18n/data/cv'
+import { getLocalizedProject } from '@/i18n/data/projects'
+import { getProfile } from '@/i18n/data/settings'
+import { formatPeriod } from '@/i18n/format'
+import { getLocale, localizePath } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
+import { home } from '@/i18n/messages/home'
+import { getPosts } from '@/i18n/posts'
+import { blogDateISO, formatBlogDate } from '@/lib/blog'
 import { publications, recentPublications } from '@/lib/publications'
 import { linkText } from '@/lib/utils'
-import { cvPdfUrl, profile } from '@/settings'
+import { cvPdfUrl, profile as englishProfile } from '@/settings'
 
-const grid = getProject('grid-lmia')
-const models = getProject('3d-models')
-const gridLink = (label: string) => grid.links.find((link) => link.label === label)!.href
+const locale = getLocale(Astro.currentLocale)
+const t = home[locale]
+const { nav, downloadCv } = common[locale]
+const path = (english: string) => localizePath(english, locale)
 
-const posts = (await getCollection('blog')).sort(compareBlogPosts).slice(0, 3)
+const profile = getProfile(locale)
+const { experiences, selfDescription } = getCv(locale)
+const grid = getLocalizedProject('grid-lmia', locale)
+const models = getLocalizedProject('3d-models', locale)
+const posts = (await getPosts(locale)).slice(0, 3)
 const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
 ---
 
@@ -31,18 +42,19 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
     <div class="wrap hero-row">
       <div class="hero-text">
         <h1>{profile.fullName}</h1>
-        <p class="hero-role">{profile.title} at {profile.institute}</p>
+        {/* The introduction below adds the Chinese company name; here it would not fit on one line. */}
+        <p class="hero-role">{t.role(profile.title, englishProfile.institute)}</p>
         <p class="hero-bio" set:html={linkText(selfDescription.text, links)} />
         <ul class="actions">
-          <li><a class="btn btn-neutral" href="/papers">Papers</a></li>
-          <li><a class="btn btn-neutral" href={cvPdfUrl} download>Download CV (PDF)</a></li>
-          <li><a class="btn btn-outline" href="/project/grid-lmia">GriD-LMIA</a></li>
-          <li><a class="btn btn-outline" href="/project">Projects</a></li>
+          <li><a class="btn btn-neutral" href={path('/papers')}>{nav.papers}</a></li>
+          <li><a class="btn btn-neutral" href={cvPdfUrl} download>{downloadCv}</a></li>
+          <li><a class="btn btn-outline" href={grid.href}>{grid.title}</a></li>
+          <li><a class="btn btn-outline" href={path('/project')}>{nav.projects}</a></li>
         </ul>
         <SocialIcons />
       </div>
       <Formation>
-        <a href="/research#formation">Change the limits and see the model</a>
+        <a href={path('/research#formation')}>{t.formationLink}</a>
       </Formation>
     </div>
   </section>
@@ -50,8 +62,8 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
   <section class="band">
     <div class="wrap">
       <div class="split">
-        <h2>Research areas</h2>
-        <p class="lead">Open an area to see the papers that mention it and the sentence that does.</p>
+        <h2>{t.researchAreas}</h2>
+        <p class="lead">{t.researchAreasLead}</p>
       </div>
       <ResearchAreas />
     </div>
@@ -60,13 +72,14 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
   <section class="band band-tint">
     <div class="wrap">
       <div class="split">
-        <h2><a href="/project/grid-lmia">GriD-LMIA</a></h2>
+        <h2><a href={grid.href}>{grid.title}</a></h2>
         <div>
           <p class="lead">{grid.summary}</p>
           <p class="link-row">
-            <a href={gridLink('Documentation')} target="_blank" rel="noopener noreferrer">Documentation</a>
-            <a href={gridLink('GitHub')} target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href={gridLink('Paper')} target="_blank" rel="noopener noreferrer">Paper</a>
+            {/* Documentation, GitHub and paper; the releases are on the project page. */}
+            {grid.links.slice(0, 3).map(({ label, href }) => (
+              <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+            ))}
           </p>
         </div>
       </div>
@@ -79,28 +92,28 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
     <div class="wrap">
       <div class="split">
         <div>
-          <h2><a href="/project/3d-models">{models.title}</a></h2>
+          <h2><a href={models.href}>{models.title}</a></h2>
           <p class="lead">{models.summary}</p>
         </div>
         <figure>
-          <a href="/project/3d-models#snowboard_vise.STL">
-            <PartDrawing name="snowboard_vise" label="Drawing of a snowboard vise: a flat plate with hexagonal cut-outs and two clamping slots" />
-            <figcaption>Snowboard vise, {size('snowboard_vise')}</figcaption>
+          <a href={`${models.href}#snowboard_vise.STL`}>
+            <PartDrawing name="snowboard_vise" label={t.vise.drawing} />
+            <figcaption>{t.vise.caption(size('snowboard_vise'))}</figcaption>
           </a>
         </figure>
       </div>
       <div class="plates">
         <figure class="plate-front">
-          <a href="/project/3d-models#TM_FrontPlate.STL">
-            <PartDrawing name="TM_FrontPlate" label="Drawing of a plate with thirteen rectangular pockets and openings" />
-            <figcaption>Front plate for the board game Terraforming Mars, {size('TM_FrontPlate')}</figcaption>
+          <a href={`${models.href}#TM_FrontPlate.STL`}>
+            <PartDrawing name="TM_FrontPlate" label={t.frontPlate.drawing} />
+            <figcaption>{t.frontPlate.caption(size('TM_FrontPlate'))}</figcaption>
           </a>
         </figure>
-        <p class="scale-bar"><span></span>50 mm. Both plates are drawn at this scale, from their STL files.</p>
+        <p class="scale-bar"><span></span>{t.scale}</p>
         <figure class="plate-base">
-          <a href="/project/3d-models#TM_BasePlate_half.STL">
-            <PartDrawing name="TM_BasePlate_half" label="Drawing of a honeycomb plate with dovetail teeth along one edge" />
-            <figcaption>TM_BasePlate_half, {size('TM_BasePlate_half')}</figcaption>
+          <a href={`${models.href}#TM_BasePlate_half.STL`}>
+            <PartDrawing name="TM_BasePlate_half" label={t.basePlate.drawing} />
+            <figcaption>{t.basePlate.caption(size('TM_BasePlate_half'))}</figcaption>
           </a>
         </figure>
       </div>
@@ -109,9 +122,9 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
 
   <section class="band band-rule">
     <div class="wrap">
-      <h2>Recent publications</h2>
+      <h2>{t.recentPublications}</h2>
       <PublicationsList elements={recentPublications()} />
-      <p class="link-row"><a href="/papers">All {publications.length} publications</a></p>
+      <p class="link-row"><a href={path('/papers')}>{t.allPublications(publications.length)}</a></p>
     </div>
   </section>
 
@@ -119,28 +132,28 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
     <div class="wrap about">
       <Image class="portrait" src={portrait} alt={profile.fullName} widths={[320, 640]} sizes="20rem" loading="eager" />
       <div>
-        <h2>Experience</h2>
+        <h2>{t.experience}</h2>
         <dl class="record">
           {experiences.slice(0, 3).map((job) => (
             <div>
-              <dt>{job.time}</dt>
+              <dt>{formatPeriod(job.time, locale)}</dt>
               <dd><strong>{job.title}</strong> {job.company}</dd>
             </div>
           ))}
         </dl>
-        <p class="link-row"><a href="/cv">Full CV</a></p>
+        <p class="link-row"><a href={path('/cv')}>{t.fullCv}</a></p>
       </div>
       <div>
-        <h2>Blog</h2>
+        <h2>{nav.blog}</h2>
         <dl class="record">
           {posts.map((post) => (
             <div>
-              <dt><time datetime={blogDateISO(post.data.date)}>{formatBlogDate(post.data.date)}</time></dt>
-              <dd><a href={`/blog/${post.id}`}>{post.data.title}</a></dd>
+              <dt><time datetime={blogDateISO(post.data.date)}>{formatBlogDate(post.data.date, locale)}</time></dt>
+              <dd><a href={path(`/blog/${post.id}`)}>{post.data.title}</a></dd>
             </div>
           ))}
         </dl>
-        <p class="link-row"><a href="/blog/1">All posts</a></p>
+        <p class="link-row"><a href={path('/blog/1')}>{t.allPosts}</a></p>
       </div>
     </div>
   </section>

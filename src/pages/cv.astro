@@ -1,16 +1,23 @@
 ---
 import Layout from '@/layouts/Layout.astro'
-import { education, experiences, presentations, skills } from '@/data/cv_plain'
 
 import TimeTrack from '@/components/ui/TimeTrack.astro'
 import type { Presentation } from '@/types/cv'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
+import { getCv } from '@/i18n/data/cv'
+import { formatPeriod } from '@/i18n/format'
+import { getLocale } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
+import { cv } from '@/i18n/messages/cv'
 import { publications } from '@/lib/publications'
 import { cvPdfUrl } from '@/settings'
 import { sortByPeriod } from '@/lib/dates'
 import { yearAxis } from '@/lib/time-axis'
 import { inlineMath } from '@/lib/utils'
 
+const locale = getLocale(Astro.currentLocale)
+const t = cv[locale]
+const { education, experiences, presentations, skills } = getCv(locale)
 
 const orderedExperiences = sortByPeriod(experiences, 'end')
 const orderedEducations = sortByPeriod(education, 'end')
@@ -18,20 +25,20 @@ const orderedPresentations: Presentation[] = sortByPeriod(presentations, 'end')
 const axis = yearAxis([...experiences, ...education, ...presentations].map((item) => item.time))
 
 const sections = [
-  { id: 'education', title: 'Education', shown: orderedEducations.length > 0 },
-  { id: 'experiences', title: 'Experiences', shown: orderedExperiences.length > 0 },
-  { id: 'publications', title: 'Publications', shown: publications.length > 0 },
-  { id: 'presentations', title: 'Presentations & Conferences', shown: orderedPresentations.length > 0 },
-  { id: 'skills', title: 'Skills', shown: skills.length > 0 },
+  { id: 'education', title: t.education, shown: orderedEducations.length > 0 },
+  { id: 'experiences', title: t.experiences, shown: orderedExperiences.length > 0 },
+  { id: 'publications', title: t.publications, shown: publications.length > 0 },
+  { id: 'presentations', title: t.presentations, shown: orderedPresentations.length > 0 },
+  { id: 'skills', title: t.skills, shown: skills.length > 0 },
 ].filter((section) => section.shown)
 ---
 
 <Layout>
   <div class="wrap page cv">
     <header class="cv-header">
-      <h1>Curriculum Vitae</h1>
-      <a class="btn btn-neutral" href={cvPdfUrl} download>Download CV (PDF)</a>
-      <nav aria-label="CV sections">
+      <h1>{t.title}</h1>
+      <a class="btn btn-neutral" href={cvPdfUrl} download>{common[locale].downloadCv}</a>
+      <nav aria-label={t.sectionsLabel}>
         <ul>
           {sections.map((section) => <li><a href={`#${section.id}`}>{section.title}</a></li>)}
         </ul>
@@ -41,15 +48,15 @@ const sections = [
     <div class="cv-body">
       {orderedEducations.length > 0 && (
         <section id="education">
-          <h2>Education</h2>
+          <h2>{t.education}</h2>
           <ul class="entries timed">
             <li class="years" aria-hidden="true"><TimeTrack axis={axis} /></li>
             {orderedEducations.map((item) => (
               <li>
-                <p class="entry-time">{item.time}</p>
+                <p class="entry-time">{formatPeriod(item.time, locale)}</p>
                 <div>
                   <h3>{item.degree}</h3>
-                  {item.major && <p>in {item.major}</p>}
+                  {item.major && <p>{t.major(item.major)}</p>}
                   {item.description && <p class="entry-note" set:html={item.description} />}
                   <p class="entry-place">{item.location}</p>
                 </div>
@@ -62,15 +69,15 @@ const sections = [
 
       {orderedExperiences.length > 0 && (
         <section id="experiences">
-          <h2>Experiences</h2>
+          <h2>{t.experiences}</h2>
           <ul class="entries timed">
             <li class="years" aria-hidden="true"><TimeTrack axis={axis} /></li>
             {orderedExperiences.map((item) => (
               <li>
-                <p class="entry-time">{item.time}</p>
+                <p class="entry-time">{formatPeriod(item.time, locale)}</p>
                 <div>
                   <h3>{item.title}</h3>
-                  {item.company && <p>at {item.company}</p>}
+                  {item.company && <p>{t.company(item.company)}</p>}
                   {item.description && <p class="entry-note" set:html={item.description} />}
                   {item.location && <p class="entry-place">{item.location}</p>}
                 </div>
@@ -83,27 +90,27 @@ const sections = [
 
       {publications.length > 0 && (
         <section id="publications">
-          <h2>Publications</h2>
+          <h2>{t.publications}</h2>
           <PublicationsList elements={publications} abstracts={false} />
         </section>
       )}
 
       {orderedPresentations.length > 0 && (
         <section id="presentations">
-          <h2>Presentations &amp; Conferences</h2>
+          <h2>{t.presentations}</h2>
           <ul class="entries timed">
             <li class="years" aria-hidden="true"><TimeTrack axis={axis} /></li>
             {orderedPresentations.map((item) => (
               <li>
-                <p class="entry-time">{item.time}</p>
+                <p class="entry-time">{formatPeriod(item.time, locale)}</p>
                 <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.event}</p>
+                  <h3 lang="en">{item.title}</h3>
+                  <p lang="en">{item.event}</p>
                   {item.location && <p class="entry-place">{item.location}</p>}
                   {item.description && <p class="entry-note" set:html={item.description} />}
                   {item.link && (
                     <p class="link-row">
-                      <a href={item.link} target="_blank" rel="noopener noreferrer">{item.linkText || 'Link'}</a>
+                      <a href={item.link} target="_blank" rel="noopener noreferrer">{item.linkText || t.link}</a>
                     </p>
                   )}
                 </div>
@@ -116,7 +123,7 @@ const sections = [
 
       {skills.length > 0 && (
         <section id="skills">
-          <h2>Skills</h2>
+          <h2>{t.skills}</h2>
           <dl class="entries">
             {skills.map((skill) => (
               <div>
