@@ -5,7 +5,7 @@ import { profile } from '@/settings'
 import { recentPublications } from '@/lib/publications'
 import ProfilePictures from '@/assets/Yicheng Xu.jpg'
 import Hero from '@/components/ui/Hero.astro'
-import Grid from '@/components/ui/Grid.astro'
+import ResearchAreas from '@/components/ui/ResearchAreas.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
 
 const { fullName, title, institute, research_areas } = profile
@@ -26,7 +26,7 @@ const { fullName, title, institute, research_areas } = profile
 
 	<!-- Research Areas -->
 	<section class='py-12 border-b border-base-content/15'>
-		<Grid gridTitle='Research Areas' gridItems={research_areas} />
+		<ResearchAreas areas={research_areas} />
 	</section>
 
 	<!-- Recent Publications -->

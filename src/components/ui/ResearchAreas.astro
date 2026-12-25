@@ -1,0 +1,63 @@
+---
+/** Research cards beside the live formation. The open card highlights its part of the simulation. */
+import { Icon } from 'astro-icon/components'
+import Formation from './Formation.astro'
+
+interface Props {
+  areas: {
+    title: string;
+    description: string;
+    note: string;
+    highlight?: string;
+  }[];
+}
+
+const { areas } = Astro.props;
+---
+<h2 class="text-3xl font-bold mb-8">Research Areas</h2>
+
+<div class="flex flex-col gap-6 md:grid md:grid-cols-2 md:gap-8 xl:grid-cols-[9fr_11fr]" data-research>
+  <div class="flex flex-col gap-6 max-md:order-last">
+    {areas.map((area) => (
+      <details name="research-area" class="group rounded-xl bg-base-200 text-base-content p-6" data-highlight={area.highlight}>
+        <summary class="flex cursor-pointer items-center justify-between text-xl font-semibold">
+          <span>{area.title}</span>
+          <Icon name="heroicons:chevron-down" class="ml-2 size-5 shrink-0 transition-transform group-open:rotate-180" />
+        </summary>
+
+        <p class="mt-3">
+          {area.description}
+        </p>
+      </details>
+    ))}
+  </div>
+
+  <div class="max-md:contents md:sticky md:top-8 md:self-start">
+    <Formation>
+      {/* All notes share one cell, so the tallest sets the height and nothing moves. */}
+      <div slot="note" class="mt-2 mb-3 grid *:col-start-1 *:row-start-1" aria-live="polite" data-notes>
+        <p data-live-only hidden>Open a research area to see its part of this simulation.</p>
+        {areas.map((area) => <p class="invisible">{area.note}</p>)}
+      </div>
+    </Formation>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-research]')
+    if (!root) return
+    const cards = [...root.querySelectorAll('details')]
+    const notes = [...root.querySelectorAll('[data-notes] > p')]
+    const formation = root.querySelector<HTMLElement>('[data-formation]')!
+
+    const show = () => {
+      const open = cards.findIndex((card) => card.open)
+      formation.dataset.highlight = cards[open]?.dataset.highlight ?? ''
+      // The first note belongs to the state with every card closed.
+      notes.forEach((note, i) => note.classList.toggle('invisible', i !== open + 1))
+    }
+    for (const card of cards) card.addEventListener('toggle', show)
+    show()
+  })
+</script>

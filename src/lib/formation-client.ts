@@ -225,7 +225,8 @@ export function startFormation(root: HTMLElement): () => void {
     visible = entry.isIntersecting
     schedule()
   })
-  observer.observe(root)
+  // Without the panel, the root may have no box of its own (see .noted in Formation.astro).
+  observer.observe(sliders.length > 0 ? root : stage)
   document.addEventListener('visibilitychange', schedule, { signal })
   schedule()
 

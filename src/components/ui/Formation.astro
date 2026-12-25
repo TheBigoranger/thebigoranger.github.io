@@ -41,51 +41,55 @@ interface Props {
 }
 
 const { controls = false } = Astro.props
+const noted = Astro.slots.has('note')
 const math = (tex: string, displayMode = false) => katex.renderToString(tex, { displayMode })
 const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
 ---
 
-<div class:list={['formation', { controls }]} data-formation data-still-time={STILL_TIME}>
+<div class:list={['formation', { controls, noted }]} data-formation data-still-time={STILL_TIME}>
   <figure class="stage">
-    <svg
-      viewBox="-4.4 -2.7 8.8 5.4"
-      role="group"
-      aria-label="Simulation: six agents follow a leader around a round obstacle that none of them can enter."
-      data-stage
-    >
-      <g class="trails">
-        {trails.map((parts) => parts.map((d) => <path d={d} data-trail />))}
-      </g>
-      <g class="links">
-        {links.map((l) => <path d={l.d} stroke-width={l.width} data-link />)}
-      </g>
-      <circle r={OBSTACLE_RADIUS} class="obstacle" />
-      <text class="obstacle-label" y="0.1" text-anchor="middle"><tspan class="var">h</tspan>(<tspan class="var">x</tspan>) &lt; 0</text>
-      <g class="leader-links">
-        {leaderLinks(formation).map((d) => <path d={d} data-leader-link />)}
-      </g>
-      {formation.agents.map(([x, y], i) => (
-        <g
-          class:list={['agent', { filtered: formation.status[i].filtered, saturated: formation.status[i].saturated }]}
-          transform={`translate(${x.toFixed(3)} ${(-y).toFixed(3)})`}
-          data-body={i}
-          aria-label={`Agent ${i + 1} of ${N}. Move it with the arrow keys.`}
-        >
-          <circle r="0.52" class="grip" />
-          <circle r={AGENT_RADIUS + 0.13} class="limit-ring" />
-          <circle r={AGENT_RADIUS} class="dot" />
-        </g>
-      ))}
-      <g
-        class="leader"
-        transform={`translate(${formation.leader[0].toFixed(3)} ${(-formation.leader[1]).toFixed(3)})`}
-        data-body="-1"
-        aria-label="Leader. Move it with the arrow keys."
+    <div class="view">
+      <svg
+        viewBox="-4.4 -2.7 8.8 5.4"
+        role="group"
+        aria-label="Simulation: six agents follow a leader around a round obstacle that none of them can enter."
+        data-stage
       >
-        <circle r="0.55" class="grip" />
-        <path d="M0-.27.27 0 0 .27-.27 0Z" class="dot" />
-      </g>
-    </svg>
+        <g class="trails">
+          {trails.map((parts) => parts.map((d) => <path d={d} data-trail />))}
+        </g>
+        <g class="links">
+          {links.map((l) => <path d={l.d} stroke-width={l.width} data-link />)}
+        </g>
+        <circle r={OBSTACLE_RADIUS} class="obstacle" />
+        <text class="obstacle-label" y="0.1" text-anchor="middle"><tspan class="var">h</tspan>(<tspan class="var">x</tspan>) &lt; 0</text>
+        <g class="leader-links">
+          {leaderLinks(formation).map((d) => <path d={d} data-leader-link />)}
+        </g>
+        {formation.agents.map(([x, y], i) => (
+          <g
+            class:list={['agent', { filtered: formation.status[i].filtered, saturated: formation.status[i].saturated }]}
+            transform={`translate(${x.toFixed(3)} ${(-y).toFixed(3)})`}
+            data-body={i}
+            aria-label={`Agent ${i + 1} of ${N}. Move it with the arrow keys.`}
+          >
+            <circle r="0.52" class="grip" />
+            <circle r={AGENT_RADIUS + 0.13} class="limit-ring" />
+            <circle r={AGENT_RADIUS} class="dot" />
+          </g>
+        ))}
+        <g
+          class="leader"
+          transform={`translate(${formation.leader[0].toFixed(3)} ${(-formation.leader[1]).toFixed(3)})`}
+          data-body="-1"
+          aria-label="Leader. Move it with the arrow keys."
+        >
+          <circle r="0.55" class="grip" />
+          <path d="M0-.27.27 0 0 .27-.27 0Z" class="dot" />
+        </g>
+      </svg>
+      <slot name="note" />
+    </div>
     <figcaption>
       <p class="invite" data-live-only hidden>Drag the leader or any agent.</p>
       <p class="playback" data-live-only hidden>
@@ -199,11 +203,49 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
     font-weight: 400;
   }
 
-  .stage > svg {
+  .view > svg {
     display: block;
     overflow: visible;
     user-select: none;
     width: 100%;
+  }
+
+  /* data-highlight on the root names the part that stays; the rest fades. */
+  .trails,
+  .links,
+  .leader-links,
+  .obstacle,
+  .obstacle-label,
+  .agent,
+  .leader {
+    transition: opacity 200ms;
+  }
+
+  [data-highlight='agents'] :is(.trails, .links, .obstacle, .obstacle-label),
+  [data-highlight='limit'] :is(.trails, .links, .leader-links, .obstacle, .obstacle-label, .leader),
+  [data-highlight='links'] :is(.trails, .leader-links, .obstacle, .obstacle-label, .leader),
+  [data-highlight='barrier'] :is(.trails, .links, .leader-links, .leader, .agent:not(.filtered)) {
+    opacity: 0.2;
+  }
+
+  .formation :is(.agent, .leader):is(:focus-visible, .held) {
+    opacity: 1;
+  }
+
+  /* On phones the picture and its note stay in view while the cards below scroll. */
+  @media (width < 48rem) and (orientation: portrait) {
+    .noted,
+    .noted .stage {
+      display: contents;
+    }
+
+    .noted .view {
+      background: var(--color-base-100);
+      padding-bottom: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
   }
 
   .stage path {

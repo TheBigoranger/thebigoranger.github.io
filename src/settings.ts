@@ -2,13 +2,14 @@ export const profile = {
 	fullName: 'Yicheng Xu',
 	title: 'Systems Engineer',
 	institute: 'Applied Materials',
+	/** `note` is shown under the home page simulation while the card is open; `highlight` is the part of it that stays bright. */
 	research_areas: [
-		{title: 'Multi-agent system', description: 'Study of coordination, consensus, and control of interacting agents operating over networked environments, with emphasis on scalability and distributed decision-making.', field: 'MAS'},
-		{title: 'Anti-windup control', description: 'Design methods that prevent integrator windup in feedback controllers, ensuring stability and good performance under actuator saturation.', field: 'AW control'},
-		{title: 'Event-triggered Control', description: 'A control strategy that updates signals only when necessary, reducing communication and computation while maintaining system stability.', field: 'ETC'},
-		{title: 'Linear Parameter-Varying Systems', description: 'Dynamic models whose behavior depends on measurable, time-varying parameters, enabling systematic gain-scheduled or robust control design.', field: 'LPV system'},
-		{title: 'Distributed Optimization', description: 'Algorithms that allow multiple agents to cooperatively solve a global optimization problem using only local information and neighbor communication.', field: 'Distributed optimization'},
-		{title: 'Control Barrier Function', description:'A formal method for enforcing safety constraints, ensuring system trajectories remain within predefined safe sets through real-time constraint-based control.', field: 'CBF'}		
+		{title: 'Multi-agent system', description: 'Study of coordination, consensus, and control of interacting agents operating over networked environments, with emphasis on scalability and distributed decision-making.', field: 'MAS', highlight: 'agents', note: 'Six agents follow the leader, the diamond. Only two of them receive its position.'},
+		{title: 'Anti-windup control', description: 'Design methods that prevent integrator windup in feedback controllers, ensuring stability and good performance under actuator saturation.', field: 'AW control', highlight: 'limit', note: 'A ring marks an agent at its speed limit. This is saturation, which anti-windup control handles.'},
+		{title: 'Event-triggered Control', description: 'A control strategy that updates signals only when necessary, reducing communication and computation while maintaining system stability.', field: 'ETC', note: 'Not shown here: every agent updates at a fixed rate.'},
+		{title: 'Linear Parameter-Varying Systems', description: 'Dynamic models whose behavior depends on measurable, time-varying parameters, enabling systematic gain-scheduled or robust control design.', field: 'LPV system', note: 'Not shown here: the agent model has no varying parameter.'},
+		{title: 'Distributed Optimization', description: 'Algorithms that allow multiple agents to cooperatively solve a global optimization problem using only local information and neighbor communication.', field: 'Distributed optimization', highlight: 'links', note: 'A thicker link has a larger weight. Here the weights follow distance; they are not optimized.'},
+		{title: 'Control Barrier Function', description:'A formal method for enforcing safety constraints, ensuring system trajectories remain within predefined safe sets through real-time constraint-based control.', field: 'CBF', highlight: 'barrier', note: 'The barrier function steers the outlined agents so that they stay out of the obstacle.'}		
 		// { title: 'Physics', description: 'Brief description of the research interest', field: 'physics' },
 	],
 }
