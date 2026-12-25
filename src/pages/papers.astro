@@ -1,10 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
-import { publications } from '@/data/cv'
-import { sortPublicationsNewToOld } from '@/lib/publications'
-
-const papers = sortPublicationsNewToOld(publications)
+import { publications } from '@/lib/publications'
 ---
 
 <Layout
@@ -14,7 +11,7 @@ const papers = sortPublicationsNewToOld(publications)
   <section>
     <h1 class="text-3xl font-bold">Publications</h1>
     <div class="mt-8">
-      <PublicationsList elements={papers} />
+      <PublicationsList elements={publications} />
     </div>
   </section>
 </Layout>

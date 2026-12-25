@@ -3,9 +3,7 @@ import { Image } from 'astro:assets'
 import SocialIcons from './SocialIcons.astro'
 import { selfDescription, links } from '../../data/cv_plain'
 
-// Serve CV PDF via Vite
-// import cvPdfUrl from '@/data/CV_YichengXu.pdf?url'
-const cvPdfUrl = '/CV_YichengXu.pdf'
+import { cvPdfUrl } from '@/settings'
 
 type LinkDef = {
   text: string

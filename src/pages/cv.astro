@@ -1,78 +1,21 @@
 ---
 import Layout from '@/layouts/Layout.astro'
-import {
-  experiences,
-  education,
-  skills,
-  publications,
-  presentations,
-} from '../data/cv'
+import { education, experiences, presentations, skills } from '@/data/cv_plain'
 import CvTimeline from '@/components/ui/CvTimeline.astro'
-
-import type {
-  Experience,
-  Education,
-  Publication,
-  Presentation,
-} from '../types/cv'
 import List from '@/components/ui/List.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
-import { sortPublicationsNewToOld } from '@/lib/publications'
+import { sortByPeriod } from '@/lib/dates'
+import { publications } from '@/lib/publications'
+import { cvPdfUrl } from '@/settings'
+import type { Education, Experience, Presentation } from '@/types/cv'
 
-// ✅ CV PDF
-// import cvPdfUrl from '@/data/CV_YichengXu.pdf?url'
-const cvPdfUrl = '/CV_YichengXu.pdf'
-
-let orderedExperiences: Experience[] = []
-let orderedEducations: Education[] = []
-let orderedPublications: Publication[] = []
-let orderedPresentations: Presentation[] = []
-
-const orderElement = <T extends { time: string }>(a: T, b: T) => {
-  const presentValues = ['present', 'now', 'current', 'today']
-
-  const endA = (a.time as string)?.split(' - ')[1]?.toLowerCase()
-  const endB = (b.time as string)?.split(' - ')[1]?.toLowerCase()
-
-  if (endA && presentValues.includes(endA)) return -1
-  if (endB && presentValues.includes(endB)) return 1
-
-  const dateA = new Date((a.time as string)?.split(' - ')[1])
-  const dateB = new Date((b.time as string)?.split(' - ')[1])
-  return dateB.getTime() - dateA.getTime()
-}
-
-// Presentations with single-date times
-const parsePresentationTime = (time: string | undefined): number => {
-  if (!time) return 0
-  const t = time.toLowerCase().trim()
-  const presentValues = ['present', 'now', 'current', 'today']
-  if (presentValues.includes(t)) return Number.MAX_SAFE_INTEGER
-  const d = new Date(time)
-  return isNaN(d.getTime()) ? 0 : d.getTime()
-}
-
-if (experiences.length > 0) {
-  orderedExperiences = experiences.sort((a, b) => orderElement(a, b))
-}
-
-if (education.length > 0) {
-  orderedEducations = education.sort((a, b) => orderElement(a, b))
-}
-
-if (presentations && presentations.length > 0) {
-  orderedPresentations = presentations
-    .slice()
-    .sort((a, b) => parsePresentationTime(b.time) - parsePresentationTime(a.time))
-}
-
-if (publications.length > 0) {
-  orderedPublications = sortPublicationsNewToOld(publications)
-}
+const orderedEducations = sortByPeriod<Education>(education, 'end')
+const orderedExperiences = sortByPeriod<Experience>(experiences, 'end')
+const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end')
 ---
 
 <Layout>
-  <!-- ✅ CV title + inline download link -->
+  <!-- CV title + inline download link -->
   <section class="mb-12">
     <div class="flex items-center gap-4">
       <h1 class="text-3xl font-bold">
@@ -112,13 +55,13 @@ if (publications.length > 0) {
   }
 
   {
-    orderedPublications.length > 0 && (
+    publications.length > 0 && (
       <section class="mb-12">
         <h2 class="text-2xl font-bold mb-6 border-b pb-2">
           Publications
         </h2>
 
-        <PublicationsList elements={orderedPublications} />
+        <PublicationsList elements={publications} />
       </section>
     )
   }
@@ -136,13 +79,13 @@ if (publications.length > 0) {
               <div class="flex justify-between gap-4">
                 <div>
                   <div class="font-semibold">{p.title}</div>
-                  <div class="text-sm text-muted-foreground">
+                  <div class="text-sm">
                     {p.event}
                     {p.location && <> · {p.location}</>}
                   </div>
                 </div>
 
-                <div class="text-sm text-muted-foreground text-right">
+                <div class="text-sm text-right">
                   <div>{p.time}</div>
                   {p.link && (
                     <div>
@@ -151,7 +94,7 @@ if (publications.length > 0) {
                         target="_blank"
                         class="underline hover:no-underline font-medium text-blue-600"
                       >
-                        {p.linkText ? p.linkText : 'Link'}
+                        {p.linkText || 'Link'}
                       </a>
                     </div>
                   )}
@@ -160,7 +103,7 @@ if (publications.length > 0) {
 
               {p.description && (
                 <div
-                  class="text-sm mt-1 text-muted-foreground"
+                  class="text-sm mt-1"
                   set:html={p.description}
                 ></div>
               )}

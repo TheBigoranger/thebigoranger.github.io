@@ -6,14 +6,15 @@ Personal academic website for **Yicheng Xu** (Ph.D. student, UC Irvine), built w
 
 ## Stack
 
-- **Astro 6** (static site) + **React** islands
-- **Tailwind CSS 4** + **DaisyUI**
+- **Astro 7** (static site) + **React** islands
+- **Tailwind CSS 4** + **DaisyUI** (`light` and `dark` themes)
+- **astro-icon** with the Iconify sets `heroicons` and `fa6-brands`
 - **three-cad-viewer** (Three.js) for the 3D model browser: measuring, sections, fixed origin
 - **KaTeX** for math on pages
 - BibTeX parsing via `@retorquere/bibtex-parser`
 - Deployed to **GitHub Pages** (`main` → Actions)
 
-Requires **Node.js ≥ 22.12**.
+Requires the Node.js version in `package.json` (`engines`).
 
 ## Pages
 
@@ -43,13 +44,21 @@ npm run preview  # preview production build
 | File / folder | Purpose |
 |---------------|---------|
 | `src/settings.ts` | Name, institute, SEO, social links, themes |
-| `src/data/cv.ts` | Experiences, education, publications hooks |
-| `src/data/cv_plain.ts` | Plain CV text exported to the LaTeX CV repo |
+| `src/data/cv_plain.ts` | CV text for the site, also exported to the LaTeX CV repo |
 | `src/data/Mypaper.bib` | Publication list (BibTeX) |
 | `src/data/3Dmodels.ts` | Metadata for models in `public/3Dmodels/` |
 | `src/content/BlogPosts/*.md` | Blog posts (frontmatter: `title`, `date`, `excerpt`, optional `tags`) |
 
-Site URL used for sitemap / canonical: set in `astro.config.mjs` (`site`) and `src/settings.ts` (`template.website_url`).
+Site URL used for sitemap / canonical: `template.website_url` in `src/settings.ts`.
+
+## Conventions
+
+- **Colors:** daisyUI variables and utilities (`text-base-content/70`, `link link-primary`). No hex values or fixed Tailwind colors in components.
+- **Icons:** `<Icon name="heroicons:…" />` from `astro-icon`. No inline SVG.
+- **Publications:** `src/lib/publications.ts` is the only reader of `Mypaper.bib`; `PublicationsList.astro` is the only list markup.
+- **Dates:** parse and sort CV periods with `src/lib/dates.ts`, format blog dates with `src/lib/blog.ts`.
+- **Interactive parts:** React components with props. No HTML built from strings.
+- **Before adding a helper or component:** look for one in daisyUI, an installed package, or `src/lib`. Delete code that nothing imports.
 
 ## CV sync
 

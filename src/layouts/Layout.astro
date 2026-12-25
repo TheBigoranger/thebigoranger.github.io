@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css'
 
-import { ClientRouter } from 'astro:transitions';
+import { ClientRouter } from 'astro:transitions'
+import { Icon } from 'astro-icon/components'
 
 import BetterIcon from '../components/ui/BetterIcon.astro'
 import DarkLightController from '../components/ui/DarkLightController.astro'
@@ -52,20 +53,7 @@ const isBlog = variant === 'blog'
 								<DarkLightController/>
 							}
 							<label for='my-drawer' class='btn btn-square btn-ghost lg:hidden' aria-label="Open navigation">
-								<BetterIcon>
-									<svg
-										xmlns='http://www.w3.org/2000/svg'
-										fill='none'
-										viewBox='0 0 24 24'
-										stroke-width='1.5'
-										class='size-6 stroke-current'
-									>
-										<path
-											stroke-linecap='round'
-											stroke-linejoin='round'
-											d='M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5'></path>
-									</svg>
-								</BetterIcon>
+								<BetterIcon><Icon name='heroicons:bars-3' class='size-6' /></BetterIcon>
 							</label>
 						</div>
 
@@ -101,11 +89,6 @@ const isBlog = variant === 'blog'
 </html>
 
 <style>
-	@media (prefers-color-scheme: dark) {
-		:root {
-			--my-color: #252b30;
-		}
-	}
 	html,
 	body {
 		margin: 0;

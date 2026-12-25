@@ -8,6 +8,8 @@ import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 
 import sitemap from "@astrojs/sitemap";
+import icon from "astro-icon";
+import { template } from "./src/settings.ts";
 import rehypeEquationReferences from "./src/lib/rehype-equation-references.mjs";
 import { DEFAULT_LOCALE, HTML_LANG, LOCALES } from "./src/i18n/locales.ts";
 import rehypeExplicitHeadingIds from "./src/lib/rehype-explicit-heading-ids.mjs";
@@ -19,6 +21,7 @@ export default defineConfig({
     integrations: [
         react(),
         sitemap({ i18n: { defaultLocale: DEFAULT_LOCALE, locales: HTML_LANG } }),
+        icon(),
     ],
     markdown: {
         processor: unified({
@@ -44,5 +47,5 @@ export default defineConfig({
     vite: {
         plugins: [tailwindcss()],
     },
-    site: "https://www.ethanyxu.com",
+    site: template.website_url,
 });

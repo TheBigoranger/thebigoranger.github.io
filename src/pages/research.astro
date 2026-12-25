@@ -3,7 +3,7 @@ import Layout from "@/layouts/Layout.astro";
 import { profile } from "@/settings";
 import BetterIcon from "@/components/ui/BetterIcon.astro";
 import List from "@/components/ui/List.astro";
-import {RESEARCH_ICONS} from "@/data/researchIcons";
+import { Icon } from "astro-icon/components";
 
 const { research_areas } = profile;
 ---
@@ -30,22 +30,7 @@ const { research_areas } = profile;
       {/* ICON LEFT */}
       <div class="flex items-start justify-center">
         <BetterIcon class="!mt-0">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke-width="2"
-            class="h-6 w-6 stroke-accent"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d={
-                RESEARCH_ICONS[area.field as keyof typeof RESEARCH_ICONS]?.path ||
-                RESEARCH_ICONS["computer-science"].path
-              }
-            />
-          </svg>
+          <Icon name="heroicons:computer-desktop" class="h-6 w-6 text-accent" />
         </BetterIcon>
       </div>
 
