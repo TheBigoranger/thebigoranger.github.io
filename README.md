@@ -78,7 +78,7 @@ English pages have no prefix; Chinese pages are under `/zh/`. Both languages sha
 - **New CV entry, project or 3D model:** edit `src/data/` first, then add its Chinese text in `src/i18n/data/`. A talk needs Chinese text only for its place, link text and description, if it has them. Dates stay in English in the data; `formatPeriod` translates them.
 - **New job title, employer, SEO text or CV introduction:** the Chinese text is keyed by the full English text. Change the English in `src/settings.ts` or `src/data/cv_plain.ts`, then replace the key and its translation in `src/i18n/data/settings.ts` or `cv.ts`. The build fails until both agree.
 
-`npm test`, `npm run check` and `tests/e2e/i18n-site.spec.ts` (after a build) fail when a counterpart is missing.
+`npm run build` fails when a text has no Chinese counterpart, and `npm test` when a page has none.
 
 ## CV sync
 

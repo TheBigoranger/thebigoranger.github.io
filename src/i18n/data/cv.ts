@@ -93,7 +93,7 @@ const educationTexts = {
     degree: "哲学博士",
     major: "机械与航空航天工程",
     description:
-      "导师：Faryar Jabbari。学位论文：Scalable Analysis, Synthesis, and Optimization of Constrained Multi-Agent Systems",
+      "导师：Faryar Jabbari。学位论文：<span lang=\"en\">Scalable Analysis, Synthesis, and Optimization of Constrained Multi-Agent Systems</span>",
   },
   "Master of Science | Sep 2020 - Jun 2021": {
     degree: "理学硕士",

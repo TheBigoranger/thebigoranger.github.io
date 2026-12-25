@@ -12,8 +12,9 @@
     font-weight: 600;
 }
 
-/* Keep "2026年5月" on one line. */
-time:lang(zh) {
+/* Keep "2026年5月" and the name in the greeting on one line. */
+time:lang(zh),
+h1 span:lang(zh) {
     word-break: keep-all;
 }
 
