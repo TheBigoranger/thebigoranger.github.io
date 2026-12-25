@@ -1,15 +1,28 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import PartDrawing from '@/components/ui/PartDrawing.astro'
+import { getLocale, localizePath } from '@/i18n/locales'
+import { notFound } from '@/i18n/messages/not-found'
+
+const locale = getLocale(Astro.currentLocale)
+const t = notFound[locale]
 ---
 
-<Layout title="404 - Page Not Found">
+<Layout title={t.title}>
+  {/* GitHub Pages answers every unknown address with the English page. */}
+  {locale === 'en' && (
+    <script is:inline>
+      if (/^\/zh(\/|$)/.test(location.pathname) && !location.pathname.startsWith('/zh/404')) {
+        location.replace('/zh/404/')
+      }
+    </script>
+  )}
   <div class="wrap page not-found">
-    <h1>Page Not Found</h1>
-    <p class="lead">There is nothing at this address. The page may have moved, or the link may be mistyped.</p>
+    <h1>{t.heading}</h1>
+    <p class="lead">{t.lead}</p>
     <ul class="actions">
-      <li><a class="btn btn-neutral" href="/">Go Home</a></li>
-      <li><button class="btn btn-outline" type="button" onclick="history.back()">Go Back</button></li>
+      <li><a class="btn btn-neutral" href={localizePath('/', locale)}>{t.home}</a></li>
+      <li><button class="btn btn-outline" type="button" onclick="history.back()">{t.back}</button></li>
     </ul>
     <PartDrawing name="TM_BasePlate_half" label="" announce={false} />
   </div>

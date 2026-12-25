@@ -3,30 +3,32 @@ import Layout from '@/layouts/Layout.astro'
 import Certificate from '@/components/ui/Certificate.astro'
 import CertificateExample from '@/components/ui/CertificateExample.astro'
 import PartDrawing from '@/components/ui/PartDrawing.astro'
-import { projects } from '@/data/projects'
+import { getProjects } from '@/i18n/data/projects'
+import { getLocale } from '@/i18n/locales'
+import { projectsPage } from '@/i18n/messages/projects'
+
+const locale = getLocale(Astro.currentLocale)
+const t = projectsPage[locale]
 ---
 
 <Layout
-  title="Projects | Yicheng Xu"
-  description="Open-source research software and mechanical design projects by Yicheng Xu."
+  title={t.title}
+  description={t.description}
 >
   <div class="wrap page">
-    <h1>Projects</h1>
-    <p class="lead">
-      Research software and mechanical designs built to make technical work easier to inspect,
-      reproduce, and reuse.
-    </p>
-    {projects.map((project) => (
+    <h1>{t.heading}</h1>
+    <p class="lead">{t.lead}</p>
+    {getProjects(locale).map((project) => (
       <article class="project">
         <div class="project-text">
           <h2><a href={project.href}>{project.title}</a></h2>
           <p class="project-kind">{project.category}</p>
           <p>{project.summary}</p>
-          <ul class="tags" aria-label={`${project.title} technologies`}>
+          <ul class="tags" aria-label={t.technologies(project.title)}>
             {project.tags.map((tag) => <li>{tag}</li>)}
           </ul>
           <p class="link-row">
-            <a href={project.href}>View project</a>
+            <a href={project.href}>{t.view}</a>
             {project.links.filter((link) => link.external).map((link) => (
               <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
             ))}
@@ -35,7 +37,7 @@ import { projects } from '@/data/projects'
         <div class="project-work">
           {project.slug === 'grid-lmia'
             ? <Fragment><Certificate /><CertificateExample /></Fragment>
-            : <PartDrawing name="snowboard_vise" label="Drawing of a snowboard vise with hexagonal cut-outs" />}
+            : <PartDrawing name="snowboard_vise" label={t.viseDrawing} />}
         </div>
       </article>
     ))}

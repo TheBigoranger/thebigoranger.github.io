@@ -1,17 +1,23 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import { getProject } from '@/data/projects'
+import { getLocalizedProject } from '@/i18n/data/projects'
+import { getLocale, localizePath } from '@/i18n/locales'
+import { gridLmia } from '@/i18n/messages/grid-lmia'
 import { getLatestGitHubRelease } from '@/lib/github-release'
 import Certificate from '@/components/ui/Certificate.astro'
 import CertificateExample from '@/components/ui/CertificateExample.astro'
 import katex from 'katex'
 
-const project = getProject('grid-lmia')
+const locale = getLocale(Astro.currentLocale)
+const t = gridLmia[locale]
+const project = getLocalizedProject('grid-lmia', locale)
 const release = await getLatestGitHubRelease(
   project.repository!,
   project.fallbackRelease!,
 )
-const linkByLabel = Object.fromEntries(project.links.map((link) => [link.label, link]))
+// The English labels are the keys in both languages.
+const linkByLabel = Object.fromEntries(getProject('grid-lmia').links.map((link) => [link.label, link]))
 const matlabExample = `yalmip("clear")
 
 grid = {[0 1], [-1 1]};
@@ -41,102 +47,74 @@ const problemEquation = katex.renderToString(
   description={project.summary}
 >
   <article class="wrap page">
-    <p class="crumb"><a href="/project">All projects</a></p>
+    <p class="crumb"><a href={localizePath('/project', locale)}>{t.allProjects}</a></p>
     <header>
       <h1>GriD-LMIA</h1>
       <p class="lead">{project.summary}</p>
       <p class="project-kind">
-        {project.category}, release <a
+        {t.kind(project.category)} <a
           href={release.url}
           target="_blank"
           rel="noopener noreferrer"
-          title={release.source === 'fallback' ? 'Fallback release metadata' : 'Latest GitHub release'}
+          title={release.source === 'fallback' ? t.fallbackRelease : t.latestRelease}
         >{release.tagName}</a>
       </p>
       <ul class="actions">
-        <li><a class="btn btn-neutral" href={linkByLabel.Documentation.href} target="_blank" rel="noopener noreferrer">Read documentation</a></li>
-        <li><a class="btn btn-outline" href={linkByLabel.GitHub.href} target="_blank" rel="noopener noreferrer">View source</a></li>
-        <li><a class="btn btn-outline" href={linkByLabel.Paper.href} target="_blank" rel="noopener noreferrer">Read paper</a></li>
+        <li><a class="btn btn-neutral" href={linkByLabel.Documentation.href} target="_blank" rel="noopener noreferrer">{t.readDocumentation}</a></li>
+        <li><a class="btn btn-outline" href={linkByLabel.GitHub.href} target="_blank" rel="noopener noreferrer">{t.viewSource}</a></li>
+        <li><a class="btn btn-outline" href={linkByLabel.Paper.href} target="_blank" rel="noopener noreferrer">{t.readPaper}</a></li>
       </ul>
     </header>
 
     <section class="chapter">
-      <h2>The problem it solves</h2>
+      <h2>{t.problem.heading}</h2>
       <div class="problem">
-        <p>
-          Parameter-dependent linear matrix inequalities must hold over a continuous parameter
-          domain. When scheduling parameters vary with time, derivatives of parameter-dependent
-          decisions also enter the conditions. Standard semidefinite programming solvers need a
-          finite collection of constraints, so the continuum condition needs a finite certificate.
-        </p>
+        <p>{t.problem.text}</p>
         <figure class="project-problem-equation">
-          <div set:html={problemEquation} tabindex="0" role="group" aria-label="The rate-dependent matrix inequality" />
-          <figcaption>
-            Search for parameter-dependent decision functions that certify the matrix inequality
-            over every admissible parameter and rate, not only at sampled points.
-          </figcaption>
+          <div set:html={problemEquation} tabindex="0" role="group" aria-label={t.problem.equationLabel} />
+          <figcaption>{t.problem.caption}</figcaption>
         </figure>
       </div>
     </section>
 
     <section class="chapter">
-      <h2>A certificate, cell by cell</h2>
-      <p class="lead">
-        This example checks one fixed matrix P, so the page can do the arithmetic itself. The
-        toolbox searches for the decision matrices with a semidefinite programming solver.
-      </p>
+      <h2>{t.certificate.heading}</h2>
+      <p class="lead">{t.certificate.lead}</p>
       <Certificate />
       <CertificateExample />
     </section>
 
     <section class="chapter">
-      <h2>How GriD-LMIA represents the problem</h2>
+      <h2>{t.representation.heading}</h2>
       <dl class="terms">
-        <div>
-          <dt><code>pdmat</code></dt>
-          <dd>Known parameter-dependent matrix data represented cell by cell.</dd>
-        </div>
-        <div>
-          <dt><code>pdvar</code></dt>
-          <dd>Continuous parameter-dependent decision matrices with shared face values.</dd>
-        </div>
-        <div>
-          <dt><code>rhodiff</code></dt>
-          <dd>Cell-wise derivatives evaluated against scheduling-rate vertices.</dd>
-        </div>
-        <div>
-          <dt><code>pdlmi</code></dt>
-          <dd>Direct, Pólya, and box-specific Gram certificates exported to YALMIP.</dd>
-        </div>
+        {Object.entries(t.representation.terms).map(([name, text]) => (
+          <div>
+            <dt><code>{name}</code></dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
       </dl>
     </section>
 
     <section class="chapter">
-      <h2>Minimal anisotropic example</h2>
+      <h2>{t.example}</h2>
       <pre class="code" tabindex="0"><code class="language-matlab">{matlabExample}</code></pre>
     </section>
 
     <section class="chapter split">
-      <h2>Certificate choices</h2>
-      <p>
-        Direct Bernstein coefficient inequalities are the default. Pólya elevation, Putinar,
-        SparsePutinar, SparseFullBox, and FullBox certificates are explicit alternatives. A
-        failed finite certificate is inconclusive for the original continuous-domain inequality;
-        solver results should only be accepted after checking the YALMIP diagnostic.
-      </p>
+      <h2>{t.choices.heading}</h2>
+      <p>{t.choices.text}</p>
     </section>
 
     <section class="chapter split">
-      <h2>Requirements and scope</h2>
+      <h2>{t.scope.heading}</h2>
       <ul class="bullets">
-        <li>MATLAB, a complete YALMIP installation, and a supported SDP solver.</li>
-        <li>Tensor-product box grids and affine decision expressions.</li>
-        <li>Box-specific fixed-order certificates rather than a general SOS parser.</li>
+        {t.scope.items.map((item) => <li>{item}</li>)}
       </ul>
     </section>
 
     <section class="chapter split">
-      <h2>Continue with the project</h2>
+      <h2>{t.links}</h2>
       <p class="link-row">
         {project.links.map((link) => (
           <a

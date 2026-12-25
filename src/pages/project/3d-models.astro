@@ -3,28 +3,30 @@ import Layout from '@/layouts/Layout.astro'
 import ModelBrowserSection from '@/components/three/ModelBrowserSection.astro'
 import PartDrawing from '@/components/ui/PartDrawing.astro'
 import facts from '@/assets/parts/parts.json'
-import { modelsMetaByBaseName } from '@/data/3Dmodels'
+import { getModelMeta } from '@/i18n/data/models'
+import { getLocale, localizePath } from '@/i18n/locales'
+import { models } from '@/i18n/messages/models'
+
+const locale = getLocale(Astro.currentLocale)
+const t = models[locale]
 
 const names = Object.keys(facts) as (keyof typeof facts)[]
 ---
 
 <Layout
-  title="3D Models | Yicheng Xu"
-  description="Interactive previews and source downloads for Yicheng Xu's 3D-printing projects."
+  title={t.title}
+  description={t.description}
 >
   <div class="wrap page">
-    <p class="crumb"><a href="/project">All projects</a></p>
-    <h1>3D Models</h1>
-    <p class="lead">
-      Select a file to inspect it interactively, measure the geometry, or download the
-      printable mesh and available SolidWorks source.
-    </p>
+    <p class="crumb"><a href={localizePath('/project', locale)}>{t.allProjects}</a></p>
+    <h1>{t.heading}</h1>
+    <p class="lead">{t.lead}</p>
     <ul class="part-picker">
       {names.map((name) => (
         <li>
           <a href={`#${name}.STL`} data-pick-model={`${name}.STL`}>
             <PartDrawing name={name} label="" announce={false} />
-            <span class="part-picker-name">{modelsMetaByBaseName[name]?.title ?? name}</span>
+            <span class="part-picker-name">{getModelMeta(name, locale)?.title ?? name}</span>
             <span class="part-picker-size">{facts[name].mm.join(' × ')} mm</span>
           </a>
         </li>
@@ -39,21 +41,21 @@ const names = Object.keys(facts) as (keyof typeof facts)[]
 <script>
   // Drawings and #file links press the matching button of the model browser.
   function pick(file: string) {
-    const wrap = document.getElementById('model-browser-wrap')
-    if (!wrap || !file) return
+    const viewer = document.getElementById('viewer')
+    if (!viewer || !file) return
     const press = () => {
-      const button = [...wrap.querySelectorAll('button')].find((b) => b.textContent?.trim() === file)
+      const button = [...viewer.querySelectorAll('button')].find((b) => b.textContent?.trim() === file)
       if (!button) return false
       button.click()
-      document.getElementById('viewer')?.scrollIntoView({ block: 'start' })
+      viewer.scrollIntoView({ block: 'start' })
       return true
     }
     if (press()) return
     // The browser is still hydrating.
     const observer = new MutationObserver(() => {
-      if (press() || wrap.querySelector('button')) observer.disconnect()
+      if (press() || viewer.querySelector('button')) observer.disconnect()
     })
-    observer.observe(wrap, { childList: true, subtree: true })
+    observer.observe(viewer, { childList: true, subtree: true })
   }
 
   document.addEventListener('astro:page-load', () => {

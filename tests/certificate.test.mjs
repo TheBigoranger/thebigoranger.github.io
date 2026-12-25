@@ -6,6 +6,7 @@ import {
   coefficientMatrices,
   marginAt,
   matrixAt,
+  sampledFloor,
   sampledMargin,
 } from "../src/lib/certificate.ts";
 
@@ -60,4 +61,12 @@ test("refinement certifies 0 of 1, 2 of 4, 12 of 16 and 64 of 64 cells", () => {
   const counts = LEVELS.map((n) => certifyGrid(n).filter((cell) => cell.certified).length);
   assert.deepEqual(counts, [0, 2, 12, 64]);
   assert.ok(marginAt(0, 0) > 0);
+});
+
+test("the quoted floor rounds the sampled margin down to two decimals", () => {
+  for (const cell of certifyGrid(4).filter((cell) => !cell.certified)) {
+    const floor = sampledFloor(cell);
+    assert.match(floor, /^-?\d+\.\d{2}$/);
+    assert.ok(Number(floor) <= sampledMargin(cell) && sampledMargin(cell) < Number(floor) + 0.01);
+  }
 });

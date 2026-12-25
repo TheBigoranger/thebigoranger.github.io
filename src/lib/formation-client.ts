@@ -46,6 +46,9 @@ export function startFormation(root: HTMLElement): () => void {
     all<HTMLElement>('[data-reading]').map((el) => [el.dataset.reading, el]),
   )
 
+  // `live` in src/i18n/messages/formation.ts, in the language of the page.
+  const labels: { pause: string; run: string; over1000: string } = JSON.parse(root.dataset.labels!)
+
   const params: Params = { ...DEFAULTS }
   const stillTime = Number(root.dataset.stillTime)
   let formation = createFormation()
@@ -89,7 +92,7 @@ export function startFormation(root: HTMLElement): () => void {
     reading.saturated.textContent = String(now.saturated)
     reading.smallest.textContent = now.smallest.toFixed(3)
     reading.lowest.textContent = formatLowest(lowest)
-    reading.ratio.textContent = formatRatio(now.ratio)
+    reading.ratio.textContent = formatRatio(now.ratio, labels.over1000)
     reading.split.hidden = now.ratio !== null
   }
 
@@ -120,7 +123,7 @@ export function startFormation(root: HTMLElement): () => void {
 
   function schedule() {
     cancelAnimationFrame(frame)
-    runButton.textContent = playing ? 'Pause' : 'Run'
+    runButton.textContent = playing ? labels.pause : labels.run
     if (!playing || !visible || document.hidden) return
     last = performance.now()
     owed = 0

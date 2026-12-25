@@ -1,6 +1,8 @@
 ---
 import { Icon } from 'astro-icon/components'
 import BlogTocList, { type TocItem } from './BlogTocList.astro'
+import { getLocale } from '@/i18n/locales'
+import { blog } from '@/i18n/messages/blog'
 import { buildHeadingTree } from '@/lib/heading-numbers.mjs'
 
 type NumberedHeading = {
@@ -17,15 +19,16 @@ interface Props {
 
 const { headings } = Astro.props
 const tree = buildHeadingTree(headings) as TocItem[]
+const t = blog[getLocale(Astro.currentLocale)].toc
 ---
 
 <div class="blog-toc-shell" data-blog-toc>
-  <aside class="blog-toc-desktop" aria-label="Table of contents">
-    <h2>On this page</h2>
+  <aside class="blog-toc-desktop" aria-label={t.label}>
+    <h2>{t.heading}</h2>
     <div
       class="reading-progress"
       role="progressbar"
-      aria-label="Article reading progress"
+      aria-label={t.progress}
       aria-valuemin="0"
       aria-valuemax="100"
       aria-valuenow="0"
@@ -38,7 +41,7 @@ const tree = buildHeadingTree(headings) as TocItem[]
   <button
     class="blog-toc-trigger"
     type="button"
-    aria-label="Open table of contents"
+    aria-label={t.open}
     aria-controls="blog-toc-dialog"
     aria-expanded="false"
     data-toc-open
@@ -47,24 +50,24 @@ const tree = buildHeadingTree(headings) as TocItem[]
   </button>
 
   <dialog id="blog-toc-dialog" class="blog-toc-dialog" data-toc-dialog>
-    <section class="blog-toc-panel" aria-label="Table of contents">
+    <section class="blog-toc-panel" aria-label={t.label}>
       <header>
-        <h2>On this page</h2>
-        <button type="button" aria-label="Close table of contents" data-toc-close>
+        <h2>{t.heading}</h2>
+        <button type="button" aria-label={t.close} data-toc-close>
           <Icon name="heroicons:x-mark" class="size-6" />
         </button>
       </header>
       <div
         class="reading-progress"
         role="progressbar"
-        aria-label="Article reading progress"
+        aria-label={t.progress}
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow="0"
       >
         <span data-reading-progress></span>
       </div>
-      <nav aria-label="On this page">
+      <nav aria-label={t.heading}>
         <BlogTocList items={tree} root />
       </nav>
     </section>

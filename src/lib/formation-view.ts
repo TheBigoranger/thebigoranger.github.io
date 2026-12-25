@@ -74,8 +74,9 @@ export function barrierPaths(history: Sample[]): string[] {
   ]
 }
 
-export const formatRatio = (ratio: number | null) =>
-  ratio === null ? '∞' : ratio >= 1000 ? 'over 1000' : ratio.toPrecision(ratio < 10 ? 2 : 3)
+/** `over1000` replaces values from 1000 on, in the language of the page. */
+export const formatRatio = (ratio: number | null, over1000: string) =>
+  ratio === null ? '∞' : ratio >= 1000 ? over1000 : ratio.toPrecision(ratio < 10 ? 2 : 3)
 
 /** The lowest value gets very close to zero, so small ones keep their exponent. */
 export const formatLowest = (h: number) => (h > 0 && h < 0.001 ? h.toExponential(1) : h.toFixed(3))

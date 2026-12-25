@@ -1,21 +1,25 @@
 ---
+import { getLocale } from "@/i18n/locales";
+import { blog } from "@/i18n/messages/blog";
+
 const { page } = Astro.props;
+const t = blog[getLocale(Astro.currentLocale)].pagination;
 ---
 
-<nav class="mt-8 flex justify-center" aria-label="Blog pagination">
+<nav class="mt-8 flex justify-center" aria-label={t.label}>
   <div class="join">
     {page.url.prev ? (
-      <a href={page.url.prev} class="join-item btn btn-sm" aria-label="Previous page">«</a>
+      <a href={page.url.prev} class="join-item btn btn-sm" aria-label={t.previous}>«</a>
     ) : (
-      <button class="join-item btn btn-sm" type="button" disabled aria-label="No previous page">«</button>
+      <button class="join-item btn btn-sm" type="button" disabled aria-label={t.noPrevious}>«</button>
     )}
     <span class="join-item btn btn-sm pointer-events-none" aria-current="page">
       {page.currentPage} / {page.lastPage}
     </span>
     {page.url.next ? (
-      <a href={page.url.next} class="join-item btn btn-sm" aria-label="Next page">»</a>
+      <a href={page.url.next} class="join-item btn btn-sm" aria-label={t.next}>»</a>
     ) : (
-      <button class="join-item btn btn-sm" type="button" disabled aria-label="No next page">»</button>
+      <button class="join-item btn btn-sm" type="button" disabled aria-label={t.noNext}>»</button>
     )}
   </div>
 </nav>

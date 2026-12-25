@@ -106,9 +106,9 @@ export function sampledMargin(cell: Pick<Cell, 'r1' | 'r2'>, steps = 32): number
   return least
 }
 
-export function explainInconclusive(cell: Cell): string {
-  const floor = (Math.floor(sampledMargin(cell) * 100) / 100).toFixed(2)
-  return `The smallest is not positive, so the test decides nothing about this cell. At sampled points the smallest eigenvalue of M(ρ) stays above ${floor}, so a finer grid is worth trying.`
+/** The sampled margin rounded down to two decimals, for the text of an inconclusive cell. */
+export function sampledFloor(cell: Pick<Cell, 'r1' | 'r2'>): string {
+  return (Math.floor(sampledMargin(cell) * 100) / 100).toFixed(2)
 }
 
 /** Level curves of the exact margin as an SVG path in a [0, size] square. */

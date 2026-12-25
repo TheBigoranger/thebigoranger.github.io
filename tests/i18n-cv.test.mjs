@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as english from "../src/data/cv_plain.ts";
 import { experienceKey, getCv, localizeExperience } from "../src/i18n/data/cv.ts";
+import { linkText } from "../src/lib/utils.ts";
 
 const han = /\p{Script=Han}/u;
 const zh = getCv("zh");
@@ -29,9 +30,11 @@ test("English CV is the original data", () => {
   assert.deepEqual(getCv("en"), { selfDescription, experiences, education, presentations, skills });
 });
 
-test("the introduction is Chinese and keeps the advisor's name, which the page links", () => {
+test("the introduction is Chinese and keeps the names that the page links", () => {
+  const linked = (cv) => anchorTags(linkText(cv.selfDescription.text, english.links));
   assert.match(zh.selfDescription.text, han);
-  assert.match(zh.selfDescription.text, /Faryar Jabbari/);
+  assert.ok(linked(english).length > 0);
+  assert.deepEqual(linked(zh), linked(english));
 });
 
 test("experiences are translated with the same links and dates", () => {

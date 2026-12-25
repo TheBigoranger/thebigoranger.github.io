@@ -13,3 +13,81 @@ test("the Chinese feed lists only Chinese posts", async ({ request }) => {
   expect(items.length).toBeGreaterThan(0);
   for (const item of items) expect(item).toMatch(/<link>https:\/\/www\.ethanyxu\.com\/zh\/blog\/[^<]+<\/link>/);
 });
+
+const posts = ["introducing-grid-lmia", "on-dynamics", "some-math-facts-algebra", "some-math-facts-control"];
+
+test("the Chinese blog index lists the Chinese posts", async ({ page }) => {
+  await page.goto("/zh/blog/1/");
+  await expect(page).toHaveTitle("博客 | Yicheng Xu");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /控制理论/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("博客");
+
+  const items = page.locator(".blog-stream-item");
+  await expect(items).toHaveCount(posts.length);
+  const hrefs = await items.locator("h2 a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(hrefs).toEqual(posts.map((id) => `/zh/blog/${id}`));
+
+  const post = items.filter({ hasText: "谈谈动力学" });
+  await expect(post.locator("time")).toHaveText("2025年5月9日");
+  await expect(post.locator(".blog-tags")).toHaveAttribute("aria-label", "标签");
+  await expect(post.locator(".blog-read-link")).toHaveText("阅读全文");
+  await expect(post.locator(".blog-read-link")).toHaveAttribute("aria-label", "阅读全文：谈谈动力学");
+
+  const pagination = page.getByRole("navigation", { name: "博客分页" });
+  await expect(pagination.getByRole("button", { name: "没有上一页" })).toBeDisabled();
+  await expect(pagination.getByRole("button", { name: "没有下一页" })).toBeDisabled();
+});
+
+test("the English blog index lists only English posts", async ({ page }) => {
+  await page.goto("/blog/1/");
+  await expect(page.locator(".blog-stream-item")).toHaveCount(posts.length);
+  const titles = await page.locator(".blog-stream-item h2").allTextContents();
+  expect(titles.join("")).not.toMatch(/\p{Script=Han}/u);
+});
+
+test("a Chinese article has Chinese labels and working anchors", async ({ page, isMobile }) => {
+  await page.goto("/zh/blog/on-dynamics/");
+  await expect(page).toHaveTitle("谈谈动力学 | Yicheng Xu");
+  await expect(page.locator(".blog-article-meta time")).toHaveText("2025年5月9日");
+
+  const dialog = page.locator("#blog-toc-dialog");
+  const toc = isMobile ? dialog : page.locator(".blog-toc-desktop");
+  if (isMobile) {
+    await page.getByRole("button", { name: "打开目录" }).click();
+    await expect(dialog.getByRole("button", { name: "关闭目录" })).toBeVisible();
+  }
+  await expect(toc.getByRole("heading", { name: "本页目录" })).toBeVisible();
+  await expect(toc.getByRole("progressbar", { name: "阅读进度" })).toHaveCount(1);
+  await toc.getByRole("link", { name: "哈密顿形式" }).click();
+  await expect(page).toHaveURL(/#hamiltonian-form$/);
+  await expect(page.locator("#hamiltonian-form")).toBeInViewport();
+
+  await page.locator('.blog-prose a[href="#eq-manipulator"]').click();
+  await expect(page).toHaveURL(/#eq-manipulator$/);
+  await expect(page.locator("#eq-manipulator")).toBeInViewport();
+});
+
+for (const id of posts) {
+  // The language switch keeps the hash, so a section must have the same id in both languages.
+  test(`${id} has the same sections and equations in both languages`, async ({ page }) => {
+    const anchors = async (path: string) => {
+      await page.goto(path);
+      return page
+        .locator(".blog-prose :is(h1, h2, h3, h4, h5, h6, .equation-anchor)")
+        .evaluateAll((elements) => elements.map((element) => `${element.tagName}#${element.id}`));
+    };
+    const english = await anchors(`/blog/${id}/`);
+    expect(english.length).toBeGreaterThan(0);
+    expect(await anchors(`/zh/blog/${id}/`)).toEqual(english);
+  });
+
+  test(`${id} renders in Chinese without Markdown or KaTeX leftovers`, async ({ page }) => {
+    await page.goto(`/zh/blog/${id}/`);
+    await expect(page.locator(".katex-error")).toHaveCount(0);
+    const text = await page.locator("main").innerText();
+    expect(text).toMatch(/\p{Script=Han}/u);
+    expect(text).not.toContain("{#");
+    expect(text).not.toContain("**");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
