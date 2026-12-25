@@ -60,6 +60,26 @@ Site URL used for sitemap / canonical: `template.website_url` in `src/settings.t
 - **Interactive parts:** React components with props. No HTML built from strings.
 - **Before adding a helper or component:** look for one in daisyUI, an installed package, or `src/lib`. Delete code that nothing imports.
 
+## Languages
+
+English pages have no prefix; Chinese pages are under `/zh/`. Both languages share one style. Titles of papers and talks stay in English, marked `lang="en"`.
+
+| Where | What |
+|-------|------|
+| `src/i18n/locales.ts` | Locales, `getLocale`, `localizePath` |
+| `src/i18n/messages/<area>.ts` | Text of pages and components in both languages |
+| `src/i18n/data/*.ts` | Chinese text for the records in `src/settings.ts` and `src/data/` |
+| `src/styles/chinese.css` | Typographic corrections for Chinese text, the only style that differs |
+| `src/content/BlogPostsZh/*.md` | Chinese posts, with the file names of the English ones |
+
+- **New page:** write it with `const t = <area>[getLocale(Astro.currentLocale)]` and `localizePath` for internal links, then add `src/pages/zh/<same path>` that renders it.
+- **Owner's name:** take it from `getProfile(locale).fullName`. The Chinese name is set once, in `src/i18n/data/settings.ts`; author lists keep `profile.fullName`.
+- **New post:** add both files. Give each Chinese heading the English id (`## 参考文献 {#references}`) and put English references in `<div lang="en">`. Translate the words inside `\text{}` of a formula; keep the rest of it. The build fails while a post exists in one language only.
+- **New CV entry, project or 3D model:** edit `src/data/` first, then add its Chinese text in `src/i18n/data/`. A talk needs Chinese text only for its place, link text and description, if it has them. Dates stay in English in the data; `formatPeriod` translates them.
+- **New job title, employer, SEO text or CV introduction:** the Chinese text is keyed by the full English text. Change the English in `src/settings.ts` or `src/data/cv_plain.ts`, then replace the key and its translation in `src/i18n/data/settings.ts` or `cv.ts`. The build fails until both agree.
+
+`npm test`, `npm run check` and `tests/e2e/i18n-site.spec.ts` (after a build) fail when a counterpart is missing.
+
 ## CV sync
 
 `npm run export:cv` writes into `/var/www/CV-Yicheng-Xu`:
