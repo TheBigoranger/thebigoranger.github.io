@@ -1,9 +1,17 @@
 ---
 import TeamProject from '@/components/ui/TeamProject.astro'
 import furnace from '@/assets/projects/hacker-fab-furnace.jpg'
+import logo from '@/assets/projects/hacker-fab-logo.jpg'
 import resolution from '@/assets/projects/hacker-fab-resolution.jpg'
 import spinCoater from '@/assets/projects/hacker-fab-spin-coater.jpg'
+import spinCoaterInside from '@/assets/projects/hacker-fab-spin-coater-inside.jpg'
 import stepper from '@/assets/projects/hacker-fab-stepper.jpg'
+import wafer from '@/assets/projects/hacker-fab-wafer.jpg'
 ---
 
-<TeamProject slug="hacker-fab" photo={resolution} partPhotos={[stepper, spinCoater, furnace]} />
+<TeamProject
+  slug="hacker-fab"
+  photo={resolution}
+  partPhotos={[stepper, spinCoater, furnace]}
+  galleryPhotos={[wafer, logo, spinCoaterInside]}
+/>

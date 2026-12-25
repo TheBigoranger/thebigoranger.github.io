@@ -13,13 +13,16 @@ interface Props {
   photo: ImageMetadata
   /** One photo for each part, in the order of the text; its alt text is `photo` of that part. */
   partPhotos?: ImageMetadata[]
+  /** Photos after the parts, in the order of `gallery.captions` in the text. */
+  galleryPhotos?: ImageMetadata[]
 }
 
-const { slug, photo, partPhotos } = Astro.props
+const { slug, photo, partPhotos, galleryPhotos = [] } = Astro.props
 const locale = getLocale(Astro.currentLocale)
 const t = teamProjects[locale][slug]
 const project = getLocalizedProject(slug, locale)
 const parts: readonly { name: string; text: string; photo?: string }[] = t.parts.items
+const gallery = 'gallery' in t ? t.gallery : undefined
 ---
 
 <Layout title={`${project.title} | ${getProfile(locale).fullName}`} description={project.summary}>
@@ -80,6 +83,23 @@ const parts: readonly { name: string; text: string; photo?: string }[] = t.parts
           </section>
         ))}
       </div>
+
+      {gallery && (
+        <h2>{gallery.heading}</h2>
+        <div class="not-prose grid gap-4 md:grid-cols-3">
+          {galleryPhotos.map((image, index) => (
+            <figure>
+              <Image
+                src={image}
+                alt={gallery.captions[index]}
+                width={640}
+                class="aspect-4/3 w-full rounded-xl object-cover"
+              />
+              <figcaption class="mt-2 text-sm text-base-content/70">{gallery.captions[index]}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
 
       <h2>{t.contributions.heading}</h2>
       <ul>

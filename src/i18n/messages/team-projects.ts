@@ -31,6 +31,14 @@ export const teamProjects = defineMessages({
           },
         ],
       },
+      gallery: {
+        heading: "In the lab",
+        captions: [
+          "A piece of silicon wafer patterned with the \"Zot Fab\" logo.",
+          "The same logo from a later run, under a microscope.",
+          "Inside the second spin coater, with its touchscreen, belt drive, and wiring.",
+        ],
+      },
       contributions: {
         heading: "My role",
         items: [
@@ -106,6 +114,14 @@ export const teamProjects = defineMessages({
             text: "加热晶圆，用于生长氧化层等工艺，由热电偶和控制器保持温度。测试中达到过约 840 °C。",
             photo: "保温层中发光的管式炉炉管",
           },
+        ],
+      },
+      gallery: {
+        heading: "实验室照片",
+        captions: [
+          "带有“Zot Fab”图案的硅晶圆碎片。",
+          "显微镜下的同一图案，来自后来的一次制作。",
+          "第二版旋涂机内部，可见触摸屏、皮带传动和接线。",
         ],
       },
       contributions: {
