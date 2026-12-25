@@ -1,0 +1,9 @@
+---
+import TeamProject from '@/components/ui/TeamProject.astro'
+import furnace from '@/assets/projects/hacker-fab-furnace.jpg'
+import resolution from '@/assets/projects/hacker-fab-resolution.jpg'
+import spinCoater from '@/assets/projects/hacker-fab-spin-coater.jpg'
+import stepper from '@/assets/projects/hacker-fab-stepper.jpg'
+---
+
+<TeamProject slug="hacker-fab" photo={resolution} partPhotos={[stepper, spinCoater, furnace]} />

@@ -16,7 +16,8 @@ const SAME_IN_BOTH = new RegExp(
   [
     "Faryar Jabbari", "Matteo Barbero",
     "Astro Academia", "GitHub", "LinkedIn", "Google Scholar", "ORCID", "DOI", "Printables", "Releases",
-    "(Irvine )?Hacker Fab", "EDI Whoopy Wipes", "WhoopyWipes\\.com",
+    "(Irvine )?Hacker Fab", "RoboSub", "Underwater Robotics Project", "UROP", "Calit2 IRT",
+    "BlueROV2", "ArduSub", "MAVROS", "ROS( 2( Humble)?)?", "Gazebo( Harmonic)?", "Arduino", "PCB", "EDI Whoopy Wipes", "WhoopyWipes\\.com",
     "GriD-LMIA", "(PD-)?LMI", "LPV", "pdmat", "pdvar", "rhodiff", "pdlmi",
     "MATLAB", "YALMIP", "Three\\.js", "SolidWorks", "SLDPRT", "Python", "Shell", "LaTeX", "HTML",
     "(TM_FrontPlate|TM_BasePlate_half|snowboard_vise)(\\.STL)?", "mm",

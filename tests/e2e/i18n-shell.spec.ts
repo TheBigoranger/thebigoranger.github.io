@@ -131,6 +131,8 @@ test("the owner's Chinese name is in every Chinese title", async ({ page }) => {
     ["/zh/project/", "项目 | 许义程"],
     ["/zh/project/3d-models/", "3D 模型 | 许义程"],
     ["/zh/project/grid-lmia/", "GriD-LMIA | 许义程"],
+    ["/zh/project/hacker-fab/", "Irvine Hacker Fab | 许义程"],
+    ["/zh/project/robosub/", "RoboSub | 许义程"],
     ["/zh/blog/1/", "博客 | 许义程"],
     ["/zh/blog/on-dynamics/", "谈谈动力学 | 许义程"],
   ]) {

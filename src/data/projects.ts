@@ -13,7 +13,7 @@ export type GitHubRelease = {
 }
 
 export type ProjectRecord = {
-  slug: 'grid-lmia' | '3d-models'
+  slug: 'grid-lmia' | 'hacker-fab' | 'robosub' | '3d-models'
   title: string
   category: string
   summary: string
@@ -63,6 +63,52 @@ export const projects: ProjectRecord[] = [
       {
         label: 'Releases',
         href: 'https://github.com/TheBigoranger/GriD-LMIA/releases',
+        external: true,
+      },
+    ],
+  },
+  {
+    slug: 'hacker-fab',
+    title: 'Irvine Hacker Fab',
+    category: 'Semiconductor fabrication',
+    summary:
+      'A student-run lab at UC Irvine that builds low-cost, open-source chipmaking tools: a lithography stepper, a spin coater, and a tube furnace.',
+    description:
+      'Irvine Hacker Fab is the UC Irvine chapter of the Hacker Fab network. Its lithography stepper has patterned 5-micron features on silicon.',
+    tags: ['Photolithography', 'Open hardware', 'Fundraising', 'Mentoring'],
+    href: '/project/hacker-fab',
+    links: [
+      {
+        label: 'Team website',
+        href: 'https://hackerfab.eng.uci.edu/',
+        external: true,
+      },
+      {
+        label: 'Hacker Fab documentation',
+        href: 'https://docs.hackerfab.org/home',
+        external: true,
+      },
+    ],
+  },
+  {
+    slug: 'robosub',
+    title: 'RoboSub',
+    category: 'Underwater robotics',
+    summary:
+      'An autonomous underwater vehicle that the Underwater Robotics Project at UC Irvine is building for the 2027 RoboSub competition.',
+    description:
+      'Student teams for mechanics, electronics, controls, and perception turn a BlueROV2 into a vehicle that completes the RoboSub tasks without a pilot.',
+    tags: ['BlueROV2', 'ROS 2', 'ArduSub', 'Gazebo'],
+    href: '/project/robosub',
+    links: [
+      {
+        label: 'Team website',
+        href: 'https://urp.eng.uci.edu/',
+        external: true,
+      },
+      {
+        label: 'RoboSub competition',
+        href: 'https://robosub.org/',
         external: true,
       },
     ],

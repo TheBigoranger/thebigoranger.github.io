@@ -12,7 +12,7 @@ const sharedContent = (page: Page) =>
     items: main.querySelectorAll("li").length,
   }));
 
-for (const path of ["/project/", "/project/grid-lmia/"]) {
+for (const path of ["/project/", "/project/grid-lmia/", "/project/hacker-fab/", "/project/robosub/"]) {
   test(`the Chinese ${path} keeps the formulas, code and links`, async ({ page }) => {
     await page.goto(path);
     const english = await sharedContent(page);
@@ -40,7 +40,7 @@ test("the Chinese project list links to Chinese pages", async ({ page }) => {
   await expect(page).toHaveTitle("项目 | 许义程");
   await expect(page.locator("main h1")).toHaveText("项目");
   const headings = page.locator("main .card-title a");
-  await expect(headings).toHaveText(["GriD-LMIA", "3D 模型"]);
+  await expect(headings).toHaveText(["GriD-LMIA", "Irvine Hacker Fab", "RoboSub", "3D 模型"]);
   await expect(headings.first()).toHaveAttribute("href", "/zh/project/grid-lmia");
   await expect(headings.last()).toHaveAttribute("href", "/zh/project/3d-models");
   for (const link of await page.getByRole("link", { name: "查看项目" }).all()) {

@@ -4,6 +4,8 @@ const routes = [
   "/",
   "/project/",
   "/project/grid-lmia/",
+  "/project/hacker-fab/",
+  "/project/robosub/",
   "/project/3d-models/",
   "/blog/1/",
   "/blog/introducing-grid-lmia/",

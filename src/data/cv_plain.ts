@@ -48,7 +48,7 @@ export const experiences = [
 		description: 'Led the interdisciplinary student team at <a href="https://irvinehackerfab.github.io/hfab-website/" class="underline text-blue-600" target="_blank" rel="noopener noreferrer">Irvine Hacker Fab</a>, part of the <a href="https://docs.hackerfab.org/home" class="underline text-blue-600" target="_blank" rel="noopener noreferrer">Hacker Fab</a> network',
 		details: [
 			"Led the student team that built a lithography stepper, a spin coater, and a tube furnace",
-			"Patterned 8-micron features on silicon; managed UROP and Calit2 IRT funding",
+			"Patterned 5-micron features on silicon; managed UROP and Calit2 IRT funding",
 		],
 	},
 	{
