@@ -1,5 +1,5 @@
 // src/lib/loadBib.ts
-import { parse } from "@retorquere/bibtex-parser";
+import { parse } from "@retorquere/bibtex-parser/js";
 // 直接把 Mypaper.bib 当作纯文本打包进来
 import bibContent from "../data/Mypaper.bib?raw";
 import type { Publication } from "../types/cv";
