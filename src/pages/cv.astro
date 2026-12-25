@@ -7,7 +7,6 @@ import {
   publications,
   presentations,
 } from '../data/cv'
-import CvTimeline from '@/components/ui/CvTimeline.astro'
 
 import type {
   Experience,
@@ -15,9 +14,9 @@ import type {
   Publication,
   Presentation,
 } from '../types/cv'
-import List from '@/components/ui/List.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
 import { sortPublicationsNewToOld } from '@/lib/publications'
+import { inlineMath } from '@/lib/utils'
 
 // ✅ CV PDF
 // import cvPdfUrl from '@/data/CV_YichengXu.pdf?url'
@@ -69,114 +68,111 @@ if (presentations && presentations.length > 0) {
 if (publications.length > 0) {
   orderedPublications = sortPublicationsNewToOld(publications)
 }
+
+const sections = [
+  { id: 'education', title: 'Education', shown: orderedEducations.length > 0 },
+  { id: 'experiences', title: 'Experiences', shown: orderedExperiences.length > 0 },
+  { id: 'publications', title: 'Publications', shown: orderedPublications.length > 0 },
+  { id: 'presentations', title: 'Presentations & Conferences', shown: orderedPresentations.length > 0 },
+  { id: 'skills', title: 'Skills', shown: skills.length > 0 },
+].filter((section) => section.shown)
 ---
 
 <Layout>
-  <!-- ✅ CV title + inline download link -->
-  <section class="mb-12">
-    <div class="flex items-center gap-4">
-      <h1 class="text-3xl font-bold">
-        Curriculum Vitae
-      </h1>
+  <div class="wrap page cv">
+    <header class="cv-header">
+      <h1>Curriculum Vitae</h1>
+      <a class="btn btn-neutral" href={cvPdfUrl} download>Download CV (PDF)</a>
+      <nav aria-label="CV sections">
+        <ul>
+          {sections.map((section) => <li><a href={`#${section.id}`}>{section.title}</a></li>)}
+        </ul>
+      </nav>
+    </header>
 
-      <a
-        href={cvPdfUrl}
-        download
-        class="text-sm font-medium underline underline-offset-4 hover:text-primary transition-colors"
-      >
-        Download CV (PDF)
-      </a>
-    </div>
-  </section>
-
-  {
-    orderedEducations.length > 0 && (
-      <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6 border-b pb-2">
-          Education
-        </h2>
-        <CvTimeline elements={orderedEducations} colored={true} />
-      </section>
-    )
-  }
-
-  {
-    orderedExperiences.length > 0 && (
-      <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6 border-b pb-2">
-          Experiences
-        </h2>
-        <CvTimeline elements={orderedExperiences} colored={true} />
-      </section>
-    )
-  }
-
-  {
-    orderedPublications.length > 0 && (
-      <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6 border-b pb-2">
-          Publications
-        </h2>
-
-        <PublicationsList elements={orderedPublications} />
-      </section>
-    )
-  }
-
-  {
-    orderedPresentations.length > 0 && (
-      <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6 border-b pb-2">
-          Presentations &amp; Conferences
-        </h2>
-
-        <ul class="space-y-3">
-          {orderedPresentations.map((p) => (
-            <li class="text-base leading-relaxed">
-              <div class="flex justify-between gap-4">
+    <div class="cv-body">
+      {orderedEducations.length > 0 && (
+        <section id="education">
+          <h2>Education</h2>
+          <ul class="entries">
+            {orderedEducations.map((item) => (
+              <li>
+                <p class="entry-time">{item.time}</p>
                 <div>
-                  <div class="font-semibold">{p.title}</div>
-                  <div class="text-sm text-muted-foreground">
-                    {p.event}
-                    {p.location && <> · {p.location}</>}
-                  </div>
+                  <h3>{item.degree}</h3>
+                  {item.major && <p>in {item.major}</p>}
+                  {item.description && <p class="entry-note" set:html={item.description} />}
+                  <p class="entry-place">{item.location}</p>
                 </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-                <div class="text-sm text-muted-foreground text-right">
-                  <div>{p.time}</div>
-                  {p.link && (
-                    <div>
-                      <a
-                        href={p.link}
-                        target="_blank"
-                        class="underline hover:no-underline font-medium text-blue-600"
-                      >
-                        {p.linkText ? p.linkText : 'Link'}
-                      </a>
-                    </div>
+      {orderedExperiences.length > 0 && (
+        <section id="experiences">
+          <h2>Experiences</h2>
+          <ul class="entries">
+            {orderedExperiences.map((item) => (
+              <li>
+                <p class="entry-time">{item.time}</p>
+                <div>
+                  <h3>{item.title}</h3>
+                  {item.company && <p>at {item.company}</p>}
+                  {item.description && <p class="entry-note" set:html={item.description} />}
+                  {item.location && <p class="entry-place">{item.location}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {orderedPublications.length > 0 && (
+        <section id="publications">
+          <h2>Publications</h2>
+          <PublicationsList elements={orderedPublications} abstracts={false} />
+        </section>
+      )}
+
+      {orderedPresentations.length > 0 && (
+        <section id="presentations">
+          <h2>Presentations &amp; Conferences</h2>
+          <ul class="entries">
+            {orderedPresentations.map((item) => (
+              <li>
+                <p class="entry-time">{item.time}</p>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.event}</p>
+                  {item.location && <p class="entry-place">{item.location}</p>}
+                  {item.description && <p class="entry-note" set:html={item.description} />}
+                  {item.link && (
+                    <p class="link-row">
+                      <a href={item.link} target="_blank" rel="noopener noreferrer">{item.linkText || 'Link'}</a>
+                    </p>
                   )}
                 </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {skills.length > 0 && (
+        <section id="skills">
+          <h2>Skills</h2>
+          <dl class="entries">
+            {skills.map((skill) => (
+              <div>
+                <dt>{skill.title}</dt>
+                <dd set:html={inlineMath(skill.description)} />
               </div>
-
-              {p.description && (
-                <div
-                  class="text-sm mt-1 text-muted-foreground"
-                  set:html={p.description}
-                ></div>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-
-  {
-    skills.length > 0 && (
-      <section class="mb-12">
-        <List listTitle="Skills" listItems={skills} />
-      </section>
-    )
-  }
+            ))}
+          </dl>
+        </section>
+      )}
+    </div>
+  </div>
 </Layout>
-

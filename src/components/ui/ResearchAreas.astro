@@ -1,0 +1,47 @@
+---
+/** Each research area opens to the papers in the .bib file that mention it. */
+import { publications } from '@/data/cv'
+import { getLink, getVenue, getYear, sortPublicationsNewToOld } from '@/lib/publications'
+import { evidenceFor } from '@/lib/research-evidence'
+import { profile } from '@/settings'
+
+const papers = sortPublicationsNewToOld(publications)
+const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenceFor(area.field, papers) }))
+---
+
+<div class="areas">
+  {areas.map((area, index) => (
+    <details class="area" name="research-area" open={index === 0}>
+      <summary>
+        <h3>{area.title}</h3>
+        <span class="area-count">{area.evidence.length} {area.evidence.length === 1 ? 'paper' : 'papers'}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path class="area-plus" d="M12 5v14"></path></svg>
+      </summary>
+      <div class="area-body">
+        <p class="area-description">{area.description}</p>
+        <ul class="area-papers">
+          {area.evidence.map(({ paper, title, quote }) => {
+            // Mark the title only where the abstract has no matching sentence.
+            const heading = quote
+              ? paper.title
+              : title.map((piece) => piece.match ? <mark>{piece.text}</mark> : piece.text)
+            const link = getLink(paper) || (paper.doi && `https://doi.org/${paper.doi}`)
+            return (
+              <li>
+                <p class="paper-title">
+                  {link
+                    ? <a href={link} target="_blank" rel="noopener noreferrer">{heading}</a>
+                    : heading}
+                </p>
+                <p class="paper-meta"><em>{getVenue(paper)}</em>, {getYear(paper)}</p>
+                {quote && (
+                  <blockquote>{quote.map((piece) => piece.match ? <mark>{piece.text}</mark> : piece.text)}</blockquote>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </details>
+  ))}
+</div>

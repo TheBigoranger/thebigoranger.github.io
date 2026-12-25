@@ -1,0 +1,27 @@
+<button type="button" class="theme-toggle" aria-label="Dark theme" aria-pressed="false" data-theme-toggle>
+  <svg class="theme-toggle-sun" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.25"></circle>
+    <path d="M12 2.5v2.25M12 19.25v2.25M5.28 5.28l1.6 1.6M17.12 17.12l1.6 1.6M2.5 12h2.25M19.25 12h2.25M5.28 18.72l1.6-1.6M17.12 6.88l1.6-1.6"></path>
+  </svg>
+  <svg class="theme-toggle-moon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+  </svg>
+</button>
+
+<script>
+  const showState = () => {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark'
+    document.querySelector('[data-theme-toggle]')?.setAttribute('aria-pressed', String(dark))
+  }
+
+  // Delegated, so it survives view transitions without a second listener.
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
+    localStorage.setItem('theme', next)
+    document.documentElement.setAttribute('data-theme', next)
+    showState()
+  })
+  document.addEventListener('astro:page-load', showState)
+  showState()
+</script>

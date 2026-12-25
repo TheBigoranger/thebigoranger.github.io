@@ -1,0 +1,25 @@
+---
+/** Hidden-line drawing of an STL file, made by scripts/draw-parts.mjs. */
+import facts from '@/assets/parts/parts.json'
+
+interface Props {
+  name: keyof typeof facts
+  label: string
+  /** Pass false where the drawing repeats a name that is already in the text. */
+  announce?: boolean
+}
+
+const { name, label, announce = true } = Astro.props
+const drawings = import.meta.glob<string>('@/assets/parts/*.svg', { query: '?raw', import: 'default', eager: true })
+const svg = Object.entries(drawings).find(([file]) => file.endsWith(`/${name}.svg`))?.[1]
+if (!svg) throw new Error(`Missing drawing for ${name}: run node scripts/draw-parts.mjs`)
+---
+
+<span
+  class="part"
+  role={announce ? 'img' : undefined}
+  aria-label={announce ? label : undefined}
+  aria-hidden={announce ? undefined : 'true'}
+  transition:name={`part-${name}`}
+  set:html={svg}
+/>

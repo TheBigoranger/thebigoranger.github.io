@@ -89,7 +89,7 @@ export function loadBib(_filename: string): Publication[] {
   return lib.entries.map((entry: any) => {
     const f = entry.fields ?? {};
 
-    const title = cleanText(f.title);
+    const title = cleanText(f.title).replace(/\s+(?=[₀-₉])/g, "");
 
     // 关键：作者从原始 .bib 文本里抽出来，保持 "Last, First and ..." 格式
     const authors = extractAuthorRaw(bibContent, entry.key);

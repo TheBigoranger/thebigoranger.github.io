@@ -1,36 +1,145 @@
 ---
+import { Image } from 'astro:assets'
+import { getCollection } from 'astro:content'
 import Layout from '../layouts/Layout.astro'
-
+import portrait from '@/assets/Yicheng Xu.jpg'
+import facts from '@/assets/parts/parts.json'
+import Certificate from '@/components/ui/Certificate.astro'
+import CertificateExample from '@/components/ui/CertificateExample.astro'
+import PartDrawing from '@/components/ui/PartDrawing.astro'
+import PublicationsList from '@/components/ui/PublicationsList.astro'
+import ResearchAreas from '@/components/ui/ResearchAreas.astro'
+import SocialIcons from '@/components/ui/SocialIcons.astro'
+import { experiences, publications } from '@/data/cv'
+import { links, selfDescription } from '@/data/cv_plain'
+import { getProject } from '@/data/projects'
+import { blogDateISO, compareBlogPosts, formatBlogDate } from '@/lib/blog'
+import { sortPublicationsNewToOld } from '@/lib/publications'
+import { linkText } from '@/lib/utils'
 import { profile } from '@/settings'
-import { publications } from '@/data/cv'
-import ProfilePictures from '@/assets/Yicheng Xu.jpg'
-import Hero from '@/components/ui/Hero.astro'
-import Grid from '@/components/ui/Grid.astro'
-import ArticleList from '@/components/ui/ArticleList.astro'
 
-const { fullName, title, institute, research_areas } = profile
+const grid = getProject('grid-lmia')
+const models = getProject('3d-models')
+const gridLink = (label: string) => grid.links.find((link) => link.label === label)!.href
 
-
+const firstYear = new Date().getFullYear() - 2
+const recent = sortPublicationsNewToOld(publications).filter((paper) => Number(paper.year) >= firstYear)
+const shown = recent.length > 0 ? recent : sortPublicationsNewToOld(publications)
+const posts = (await getCollection('blog')).sort(compareBlogPosts).slice(0, 3)
+const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
 ---
 
 <Layout>
-	<!-- Hero Section -->
-	<section class='flex items-center gap-12 border-b pb-12'>
-		<Hero
-			fullName={fullName}
-			title={title}
-			institute={institute}
-			profilePicture={ProfilePictures}
-		/>
-	</section>
+  <section class="hero">
+    <div class="wrap hero-row">
+      <div class="hero-text">
+        <h1>{profile.fullName}</h1>
+        <p class="hero-role">{profile.title} at {profile.institute}</p>
+        <p class="hero-bio" set:html={linkText(selfDescription.text, links)} />
+        <ul class="actions">
+          <li><a class="btn btn-neutral" href="/papers">Papers</a></li>
+          <li><a class="btn btn-neutral" href="/CV_YichengXu.pdf" download>Download CV (PDF)</a></li>
+          <li><a class="btn btn-outline" href="/project/grid-lmia">GriD-LMIA</a></li>
+          <li><a class="btn btn-outline" href="/project">Projects</a></li>
+        </ul>
+        <SocialIcons />
+      </div>
+      <figure class="hero-part">
+        <a href="/project/3d-models#snowboard_vise.STL">
+          <PartDrawing name="snowboard_vise" label="Drawing of a snowboard vise: a flat plate with hexagonal cut-outs and two clamping slots" />
+          <figcaption>Snowboard vise, {size('snowboard_vise')}</figcaption>
+        </a>
+      </figure>
+    </div>
+  </section>
 
-	<!-- Research Areas -->
-	<section class='py-12 border-b'>
-		<Grid gridTitle='Research Areas' gridItems={research_areas} />
-	</section>
+  <section class="band">
+    <div class="wrap">
+      <div class="split">
+        <h2><a href="/project/grid-lmia">GriD-LMIA</a></h2>
+        <div>
+          <p class="lead">{grid.summary}</p>
+          <p class="link-row">
+            <a href={gridLink('Documentation')} target="_blank" rel="noopener noreferrer">Documentation</a>
+            <a href={gridLink('GitHub')} target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href={gridLink('Paper')} target="_blank" rel="noopener noreferrer">Paper</a>
+          </p>
+        </div>
+      </div>
+      <Certificate />
+      <CertificateExample />
+    </div>
+  </section>
 
-	<!-- Recent Publications -->
-	<section class='py-12 border-t'>
-		<ArticleList listTitle='Recent Publications' listItems={publications} />
-	</section>
+  <section class="band band-tint">
+    <div class="wrap">
+      <div class="split">
+        <h2>Research areas</h2>
+        <p class="lead">Open an area to see the papers that mention it and the sentence that does.</p>
+      </div>
+      <ResearchAreas />
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="plates">
+        <figure class="plate-front">
+          <a href="/project/3d-models#TM_FrontPlate.STL">
+            <PartDrawing name="TM_FrontPlate" label="Drawing of a plate with thirteen rectangular pockets and openings" />
+            <figcaption>Front plate for the board game Terraforming Mars, {size('TM_FrontPlate')}</figcaption>
+          </a>
+        </figure>
+        <div class="plates-text">
+          <h2><a href="/project/3d-models">{models.title}</a></h2>
+          <p class="lead">{models.summary}</p>
+          <p class="scale-bar"><span></span>50 mm. Both plates are drawn at this scale, from their STL files.</p>
+        </div>
+        <figure class="plate-base">
+          <a href="/project/3d-models#TM_BasePlate_half.STL">
+            <PartDrawing name="TM_BasePlate_half" label="Drawing of a honeycomb plate with dovetail teeth along one edge" />
+            <figcaption>TM_BasePlate_half, {size('TM_BasePlate_half')}</figcaption>
+          </a>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-rule">
+    <div class="wrap">
+      <h2>Recent publications</h2>
+      <PublicationsList elements={shown} />
+      <p class="link-row"><a href="/papers">All {publications.length} publications</a></p>
+    </div>
+  </section>
+
+  <section class="band band-tint">
+    <div class="wrap about">
+      <Image class="portrait" src={portrait} alt={profile.fullName} widths={[320, 640]} sizes="20rem" loading="eager" />
+      <div>
+        <h2>Experience</h2>
+        <dl class="record">
+          {experiences.slice(0, 3).map((job) => (
+            <div>
+              <dt>{job.time}</dt>
+              <dd><strong>{job.title}</strong> {job.company}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="link-row"><a href="/cv">Full CV</a></p>
+      </div>
+      <div>
+        <h2>Blog</h2>
+        <dl class="record">
+          {posts.map((post) => (
+            <div>
+              <dt><time datetime={blogDateISO(post.data.date)}>{formatBlogDate(post.data.date)}</time></dt>
+              <dd><a href={`/blog/${post.id}`}>{post.data.title}</a></dd>
+            </div>
+          ))}
+        </dl>
+        <p class="link-row"><a href="/blog/1">All posts</a></p>
+      </div>
+    </div>
+  </section>
 </Layout>

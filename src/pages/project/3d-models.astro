@@ -1,25 +1,69 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import ModelBrowserSection from '@/components/three/ModelBrowserSection.astro'
+import PartDrawing from '@/components/ui/PartDrawing.astro'
+import facts from '@/assets/parts/parts.json'
+import { modelsMetaByBaseName } from '@/data/3Dmodels'
+
+const names = Object.keys(facts) as (keyof typeof facts)[]
 ---
 
 <Layout
   title="3D Models | Yicheng Xu"
   description="Interactive previews and source downloads for Yicheng Xu's 3D-printing projects."
-  fullWidth
 >
-  <section class="w-full px-4 py-8 sm:px-6 sm:py-10">
-    <a href="/project" class="link link-hover text-sm">← All projects</a>
-    <div class="mt-5 text-center">
-      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">
-        Mechanical design
-      </p>
-      <h1 class="mt-2 text-4xl font-black">3D Models</h1>
-      <p class="mx-auto mt-4 max-w-2xl text-base-content/70">
-        Select a file to inspect it interactively, measure the geometry, or download the
-        printable mesh and available SolidWorks source.
-      </p>
+  <div class="wrap page">
+    <p class="crumb"><a href="/project">All projects</a></p>
+    <h1>3D Models</h1>
+    <p class="lead">
+      Select a file to inspect it interactively, measure the geometry, or download the
+      printable mesh and available SolidWorks source.
+    </p>
+    <ul class="part-picker">
+      {names.map((name) => (
+        <li>
+          <a href={`#${name}.STL`} data-pick-model={`${name}.STL`}>
+            <PartDrawing name={name} label="" announce={false} />
+            <span class="part-picker-name">{modelsMetaByBaseName[name]?.title ?? name}</span>
+            <span class="part-picker-size">{facts[name].mm.join(' × ')} mm</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div id="viewer" class="viewer">
+      <ModelBrowserSection />
     </div>
-    <ModelBrowserSection />
-  </section>
+  </div>
 </Layout>
+
+<script>
+  // Drawings and #file links press the matching button of the model browser.
+  function pick(file: string) {
+    const wrap = document.getElementById('model-browser-wrap')
+    if (!wrap || !file) return
+    const press = () => {
+      const button = [...wrap.querySelectorAll('button')].find((b) => b.textContent?.trim() === file)
+      if (!button) return false
+      button.click()
+      document.getElementById('viewer')?.scrollIntoView({ block: 'start' })
+      return true
+    }
+    if (press()) return
+    // The browser is still hydrating.
+    const observer = new MutationObserver(() => {
+      if (press() || wrap.querySelector('button')) observer.disconnect()
+    })
+    observer.observe(wrap, { childList: true, subtree: true })
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const pickers = document.querySelectorAll<HTMLAnchorElement>('[data-pick-model]')
+    if (pickers.length === 0) return
+    pickers.forEach((link) => link.addEventListener('click', (event) => {
+      event.preventDefault()
+      history.replaceState(history.state, '', link.hash)
+      pick(link.dataset.pickModel!)
+    }))
+    pick(decodeURIComponent(location.hash.slice(1)))
+  })
+</script>

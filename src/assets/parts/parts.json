@@ -1,0 +1,38 @@
+{
+  "snowboard_vise": {
+    "mm": [
+      218,
+      200,
+      18
+    ],
+    "triangles": 2612,
+    "drawing": [
+      2400,
+      1684
+    ]
+  },
+  "TM_FrontPlate": {
+    "mm": [
+      220,
+      160,
+      3
+    ],
+    "triangles": 628,
+    "drawing": [
+      2220,
+      1620
+    ]
+  },
+  "TM_BasePlate_half": {
+    "mm": [
+      224,
+      85.5,
+      4
+    ],
+    "triangles": 3766,
+    "drawing": [
+      2260,
+      875
+    ]
+  }
+}

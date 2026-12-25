@@ -11,73 +11,34 @@ import Orcid from '@/assets/social-icons/orcid.svg'
 
 import { social } from '@/settings'
 
-const activeSocial = Object.keys(social).filter((key) => social[key as keyof typeof social] !== '')
-const calculatedIconSize = activeSocial.length <= 5 ? 'size-6' : activeSocial.length <= 6 ? 'size-5' : 'size-4'
-const calculatedContainerSize = activeSocial.length <= 5 ? 'size-12' : activeSocial.length <= 6 ? 'size-10' : 'size-8'
-
+const links = [
+  { label: 'E-mail', href: social.email && `mailto:${social.email}`, Icon: Envelope },
+  { label: 'GitHub', href: social.github, Icon: GitHub },
+  { label: 'GitLab', href: social.gitlab, Icon: GitLab },
+  { label: 'X', href: social.x, Icon: X },
+  { label: 'LinkedIn', href: social.linkedin, Icon: LinkedIn },
+  { label: 'Google Scholar', href: social.scholar, Icon: Scholar },
+  { label: 'INSPIRE', href: social.inspire, Icon: Inspire },
+  { label: 'arXiv', href: social.arxiv, Icon: Arxiv },
+  { label: 'ORCID', href: social.orcid, Icon: Orcid },
+].filter((link) => link.href !== '')
 ---
 
-<div class='flex flex-wrap justify-between items-center'>
-
-	<!-- Email -->
-	{social.email !== '' &&
-		<a href={"mailto:${social.email}"}  class={`${calculatedContainerSize} inline-flex items-center justify-center rounded-xl hover:bg-primary/20 transition-all duration-300`}>
-			<Envelope class={calculatedIconSize} fill="currentColor" />
-		</a>
-	}
-
-	<!-- GitHub -->
-	{social.github !== '' &&
-		<a href={social.github} target="_blank" rel="noopener noreferrer" class={`${calculatedContainerSize} inline-flex items-center justify-center rounded-xl hover:bg-primary/20 transition-all duration-300`}>
-			<GitHub class={calculatedIconSize} fill="currentColor" />
-		</a>
-	}
-
-	<!-- GitLab -->
-	{social.gitlab !== '' &&
-		<a href={social.gitlab} target="_blank" rel="noopener noreferrer" class={`${calculatedContainerSize} inline-flex items-center justify-center rounded-xl hover:bg-primary/20 transition-all duration-300`}>
-			<GitLab class={calculatedIconSize} fill="currentColor" />
-	</a>
-	}
-
-	<!-- X -->
-	{social.x !== '' &&
-		<a href={social.x} target="_blank" rel="noopener noreferrer" class={`${calculatedContainerSize} inline-flex items-center justify-center rounded-xl hover:bg-primary/20 transition-all duration-300`}>
-			<X class={calculatedIconSize} fill="currentColor" />
-		</a>
-	}
-
-	<!-- Linkedin -->
-	{social.linkedin !== '' &&
-		<a href={social.linkedin} target="_blank" rel="noopener noreferrer" class={`${calculatedContainerSize} inline-flex items-center justify-center rounded-xl hover:bg-primary/20 transition-all duration-300`}>
-			<LinkedIn class={calculatedIconSize} fill="currentColor" />
-		</a>
-	}
-
-	<!-- Google Scholar -->
-	{social.scholar !== '' &&
-		<a href={social.scholar} target="_blank" rel="noopener noreferrer" class={`${calculatedContainerSize} inline-flex items-center justify-center rounded-xl hover:bg-primary/20 transition-all duration-300`}>
-			<Scholar class={calculatedIconSize} fill="currentColor" />
-		</a>
-	}
-
-<!-- Inspire -->
-	{social.inspire !== '' &&
-		<a href={social.inspire} target="_blank" rel="noopener noreferrer" class={`${calculatedContainerSize} inline-flex items-center justify-center rounded-xl hover:bg-primary/20 transition-all duration-300`}>
-			<Inspire class={calculatedIconSize} fill="currentColor" />
-		</a>
-	}
-
-<!-- arxiv -->
-	{social.arxiv !== '' &&
-		<a href={social.arxiv} target="_blank" rel="noopener noreferrer" class={`${calculatedContainerSize} inline-flex items-center justify-center rounded-xl hover:bg-primary/20 transition-all duration-300`}>
-			<Arxiv class={calculatedIconSize} fill="currentColor" />
-		</a>
-	  }
-    <!-- orcid -->
-	  {social.orcid !== '' &&
-		<a href={social.orcid} target="_blank" rel="noopener noreferrer" class={`${calculatedContainerSize} inline-flex items-center justify-center rounded-xl hover:bg-primary/20 transition-all duration-300`}>
-			<Orcid class={calculatedIconSize} fill="currentColor" />
-		</a>
-	}
-</div>
+<ul class="social-icons">
+  {links.map(({ label, href, Icon }) => {
+    const external = !href.startsWith('mailto:')
+    return (
+      <li>
+        <a
+          href={href}
+          aria-label={label}
+          title={label}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}
+        >
+          <Icon fill="currentColor" aria-hidden="true" />
+        </a>
+      </li>
+    )
+  })}
+</ul>

@@ -19,9 +19,11 @@ const imageURL = new URL(image, Astro.site ?? Astro.url)
 <link
 	rel='icon'
 	type='image/svg+xml'
-	href='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>'
+	href='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23ffc21a%22/><path d=%22M16 5l9.5 5.5v11L16 27l-9.5-5.5v-11z%22 fill=%22%231c2230%22/></svg>'
 />
 <meta name='generator' content={Astro.generator} />
+
+<link rel='preload' href={`${template.base}/fonts/mona-sans-latin.woff2`} as='font' type='font/woff2' crossorigin />
 
 <!-- Sitemap -->
 <link rel="sitemap" href={`${template.base}/sitemap-index.xml`} />
@@ -68,13 +70,4 @@ const imageURL = new URL(image, Astro.site ?? Astro.url)
     window.__portfolioThemeListener = true;
     document.addEventListener('astro:after-swap', applyPageTheme);
   }
-</script>
-<script>
-	import { themeChange } from 'theme-change'
-	themeChange()
-
-  // Re-initialize after Astro view transitions
-  document.addEventListener('astro:after-swap', () => {
-    themeChange(false); // false = don't persist to localStorage
-  });
 </script>

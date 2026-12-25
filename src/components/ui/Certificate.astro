@@ -1,0 +1,181 @@
+---
+/**
+ * Interactive grid certificate. The static HTML shows the 4 by 4 grid; the
+ * script recomputes the same numbers with src/lib/certificate.ts.
+ */
+import katex from 'katex'
+import {
+  DEFAULT_LEVEL,
+  LEVELS,
+  certifyGrid,
+  marginContour,
+  explainInconclusive as inconclusive,
+} from '@/lib/certificate'
+
+const math = (source: string) => katex.renderToString(source, { throwOnError: true })
+const cells = certifyGrid(DEFAULT_LEVEL)
+const counts = LEVELS.map((n) => ({ n, sure: certifyGrid(n).filter((cell) => cell.certified).length }))
+const contours = [0.2, 0.4, 0.8, 1.2, 1.6, 2, 2.4].map((level) => ({ level, d: marginContour(level, 800) }))
+const picked = cells.findIndex((cell) => !cell.certified)
+const cell = cells[picked]
+const range = ([lo, hi]: [number, number]) => `${lo} to ${hi}`.replaceAll('-', '−')
+const number = (v: number) => v.toFixed(2).replace('-', '−')
+---
+
+<div class="certificate" data-certificate>
+  <div class="certificate-plot">
+    <div class="certificate-levels" role="group" aria-label="Grid resolution" data-levels hidden>
+      {counts.map(({ n, sure }) => (
+        <button type="button" data-level={n} aria-pressed={n === DEFAULT_LEVEL ? 'true' : 'false'}>
+          <span>{n} × {n}</span>
+          <span>{sure} of {n * n}</span>
+        </button>
+      ))}
+    </div>
+    <div class="certificate-axes">
+      <span class="axis axis-y" aria-hidden="true"><span>1</span><span set:html={math('\\rho_2')} /><span>−1</span></span>
+      <div class="certificate-box">
+        <div
+          class="certificate-cells"
+          role="group"
+          aria-label="Parameter box, one button per cell. Arrow keys move between cells."
+          style={`--n:${DEFAULT_LEVEL}`}
+          data-cells
+        >
+          {cells.map((c, index) => (
+            <button
+              type="button"
+              class:list={['cell', { sure: c.certified }]}
+              aria-pressed={index === picked ? 'true' : 'false'}
+              aria-label={`ρ1 ${range(c.r1)}, ρ2 ${range(c.r2)}: ${c.certified ? 'certified' : 'inconclusive'}`}
+              tabindex={index === picked ? 0 : -1}
+            />
+          ))}
+        </div>
+        <svg class="certificate-contours" viewBox="0 0 800 800" aria-hidden="true">
+          {contours.map(({ d }) => <path d={d} />)}
+        </svg>
+      </div>
+      <span class="axis axis-x" aria-hidden="true"><span>−1</span><span set:html={math('\\rho_1')} /><span>1</span></span>
+    </div>
+    <ul class="certificate-key">
+      <li><span class="key-swatch sure"></span>Certified</li>
+      <li><span class="key-swatch"></span>Inconclusive</li>
+      <li><svg viewBox="0 0 32 16" aria-hidden="true"><path d="M0 12C10 12 14 4 32 4" /></svg><span>Level curves of <span set:html={math('\\lambda_{\\min}(M(\\rho))')} /></span></li>
+    </ul>
+  </div>
+
+  <div class="certificate-readout" aria-live="polite" data-readout>
+    <p class="certificate-verdict" data-verdict>
+      {cells.filter((c) => c.certified).length} of {cells.length} cells certified
+    </p>
+    <table>
+      <caption>
+        Smallest eigenvalue of each coefficient on the cell{' '}
+        <span class="nowrap">ρ<sub>1</sub> <span data-r1>{range(cell.r1)}</span>,</span>{' '}
+        <span class="nowrap">ρ<sub>2</sub> <span data-r2>{range(cell.r2)}</span></span>
+      </caption>
+      <tbody data-coefficients>
+        {[2, 1, 0].map((j) => (
+          <tr>{[0, 1, 2].map((i) => {
+            const v = cell.coefficients[i][j]
+            return <td class:list={{ sure: v > 0 }}>{number(v)}</td>
+          })}</tr>
+        ))}
+      </tbody>
+    </table>
+    <p data-explain>
+      {cell.certified
+        ? 'All nine are positive, so M(ρ) is positive definite on the whole cell.'
+        : inconclusive(cell)}
+    </p>
+  </div>
+</div>
+
+<script>
+  import { certifyGrid, explainInconclusive as inconclusive, type Cell } from '@/lib/certificate'
+
+  const minus = (text: string) => text.replaceAll('-', '−')
+  const range = ([lo, hi]: [number, number]) => minus(`${lo} to ${hi}`)
+
+  function initialise(root: HTMLElement) {
+    if (root.dataset.ready) return
+    root.dataset.ready = 'true'
+    const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!
+    const holder = find('cells')
+    const levels = [...root.querySelectorAll<HTMLButtonElement>('[data-level]')]
+    const values = [...find('coefficients').querySelectorAll('td')]
+    const buttons = () => [...holder.children] as HTMLButtonElement[]
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let cells = certifyGrid(4)
+    let picked = buttons().findIndex((button) => button.getAttribute('aria-pressed') === 'true')
+
+    const describe = (cell: Cell) =>
+      minus(`ρ1 ${range(cell.r1)}, ρ2 ${range(cell.r2)}: `) + (cell.certified ? 'certified' : 'inconclusive')
+
+    const pick = (index: number, focus = false) => {
+      picked = index
+      buttons().forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === index))
+        button.tabIndex = i === index ? 0 : -1
+      })
+      if (focus) buttons()[index].focus()
+      const cell = cells[index]
+      find('r1').textContent = range(cell.r1)
+      find('r2').textContent = range(cell.r2)
+      values.forEach((td, k) => {
+        const value = cell.coefficients[k % 3][2 - Math.floor(k / 3)]
+        td.textContent = minus(value.toFixed(2))
+        td.classList.toggle('sure', value > 0)
+      })
+      find('explain').textContent = cell.certified
+        ? 'All nine are positive, so M(ρ) is positive definite on the whole cell.'
+        : inconclusive(cell)
+    }
+
+    const refine = (n: number) => {
+      const before = { n: Math.sqrt(cells.length), cells }
+      const centre = cells[picked]
+      const [x, y] = [centre.r1, centre.r2].map(([lo, hi]) => (lo + hi) / 2 + 1e-9)
+      cells = certifyGrid(n)
+      holder.style.setProperty('--n', String(n))
+      holder.replaceChildren(...cells.map((cell) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.setAttribute('aria-label', describe(cell))
+        // Start from the state of the cell it was cut from, then change.
+        const parent = before.cells[
+          Math.floor((cell.row * before.n) / n) * before.n + Math.floor((cell.column * before.n) / n)
+        ]
+        button.className = `cell${(still.matches ? cell : parent).certified ? ' sure' : ''}`
+        return button
+      }))
+      holder.getBoundingClientRect()
+      buttons().forEach((button, i) => button.classList.toggle('sure', cells[i].certified))
+      const sure = cells.filter((cell) => cell.certified).length
+      find('verdict').textContent = `${sure} of ${cells.length} cells certified`
+      levels.forEach((level) => level.setAttribute('aria-pressed', String(Number(level.dataset.level) === n)))
+      pick(cells.findIndex((c) => x >= c.r1[0] && x <= c.r1[1] && y >= c.r2[0] && y <= c.r2[1]))
+    }
+
+    find('levels').hidden = false
+    levels.forEach((level) => level.addEventListener('click', () => refine(Number(level.dataset.level))))
+    holder.addEventListener('click', (event) => {
+      const index = buttons().indexOf(event.target as HTMLButtonElement)
+      if (index >= 0) pick(index)
+    })
+    holder.addEventListener('keydown', (event) => {
+      const n = Math.sqrt(cells.length)
+      const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
+      if (!step) return
+      event.preventDefault()
+      const { row, column } = cells[picked]
+      const clamp = (v: number) => Math.min(n - 1, Math.max(0, v))
+      pick(clamp(row + step[1]) * n + clamp(column + step[0]), true)
+    })
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-certificate]').forEach(initialise)
+  })
+</script>
