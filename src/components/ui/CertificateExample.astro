@@ -1,7 +1,10 @@
 ---
 /** The model behind Certificate.astro, stated in full. */
 import katex from 'katex'
+import { getLocale } from '@/i18n/locales'
+import { certificate } from '@/i18n/messages/certificate'
 
+const t = certificate[getLocale(Astro.currentLocale)].example
 const math = (source: string) => katex.renderToString(source, { throwOnError: true })
 const system = math(String.raw`\dot x=A(\rho)x,\quad A(\rho)=\begin{bmatrix}0&1\\-k(\rho)&-c(\rho)\end{bmatrix}`)
 const stiffness = math(String.raw`k(\rho)=1-\tfrac12\rho_1\rho_2+\rho_1^2`)
@@ -12,11 +15,7 @@ const box = math(String.raw`[-1,1]^2`)
 ---
 
 <div class="certificate-example">
-  <p>
-    Example: a second-order system whose stiffness and damping depend on two parameters, and one
-    fixed matrix P. If the last line holds on the whole box <span set:html={box} />, the system is
-    exponentially stable for every parameter trajectory in the box, however fast it moves.
-  </p>
+  <p>{t.beforeBox} <span set:html={box} />{t.afterBox}</p>
   <div class="certificate-maths">
     <span set:html={system} />
     <span set:html={stiffness} />

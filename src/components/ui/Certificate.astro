@@ -9,8 +9,13 @@ import {
   LEVELS,
   certifyGrid,
   marginContour,
-  explainInconclusive as inconclusive,
+  sampledFloor,
 } from '@/lib/certificate'
+import { getLocale } from '@/i18n/locales'
+import { certificate } from '@/i18n/messages/certificate'
+
+const locale = getLocale(Astro.currentLocale)
+const t = certificate[locale]
 
 const math = (source: string) => katex.renderToString(source, { throwOnError: true })
 const cells = certifyGrid(DEFAULT_LEVEL)
@@ -18,17 +23,17 @@ const counts = LEVELS.map((n) => ({ n, sure: certifyGrid(n).filter((cell) => cel
 const contours = [0.2, 0.4, 0.8, 1.2, 1.6, 2, 2.4].map((level) => ({ level, d: marginContour(level, 800) }))
 const picked = cells.findIndex((cell) => !cell.certified)
 const cell = cells[picked]
-const range = ([lo, hi]: [number, number]) => `${lo} to ${hi}`.replaceAll('-', '−')
+const range = (bounds: [number, number]) => t.range(...bounds).replaceAll('-', '−')
 const number = (v: number) => v.toFixed(2).replace('-', '−')
 ---
 
-<div class="certificate" data-certificate>
+<div class="certificate" data-certificate data-locale={locale}>
   <div class="certificate-plot">
-    <div class="certificate-levels" role="group" aria-label="Grid resolution" data-levels hidden>
+    <div class="certificate-levels" role="group" aria-label={t.levels} data-levels hidden>
       {counts.map(({ n, sure }) => (
         <button type="button" data-level={n} aria-pressed={n === DEFAULT_LEVEL ? 'true' : 'false'}>
           <span>{n} × {n}</span>
-          <span>{sure} of {n * n}</span>
+          <span>{t.levelCount(sure, n * n)}</span>
         </button>
       ))}
     </div>
@@ -38,7 +43,7 @@ const number = (v: number) => v.toFixed(2).replace('-', '−')
         <div
           class="certificate-cells"
           role="group"
-          aria-label="Parameter box, one button per cell. Arrow keys move between cells."
+          aria-label={t.box}
           style={`--n:${DEFAULT_LEVEL}`}
           data-cells
         >
@@ -47,7 +52,7 @@ const number = (v: number) => v.toFixed(2).replace('-', '−')
               type="button"
               class:list={['cell', { sure: c.certified }]}
               aria-pressed={index === picked ? 'true' : 'false'}
-              aria-label={`ρ1 ${range(c.r1)}, ρ2 ${range(c.r2)}: ${c.certified ? 'certified' : 'inconclusive'}`}
+              aria-label={t.cell(range(c.r1), range(c.r2), c.certified ? t.certified : t.inconclusive)}
               tabindex={index === picked ? 0 : -1}
             />
           ))}
@@ -59,20 +64,20 @@ const number = (v: number) => v.toFixed(2).replace('-', '−')
       <span class="axis axis-x" aria-hidden="true"><span>−1</span><span set:html={math('\\rho_1')} /><span>1</span></span>
     </div>
     <ul class="certificate-key">
-      <li><span class="key-swatch sure"></span>Certified</li>
-      <li><span class="key-swatch"></span>Inconclusive</li>
-      <li><svg viewBox="0 0 32 16" aria-hidden="true"><path d="M0 12C10 12 14 4 32 4" /></svg><span>Level curves of <span set:html={math('\\lambda_{\\min}(M(\\rho))')} /></span></li>
+      <li><span class="key-swatch sure"></span>{t.key.certified}</li>
+      <li><span class="key-swatch"></span>{t.key.inconclusive}</li>
+      <li><svg viewBox="0 0 32 16" aria-hidden="true"><path d="M0 12C10 12 14 4 32 4" /></svg><span>{t.key.contours} <span set:html={math('\\lambda_{\\min}(M(\\rho))')} /></span></li>
     </ul>
   </div>
 
   <div class="certificate-readout" aria-live="polite" data-readout>
     <p class="certificate-verdict" data-verdict>
-      {cells.filter((c) => c.certified).length} of {cells.length} cells certified
+      {t.verdict(cells.filter((c) => c.certified).length, cells.length)}
     </p>
     <table>
       <caption>
-        Smallest eigenvalue of each coefficient on the cell{' '}
-        <span class="nowrap">ρ<sub>1</sub> <span data-r1>{range(cell.r1)}</span>,</span>{' '}
+        {t.caption}{' '}
+        <span class="nowrap">ρ<sub>1</sub> <span data-r1>{range(cell.r1)}</span>{t.comma}</span>{' '}
         <span class="nowrap">ρ<sub>2</sub> <span data-r2>{range(cell.r2)}</span></span>
       </caption>
       <tbody data-coefficients>
@@ -85,22 +90,23 @@ const number = (v: number) => v.toFixed(2).replace('-', '−')
       </tbody>
     </table>
     <p data-explain>
-      {cell.certified
-        ? 'All nine are positive, so M(ρ) is positive definite on the whole cell.'
-        : inconclusive(cell)}
+      {cell.certified ? t.positive : t.undecided(sampledFloor(cell))}
     </p>
   </div>
 </div>
 
 <script>
-  import { certifyGrid, explainInconclusive as inconclusive, type Cell } from '@/lib/certificate'
+  import { certifyGrid, sampledFloor, type Cell } from '@/lib/certificate'
+  import { getLocale } from '@/i18n/locales'
+  import { certificate } from '@/i18n/messages/certificate'
 
   const minus = (text: string) => text.replaceAll('-', '−')
-  const range = ([lo, hi]: [number, number]) => minus(`${lo} to ${hi}`)
 
   function initialise(root: HTMLElement) {
     if (root.dataset.ready) return
     root.dataset.ready = 'true'
+    const t = certificate[getLocale(root.dataset.locale)]
+    const range = (bounds: [number, number]) => minus(t.range(...bounds))
     const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!
     const holder = find('cells')
     const levels = [...root.querySelectorAll<HTMLButtonElement>('[data-level]')]
@@ -111,7 +117,7 @@ const number = (v: number) => v.toFixed(2).replace('-', '−')
     let picked = buttons().findIndex((button) => button.getAttribute('aria-pressed') === 'true')
 
     const describe = (cell: Cell) =>
-      minus(`ρ1 ${range(cell.r1)}, ρ2 ${range(cell.r2)}: `) + (cell.certified ? 'certified' : 'inconclusive')
+      t.cell(range(cell.r1), range(cell.r2), cell.certified ? t.certified : t.inconclusive)
 
     const pick = (index: number, focus = false) => {
       picked = index
@@ -128,9 +134,7 @@ const number = (v: number) => v.toFixed(2).replace('-', '−')
         td.textContent = minus(value.toFixed(2))
         td.classList.toggle('sure', value > 0)
       })
-      find('explain').textContent = cell.certified
-        ? 'All nine are positive, so M(ρ) is positive definite on the whole cell.'
-        : inconclusive(cell)
+      find('explain').textContent = cell.certified ? t.positive : t.undecided(sampledFloor(cell))
     }
 
     const refine = (n: number) => {
@@ -153,7 +157,7 @@ const number = (v: number) => v.toFixed(2).replace('-', '−')
       holder.getBoundingClientRect()
       buttons().forEach((button, i) => button.classList.toggle('sure', cells[i].certified))
       const sure = cells.filter((cell) => cell.certified).length
-      find('verdict').textContent = `${sure} of ${cells.length} cells certified`
+      find('verdict').textContent = t.verdict(sure, cells.length)
       levels.forEach((level) => level.setAttribute('aria-pressed', String(Number(level.dataset.level) === n)))
       pick(cells.findIndex((c) => x >= c.r1[0] && x <= c.r1[1] && y >= c.r2[0] && y <= c.r2[1]))
     }
