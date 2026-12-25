@@ -3,7 +3,6 @@ import Layout from '../layouts/Layout.astro'
 
 import { profile } from '@/settings'
 import { recentPublications } from '@/lib/publications'
-import ProfilePictures from '@/assets/Yicheng Xu.jpg'
 import Hero from '@/components/ui/Hero.astro'
 import Grid from '@/components/ui/Grid.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
@@ -15,12 +14,11 @@ const { fullName, title, institute, research_areas } = profile
 
 <Layout>
 	<!-- Hero Section -->
-	<section class='flex items-center gap-12 border-b border-base-content/15 pb-12'>
+	<section class='grid items-end gap-x-12 gap-y-8 xl:grid-cols-2 border-b border-base-content/15 pb-12'>
 		<Hero
 			fullName={fullName}
 			title={title}
 			institute={institute}
-			profilePicture={ProfilePictures}
 		/>
 	</section>
 

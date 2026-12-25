@@ -38,14 +38,16 @@ const lowest = Math.min(...history.flatMap((s) => s.agents.map(barrier)))
 interface Props {
   /** Adds the sliders, their readings, the barrier plot and the model. */
   controls?: boolean
+  /** For a small place: one caption line, without the legend. */
+  compact?: boolean
 }
 
-const { controls = false } = Astro.props
+const { controls = false, compact = false } = Astro.props
 const math = (tex: string, displayMode = false) => katex.renderToString(tex, { displayMode })
 const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
 ---
 
-<div class:list={['formation', { controls }]} data-formation data-still-time={STILL_TIME}>
+<div class:list={['formation', { controls, compact }]} data-formation data-still-time={STILL_TIME}>
   <figure class="stage">
     <svg
       viewBox="-4.4 -2.7 8.8 5.4"
@@ -89,15 +91,15 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
     <figcaption>
       <p class="invite" data-live-only hidden>Drag the leader or any agent.</p>
       <p class="playback" data-live-only hidden>
-        <button type="button" class="btn btn-sm btn-outline" data-run>Pause</button>
-        <button type="button" class="btn btn-sm btn-outline" data-reset>Reset</button>
+        <button type="button" class:list={['btn btn-sm', compact ? 'btn-ghost' : 'btn-outline']} data-run>Pause</button>
+        <button type="button" class:list={['btn btn-sm', compact ? 'btn-ghost' : 'btn-outline']} data-reset>Reset</button>
       </p>
-      <ul>
+      {!compact && <ul>
         <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M0-7 7 0 0 7-7 0Z" class="key-leader" /></svg>Leader</li>
         <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5" class="key-full" /></svg>Agent</li>
         <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5" class="key-steered" /></svg>Steered by the barrier</li>
         <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="4" class="key-full" /><circle r="7.5" class="key-ring" /></svg>At the speed limit</li>
-      </ul>
+      </ul>}
       <slot />
     </figcaption>
   </figure>
@@ -559,6 +561,29 @@ const zero = `${(PLOT.high / (PLOT.high - PLOT.low)) * 100}%`
     border-color: currentColor;
     color: inherit;
     min-height: 2.5rem;
+  }
+
+  .compact figcaption {
+    font-size: 0.875rem;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    /* The caption appears with the script. Its line is reserved so nothing moves. */
+    min-height: 3rem;
+  }
+
+  .compact .invite {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .compact .playback {
+    gap: 0;
+    margin-right: -0.75rem;
+  }
+
+  .compact .playback .btn {
+    border-color: transparent;
+    min-height: 2rem;
   }
 
   .controls {
