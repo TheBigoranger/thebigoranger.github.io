@@ -2,7 +2,7 @@
 title: "Some Math Facts Behind Control Theory"
 date: 2025-01-22 14:54:26
 tags: ["Control Theory", "Stability", "Lyapunov"]
-excerpt: "Continuous- and discrete-time Lyapunov tests, matrix exponentials, and spectral mappings with corrected quantifiers and matrix ordering."
+excerpt: "Continuous- and discrete-time Lyapunov tests, matrix exponentials, and spectral mappings, with proofs."
 ---
 
 ## Continuous-time Lyapunov stability
@@ -21,8 +21,8 @@ A\ \text{is Hurwitz}
 \label{ct-lyapunov-inequality}
 $$
 
-The condition is an LMI in $P$. The original Hexo note gave both a trajectory
-argument and a Jordan-form construction; both are retained below.
+The condition is an LMI in $P$. The proof below uses a trajectory argument for
+one direction and a Jordan-form construction for the other.
 
 **Why symmetry matters.** In the standard LMI notation, $P\succ0$ already
 means that $P$ is symmetric positive definite. It is not enough to allow a
@@ -72,11 +72,10 @@ $\dot V\le-\alpha V$. Therefore
 $V(x(t))\le e^{-\alpha t}V(x(0))$, so every trajectory decays
 exponentially and $A$ must be Hurwitz.
 
-Equivalently, if $A$ were not Hurwitz there would be at least one nonzero
-real invariant direction, or a real subspace associated with a complex
-eigenpair, that did not decay. The older sentence claiming this for *every*
-nonzero initial state was too strong; the existence of one such direction is
-the contradiction needed here.
+Equivalently, if $A$ were not Hurwitz there would be at least one nonzero real
+invariant direction, or a real subspace associated with a complex eigenpair,
+that did not decay. This need not hold for *every* nonzero initial state; the
+existence of one such direction is the contradiction needed here.
 
 </details>
 
@@ -111,12 +110,11 @@ this finite induction constructs all $p_i$.
 
 For a conjugate eigenpair $a\pm ib$ with $a<0$, a real Jordan block has
 $R=\begin{bmatrix}a&b\\-b&a\end{bmatrix}$ on its diagonal and $I_2$ on its
-superdiagonal. Take
-$D=\operatorname{diag}(p_1I_2,\ldots,p_rI_2)$. Because
+superdiagonal. Take $D=\operatorname{diag}(p_1I_2,\ldots,p_rI_2)$. Because
 $R^\top+R=2aI_2$, the same Schur-complement induction applies with $a$ in
-place of $\lambda$. Permuting odd and even coordinates exposes the two
-identical scalar chains described in the original proof. Combining the
-blocks proves $\eqref{ct-jordan-inequality}$ and hence the theorem.
+place of $\lambda$. Permuting odd and even coordinates exposes two identical
+scalar chains. Combining the blocks proves $\eqref{ct-jordan-inequality}$ and
+hence the theorem.
 
 </details>
 </details>
@@ -228,13 +226,11 @@ $$
 0<p_1<\delta^2p_2.
 $$
 
-For $r>2$, choose a positive trailing block and then take $p_1>0$
-sufficiently small; the Schur complement stays positive. Finite induction
-constructs the whole block. When $\lambda=0$, the same recursion handles the
-nilpotent superdiagonal—the block is not simply the zero matrix when
-$r>1$. Pairing conjugate blocks yields a real positive-definite $P$ for real
-$F$. This retains the original induction while correcting its displayed
-Jordan-block entries.
+For $r>2$, choose a positive trailing block and then take $p_1>0$ sufficiently
+small; the Schur complement stays positive. Finite induction constructs the
+whole block. When $\lambda=0$, the same recursion handles the nilpotent
+superdiagonal; the block is not the zero matrix when $r>1$. Pairing conjugate
+blocks yields a real positive-definite $P$ for real $F$.
 
 </details>
 </details>
@@ -267,9 +263,8 @@ discrete analogue of $\eqref{ct-integral}$.
 <details>
 <summary>Converse direction</summary>
 
-If $P-F^\top PF=Q\succ0$, the discrete Lyapunov inequality already proved
-that $F$ is Schur. This is the immediate implication recorded in the Hexo
-proof.
+If $P-F^\top PF=Q\succ0$, the discrete Lyapunov inequality already proved that
+$F$ is Schur.
 
 </details>
 
@@ -345,8 +340,8 @@ P-e^{B^\top t}Pe^{Bt}
 =-\int_0^t e^{B^\top s}(B^\top P+PB)e^{Bs}\,ds\succ0
 $$
 
-for every $t>0$. This separates the exact stability statement—which has no
-small-$t$ restriction—from the Taylor argument, which does take $t\to0$.
+for every $t>0$. The exact stability statement has no small-$t$ restriction,
+whereas the Taylor argument does take $t\to0$.
 
 </details>
 
@@ -385,7 +380,9 @@ A=(F-I)(F+I)^{-1},
 $$
 
 provided $-1\notin\sigma(F)$. On eigenvalues, the map is
-$\mu=(1+\lambda)/(1-\lambda)$. These signs are easy to reverse accidentally;
+$\mu=(1+\lambda)/(1-\lambda)$. These signs are easy to reverse;
+testing $\lambda=-1$, which maps to $\mu=0$, is a quick check.
+
 <details>
 <summary>From the left half-plane to the unit disk</summary>
 
@@ -421,11 +418,10 @@ negative real part because $|\lambda(F)|<1$. This embeds the discrete system
 in a stable continuous flow.
 
 This is not a universal real-matrix proof. A singular Schur matrix has no
-matrix logarithm at all, and a real logarithm has additional parity
-conditions on Jordan blocks associated with negative real eigenvalues.
-Those exceptions invalidate the original claim that every real Schur matrix
-always has a real logarithm, though the viewpoint remains useful whenever
-the stated hypotheses hold.
+matrix logarithm at all, and a real logarithm has additional parity conditions
+on Jordan blocks associated with negative real eigenvalues. A real Schur
+matrix therefore need not have a real logarithm, but the viewpoint remains
+useful whenever the stated hypotheses hold.
 
 </details>
 
@@ -451,13 +447,11 @@ A^\top P+PA
 \end{aligned}
 $$
 
-Therefore $F^\top PF-P\prec0$ implies $A^\top P+PA\prec0$. This is the
-inverse of the preceding Cayley calculation; the corrected signs can be
-checked with $z=-1$, which maps to zero in the forward direction.
+Therefore $F^\top PF-P\prec0$ implies $A^\top P+PA\prec0$. This is the inverse
+of the preceding Cayley calculation; the signs can be checked with $z=-1$,
+which maps to zero in the forward direction.
 
 </details>
-
-testing $\lambda=-1$, which maps to $\mu=0$, is a quick check.
 
 ## A useful LMI interpretation
 
@@ -467,12 +461,12 @@ $$
 A^\top P+PA\prec0,\qquad P\succ0
 $$
 
-is linear in $P$ when $A$ is fixed, hence it is an LMI feasibility problem.
-It certifies one quadratic metric shared by every trajectory. If $A$ depends
-on parameters, requiring one constant $P$ can be conservative; parameter-
+is linear in $P$ when $A$ is fixed, hence it is an LMI feasibility problem. It
+certifies one quadratic metric shared by every trajectory. If $A$ depends on
+parameters, requiring one constant $P$ can be conservative; parameter-
 dependent certificates reduce conservatism but introduce polynomial or
-rational dependence that must itself be certified. That is precisely the
-setting in which grid- and Bernstein-based tools become useful.
+rational dependence that must itself be certified. Grid- and Bernstein-based
+tools are useful in this setting.
 
 ## References
 

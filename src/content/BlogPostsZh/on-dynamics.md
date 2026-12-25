@@ -22,7 +22,7 @@ Q_j=\sum_i F_i^\top\frac{\partial r_i}{\partial q_j}.
 \label{generalized-force}
 $$
 
-式 $\eqref{generalized-force}$ 就是广义力的定义。Hexo 文章中的速度形式可由坐标映射求导得到：
+式 $\eqref{generalized-force}$ 就是广义力的定义。速度形式可由坐标映射求导得到：
 
 $$
 \dot r_i
@@ -35,9 +35,7 @@ $$
 
 于是 $Q_j=\sum_i F_i^\top(\partial\dot r_i/\partial\dot q_j)$。显含时间的那一项与 $\dot q$ 无关，因此在求偏导时消失。
 
-欧拉-拉格朗日方程本身则由达朗贝尔原理得出。
-
-记动能为 $T$，势能为 $V$，并定义 $L(q,\dot q,t)=T-V$。由达朗贝尔原理可得
+记动能为 $T$，势能为 $V$，并定义 $L(q,\dot q,t)=T-V$。由达朗贝尔原理可得欧拉-拉格朗日方程
 
 $$
 \frac{d}{dt}\left(\frac{\partial L}{\partial\dot q_j}\right)

@@ -3,12 +3,12 @@ export const profile = {
 	title: 'Systems Engineer',
 	institute: 'Applied Materials',
 	research_areas: [
-		{title: 'Multi-agent system', description: 'Study of coordination, consensus, and control of interacting agents operating over networked environments, with emphasis on scalability and distributed decision-making.', field: 'MAS'},
-		{title: 'Anti-windup control', description: 'Design methods that prevent integrator windup in feedback controllers, ensuring stability and good performance under actuator saturation.', field: 'AW control'},
-		{title: 'Event-triggered Control', description: 'A control strategy that updates signals only when necessary, reducing communication and computation while maintaining system stability.', field: 'ETC'},
-		{title: 'Linear Parameter-Varying Systems', description: 'Dynamic models whose behavior depends on measurable, time-varying parameters, enabling systematic gain-scheduled or robust control design.', field: 'LPV system'},
-		{title: 'Distributed Optimization', description: 'Algorithms that allow multiple agents to cooperatively solve a global optimization problem using only local information and neighbor communication.', field: 'Distributed optimization'},
-		{title: 'Control Barrier Function', description:'A formal method for enforcing safety constraints, ensuring system trajectories remain within predefined safe sets through real-time constraint-based control.', field: 'CBF'}		
+		{title: 'Multi-agent system', description: 'Coordination, consensus, and control of agents that interact over a network, with emphasis on scalability and distributed decision-making.', field: 'MAS'},
+		{title: 'Anti-windup control', description: 'Design methods that prevent integrator windup in feedback controllers, so the closed loop stays stable and performs well when actuators saturate.', field: 'AW control'},
+		{title: 'Event-triggered Control', description: 'A control strategy that updates signals only when necessary, which reduces communication and computation and keeps the system stable.', field: 'ETC'},
+		{title: 'Linear Parameter-Varying Systems', description: 'Dynamic models whose behavior depends on measurable, time-varying parameters, used to design gain-scheduled or robust controllers.', field: 'LPV system'},
+		{title: 'Distributed Optimization', description: 'Algorithms with which agents solve a global optimization problem together, using only local information and communication with their neighbors.', field: 'Distributed optimization'},
+		{title: 'Control Barrier Function', description:'A formal method for safety. Constraints on the control input, enforced in real time, keep the system trajectories inside a predefined safe set.', field: 'CBF'}		
 		// { title: 'Physics', description: 'Brief description of the research interest', field: 'physics' },
 	],
 }
@@ -35,5 +35,5 @@ export const template = {
 
 export const seo = {
 	title: "Yicheng Xu | Systems Engineer in Control & Optimization",
-	description: "Research in multi-agent systems, dynamic output feedback, anti-windup control, event-trigger control, distributed optimization, linear parameter varying system and control barrier function.",
+	description: "Research in multi-agent systems, dynamic output feedback, anti-windup control, event-triggered control, distributed optimization, linear parameter-varying systems, and control barrier functions.",
 }

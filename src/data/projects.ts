@@ -97,7 +97,7 @@ export const projects: ProjectRecord[] = [
     summary:
       'An autonomous underwater vehicle that the Underwater Robotics Project at UC Irvine is building for the 2027 RoboSub competition.',
     description:
-      'Student teams for mechanics, electronics, controls, and perception turn a BlueROV2 into a vehicle that completes the RoboSub tasks without a pilot.',
+      'Four student teams (mechanical, electrical, controls, and perception) are turning a BlueROV2 into a vehicle that completes the RoboSub tasks without a pilot.',
     tags: ['BlueROV2', 'ROS 2', 'ArduSub', 'Gazebo'],
     href: '/project/robosub',
     links: [

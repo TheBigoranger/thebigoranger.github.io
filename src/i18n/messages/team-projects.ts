@@ -8,35 +8,35 @@ export const teamProjects = defineMessages({
       period: "Sep 2024 – Dec 2026",
       photo: "Resolution test patterns made with the team's lithography stepper, seen under a microscope.",
       about: {
-        heading: "What the team does",
-        text: "Irvine Hacker Fab is the UC Irvine chapter of Hacker Fab, a network of student labs that started at Carnegie Mellon University. Commercial chipmaking tools cost far more than a student group can pay, so the team designs its own, builds them from affordable parts, and publishes the designs for others to copy.",
+        heading: "About the team",
+        text: "Irvine Hacker Fab is the UC Irvine chapter of Hacker Fab, a network of student labs that started at Carnegie Mellon University. Commercial chipmaking tools are far beyond a student budget, so the team designs and builds its own from affordable parts and publishes the designs.",
       },
       parts: {
         heading: "The tools",
         items: [
           {
             name: "Lithography stepper",
-            text: "Projects a pattern through a microscope objective onto a coated wafer. A three-axis stage positions the wafer. It has patterned 5-micron features on silicon.",
+            text: "Projects a pattern through a microscope objective onto a photoresist-coated wafer on a three-axis stage. It has patterned 5-micron features on silicon.",
             photo: "Lithography stepper with its projector, objective, and three-axis stage",
           },
           {
             name: "Spin coater",
-            text: "Spreads photoresist into a thin, even film. The first version reached 2,000 rpm for less than $100 in parts. The second adds an encoder and a touchscreen.",
+            text: "Spreads photoresist into a thin, even film. The first version cost less than $100 in parts and reached 2,000 rpm. The second has an encoder and a touchscreen.",
             photo: "Second version of the spin coater, with a printed housing and a touchscreen",
           },
           {
             name: "Tube furnace",
-            text: "Heats wafers for steps such as oxide growth. A thermocouple and a controller hold the temperature. It reached about 840 °C in tests.",
+            text: "Heats wafers for steps such as oxide growth, with a thermocouple and a controller to hold the temperature. It has reached about 840 °C.",
             photo: "Glowing tube inside the insulated tube furnace",
           },
         ],
       },
       contributions: {
-        heading: "What I did",
+        heading: "My role",
         items: [
-          "Organized the team, from its meetings to the purchasing of parts and the contact with faculty.",
-          "Raised and managed funding from the UROP and Calit2 IRT programs.",
-          "Mentored the student teams that designed and built the three tools.",
+          "Organized the team, including its meetings, parts orders, and contact with faculty.",
+          "Raised and managed funding from UROP and Calit2 IRT.",
+          "Mentored the students who designed and built the tools.",
         ],
       },
     },
@@ -45,8 +45,8 @@ export const teamProjects = defineMessages({
       period: "Fall 2026",
       photo: "The team's underwater vehicle, with its electronics in the clear tube.",
       about: {
-        heading: "What the team does",
-        text: "The Underwater Robotics Project at UC Irvine was founded in January 2026 to compete in RoboSub 2027, where vehicles complete underwater tasks without a pilot. The team starts from a BlueROV2, a remotely operated vehicle, and adds the sensors, mechanisms, and software it needs to act on its own.",
+        heading: "About the team",
+        text: "The Underwater Robotics Project was founded at UC Irvine in January 2026 to compete in RoboSub 2027, where vehicles complete underwater tasks without a pilot. The team starts from a BlueROV2, which is normally driven by remote control, and adds the sensors, mechanisms, and software to run it autonomously.",
       },
       parts: {
         heading: "The vehicle",
@@ -70,11 +70,11 @@ export const teamProjects = defineMessages({
         ],
       },
       contributions: {
-        heading: "What I did",
+        heading: "My role",
         items: [
-          "Helped the team find its faculty advisor and prepared the first meetings with their research group.",
-          "Advised the electrical team to plan its work from the BlueROV2 circuits, and the controls team on simulation with Gazebo and ROS.",
-          "Guided the student leads on their funding proposal and its schedule.",
+          "Helped the team find a faculty advisor and prepared the first meetings with the advisor's research group.",
+          "Advised the electrical team to start from the BlueROV2 circuits, and the controls team to simulate with Gazebo and ROS.",
+          "Guided the student leads through their funding proposal and its deadlines.",
         ],
       },
     },
@@ -85,35 +85,35 @@ export const teamProjects = defineMessages({
       period: "2024 年 9 月 – 2026 年 12 月",
       photo: "显微镜下的分辨率测试图形，由团队自制的步进光刻机制作。",
       about: {
-        heading: "团队在做什么",
-        text: "Irvine Hacker Fab 是 Hacker Fab 在加州大学尔湾分校的分部。Hacker Fab 是一个学生实验室网络，发源于卡内基梅隆大学。商用芯片制造设备的价格远超学生团队的承受能力，因此团队自行设计设备，用便宜的零件制造，并公开设计供他人复制。",
+        heading: "团队简介",
+        text: "Irvine Hacker Fab 是 Hacker Fab 在加州大学尔湾分校的分部。Hacker Fab 是一个学生实验室网络，发源于卡内基梅隆大学。商用芯片制造设备远超学生团队的预算，所以团队用便宜的零件自行设计和制造，并公开设计。",
       },
       parts: {
         heading: "自制设备",
         items: [
           {
             name: "步进光刻机",
-            text: "通过显微物镜将图形投影到涂胶的晶圆上，晶圆由三轴位移台定位。已在硅片上制作出 5 微米的图形。",
+            text: "通过显微物镜把图形投影到三轴位移台上的涂胶晶圆。已在硅片上制作出 5 微米的图形。",
             photo: "步进光刻机，可见投影光机、物镜和三轴位移台",
           },
           {
             name: "旋涂机",
-            text: "将光刻胶甩成均匀的薄膜。第一版零件成本不到 100 美元，转速达到 2000 转/分；第二版增加了编码器和触摸屏。",
+            text: "把光刻胶甩成均匀的薄膜。第一版零件成本不到 100 美元，转速达到 2000 转/分。第二版带有编码器和触摸屏。",
             photo: "第二版旋涂机，带有 3D 打印外壳和触摸屏",
           },
           {
             name: "管式炉",
-            text: "加热晶圆，用于氧化层生长等工艺，由热电偶和控制器保持温度。测试中达到约 840 °C。",
+            text: "加热晶圆，用于生长氧化层等工艺，由热电偶和控制器保持温度。测试中达到过约 840 °C。",
             photo: "保温层中发光的管式炉炉管",
           },
         ],
       },
       contributions: {
-        heading: "我的工作",
+        heading: "我的职责",
         items: [
-          "组织团队运作，包括会议、零件采购以及与教授的联络。",
-          "从 UROP 和 Calit2 IRT 项目筹集并管理经费。",
-          "指导学生小组设计和制造三种设备。",
+          "组织团队，包括开会、采购零件和联络教授。",
+          "筹集并管理 UROP 和 Calit2 IRT 经费。",
+          "指导学生设计和制造设备。",
         ],
       },
     },
@@ -122,8 +122,8 @@ export const teamProjects = defineMessages({
       period: "2026 年秋季",
       photo: "团队的水下航行器，电子设备位于透明舱体内。",
       about: {
-        heading: "团队在做什么",
-        text: "加州大学尔湾分校水下机器人团队（Underwater Robotics Project）成立于 2026 年 1 月，目标是参加 2027 年 RoboSub 竞赛。参赛航行器须在无人操控的情况下完成水下任务。团队以遥控水下机器人 BlueROV2 为基础，加装自主运行所需的传感器、机构和软件。",
+        heading: "团队简介",
+        text: "加州大学尔湾分校水下机器人团队（Underwater Robotics Project）成立于 2026 年 1 月，目标是参加 2027 年 RoboSub 竞赛。竞赛要求航行器在无人操控的情况下完成水下任务。团队从遥控水下机器人 BlueROV2 入手，加装传感器、机构和软件，让它自主运行。",
       },
       parts: {
         heading: "航行器的组成",
@@ -147,11 +147,11 @@ export const teamProjects = defineMessages({
         ],
       },
       contributions: {
-        heading: "我的工作",
+        heading: "我的职责",
         items: [
-          "协助团队找到指导教授，并筹备与该课题组的首次会面。",
-          "建议电气小组从 BlueROV2 的电路入手制定计划，并就 Gazebo 与 ROS 仿真向控制小组提供建议。",
-          "指导学生负责人撰写经费申请并安排进度。",
+          "帮团队找到指导教授，并准备与其课题组的首次会面。",
+          "建议电气小组从 BlueROV2 的电路入手，控制小组用 Gazebo 和 ROS 做仿真。",
+          "指导学生负责人写经费申请、把握截止时间。",
         ],
       },
     },

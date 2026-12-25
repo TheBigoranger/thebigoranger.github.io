@@ -24,7 +24,7 @@ const projectTexts = {
     title: "RoboSub",
     category: "水下机器人",
     summary: "加州大学尔湾分校水下机器人团队（Underwater Robotics Project）为 2027 年 RoboSub 竞赛研制的自主水下航行器。",
-    description: "机械、电气、控制和感知四个学生小组将 BlueROV2 改造为无需人工操控即可完成 RoboSub 任务的航行器。",
+    description: "机械、电气、控制和感知四个学生小组正在改造一台 BlueROV2，让它无需人工操控就能完成 RoboSub 任务。",
     tags: ["BlueROV2", "ROS 2", "ArduSub", "Gazebo"],
   },
   "3d-models": {

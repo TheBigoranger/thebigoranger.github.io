@@ -11,7 +11,7 @@ export const gridLmia = defineMessages({
     problem: {
       heading: "The problem it solves",
       text: "Parameter-dependent linear matrix inequalities must hold over a continuous parameter domain. When scheduling parameters vary with time, derivatives of parameter-dependent decisions also enter the conditions. Standard semidefinite programming solvers need a finite collection of constraints, so the continuum condition needs a finite certificate.",
-      caption: "Search for parameter-dependent decision functions that certify the matrix inequality over every admissible parameter and rate—not only at sampled points.",
+      caption: "The unknowns are parameter-dependent decision functions that certify the matrix inequality at every admissible parameter and rate, including between sampled points.",
     },
     representation: {
       heading: "How GriD-LMIA represents the problem",
@@ -35,7 +35,7 @@ export const gridLmia = defineMessages({
         "Box-specific fixed-order certificates rather than a general SOS parser.",
       ],
     },
-    links: "Continue with the project",
+    links: "Links",
   },
   zh: {
     latestRelease: "GitHub 最新发布版本",
@@ -46,7 +46,7 @@ export const gridLmia = defineMessages({
     problem: {
       heading: "要解决的问题",
       text: "参数依赖线性矩阵不等式必须在连续的参数域上成立。当调度参数随时间变化时，参数依赖决策量的导数也会进入条件。标准的半定规划求解器只能处理有限个约束，因此连续域上的条件需要一个有限证书。",
-      caption: "寻找参数依赖的决策函数，使矩阵不等式对所有容许的参数及其变化率都得到证明，而不只是在采样点上成立。",
+      caption: "待求的是参数依赖的决策函数，它们要证明矩阵不等式对所有容许的参数及其变化率成立，包括采样点之间。",
     },
     representation: {
       heading: "GriD-LMIA 如何表示问题",
@@ -70,6 +70,6 @@ export const gridLmia = defineMessages({
         "盒形域专用的固定阶证书，而非通用的平方和（SOS）解析器。",
       ],
     },
-    links: "进一步了解该项目",
+    links: "相关链接",
   },
 });

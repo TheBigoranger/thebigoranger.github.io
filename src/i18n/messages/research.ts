@@ -5,8 +5,8 @@ export const research = defineMessages({
     title: "Research",
     heading: "Research Statement",
     statement: [
-      "The increasing availability of inexpensive sensors, processors, and actuators makes it possible to deploy large networks of simple agents, motivating my research on scalable and safety-aware control for multi-agent systems (MAS). Cheap agents enable practical large-scale deployment but also introduce real-world constraints such as actuator saturation, limited communication, nonlinear dynamics, and heterogeneous mission objectives. My work addresses these challenges by integrating anti-windup control for saturation handling, event-triggered mechanisms for communication efficiency, and linear parameter-varying (LPV) modeling to capture nonlinear behavior while preserving tractable optimization-based design.",
-      "A central focus of my research is distributed optimization, which allows agents to cooperatively solve global tasks using only local interactions. In this context, I found that the finite condition number of the Laplacian matrix plays a critical role in determining convergence and coordination performance, motivating algorithms that explicitly account for or regulate network connectivity properties. When individual agents pursue their own objectives but must satisfy collective safety requirements—such as maintaining connectivity or avoiding collisions—I employ Control Barrier Functions (CBFs) to guarantee forward-invariant safety constraints. By combining distributed optimization, LPV modeling, anti-windup design, event-triggered communication, and CBF-based safety, my research aims to build a unified control framework that is robust, scalable, efficient, and suitable for real-world deployment in large-scale MAS.",
+      "Sensors, processors, and actuators are now cheap enough to deploy large networks of simple agents, which motivates my research on scalable and safety-aware control for multi-agent systems (MAS). Cheap agents make large-scale deployment practical, but they come with real constraints: actuator saturation, limited communication, nonlinear dynamics, and heterogeneous mission objectives. I use anti-windup control to handle saturation, event-triggered mechanisms to save communication, and linear parameter-varying (LPV) models to capture nonlinear behavior while keeping optimization-based design tractable.",
+      "A central part of my research is distributed optimization, in which agents solve global tasks together using only local interactions. I found that the finite condition number of the Laplacian matrix plays a key role in convergence and coordination performance, which motivates algorithms that explicitly account for or regulate the connectivity of the network. When agents pursue their own objectives but must also satisfy collective safety requirements, such as maintaining connectivity or avoiding collisions, I use Control Barrier Functions (CBFs) to guarantee forward invariance of the safety constraints. My aim is to combine distributed optimization, LPV modeling, anti-windup design, event-triggered communication, and CBF-based safety in one control framework that is robust, scalable, efficient, and suitable for deployment in large-scale MAS.",
     ],
     areas: "Research Areas",
     currentProjects: {
@@ -15,20 +15,20 @@ export const research = defineMessages({
         {
           title: "System performance of Leader-following Heterogeneous Linear Parameter Varying Multi-Agent-System",
           description:
-            "Leader-following control of LPV heterogeneous multi-agent systems focuses on coordinating agents whose dynamics vary across both time and operating conditions, while also differing from one another. By modeling each agent as a linear parameter-varying (LPV) system, this framework captures nonlinear behaviors and heterogeneity in a tractable way. The goal is to design distributed controllers that allow all agents—despite having distinct and parameter-varying dynamics—to track a designated leader’s trajectory using only local communication. This approach enables robust coordination under uncertainty, accommodates dynamically changing environments, and supports scalable formation control for large, diverse multi-agent networks.",
+            "This project coordinates agents whose dynamics differ from one another and vary with time and operating conditions. Modeling each agent as a linear parameter-varying (LPV) system captures the nonlinear behavior and the heterogeneity in a tractable way. The goal is to design distributed controllers with which every agent tracks the trajectory of a designated leader using only local communication. The approach supports robust coordination under uncertainty and in changing environments, and scalable formation control for large, diverse networks.",
         },
         {
           title: "Regularity of the matrix control barrier function",
           description:
-            "Matrix Control Barrier Functions (MCBFs) generalize traditional scalar CBFs by enforcing matrix-valued safety constraints, e.g., connectivity preservation or positive definiteness. It also include the application to realize the Boolean-OR framework, allowing multiple safety conditions to be satisfied in a disjunctive manner within a single matrix inequality. This structure dramatically enlarges the feasible region for safe control, giving systems greater flexibility when navigating complex environments or handling coupled constraints. However, this expanded feasible set also introduces significant regularity challenges: ensuring smoothness, continuity and Lipschitz continuity becomes more difficult when safety is encoded through matrix inequalities that represent multiple logical alternatives. Therefore, understanding and guaranteeing the regularity of MCBFs is crucial for maintaining well-posedness and enabling robust, optimization-based safety enforcement in high-dimensional or heterogeneous multi-agent systems.",
+            "Matrix Control Barrier Functions (MCBFs) generalize scalar CBFs by enforcing matrix-valued safety constraints, e.g., connectivity preservation or positive definiteness. They can also realize a Boolean-OR framework, in which a single matrix inequality combines multiple safety conditions disjunctively. This structure enlarges the feasible region for safe control and gives systems more flexibility in complex environments or under coupled constraints. The larger feasible set also makes regularity harder: smoothness, continuity, and Lipschitz continuity are more difficult to ensure when a matrix inequality represents several logical alternatives. This project studies how to guarantee the regularity of MCBFs, on which well-posedness and robust, optimization-based safety enforcement depend in high-dimensional or heterogeneous multi-agent systems.",
         },
       ],
     },
     impact: {
       title: "Research Impact",
       paragraphs: [
-        "My research advances the foundations of multi-agent systems by bridging rigorous control theory with the practical realities of modern, low-cost autonomous platforms. By integrating anti-windup design, event-triggered control, LPV modeling, distributed optimization, and safety-critical barrier functions, I develop scalable frameworks that allow large groups of inexpensive agents to operate reliably despite limited actuation, communication constraints, nonlinear behaviors, and heterogeneous objectives. These contributions enable multi-agent networks to function more efficiently and robustly in applications such as autonomous robotics, environmental monitoring, distributed sensing, and intelligent infrastructure.",
-        "Beyond theoretical development, my work provides actionable tools that improve the deployability and safety of real-world networked systems. Insights such as the importance of the Laplacian condition number in distributed optimization, or the use of barrier-function-based constraints for maintaining connectivity and collision avoidance, give practitioners principled methods for designing cooperative algorithms that are both high-performance and provably safe. Ultimately, my research contributes to a future where large-scale autonomous systems can be deployed with confidence—operating efficiently, adapting to uncertainty, and guaranteeing safety even when composed of simple individual agents.",
+        "My research connects rigorous control theory with the practical limits of low-cost autonomous platforms. I combine anti-windup design, event-triggered control, LPV modeling, distributed optimization, and safety-critical barrier functions into scalable frameworks that let large groups of inexpensive agents operate reliably despite limited actuation, communication constraints, nonlinear behavior, and heterogeneous objectives. These frameworks make multi-agent networks more efficient and robust in applications such as autonomous robotics, environmental monitoring, distributed sensing, and intelligent infrastructure.",
+        "The work also gives practitioners tools for deploying real networked systems safely. For example, the role of the Laplacian condition number in distributed optimization, and barrier-function constraints that maintain connectivity and avoid collisions, give them principled ways to design cooperative algorithms that perform well and are provably safe. I hope this research helps people deploy large-scale autonomous systems with confidence, knowing that the systems run efficiently, adapt to uncertainty, and stay safe even when each agent is simple.",
       ],
     },
   },
@@ -36,8 +36,8 @@ export const research = defineMessages({
     title: "研究",
     heading: "研究陈述",
     statement: [
-      "随着传感器、处理器和执行器的成本不断降低，部署由大量简单智能体组成的大规模网络已成为可能，这促使我研究兼顾可扩展性与安全性的多智能体系统（MAS）控制。低成本智能体使大规模部署切实可行，但也带来了实际约束，例如执行器饱和、通信受限、非线性动力学以及异构的任务目标。针对这些挑战，我的工作将三类方法结合起来：用抗饱和控制处理执行器饱和，用事件触发机制提高通信效率，并用线性变参数（LPV）建模刻画非线性行为，同时使基于优化的设计仍易于求解。",
-      "分布式优化是我研究的一个核心方向，它使智能体仅凭局部交互即可协作完成全局任务。在这一问题中，我发现拉普拉斯矩阵的有限条件数对收敛性能与协调性能起着关键作用，由此可以设计显式考虑或调节网络连通特性的算法。当各智能体追求各自的目标，同时又必须满足整体安全要求（例如保持连通或避免碰撞）时，我采用控制障碍函数（CBF）保证安全约束的前向不变性。通过结合分布式优化、LPV 建模、抗饱和设计、事件触发通信与基于 CBF 的安全控制，我的研究旨在建立一个统一的控制框架，使其鲁棒、可扩展、高效，并适合大规模 MAS 的实际部署。",
+      "传感器、处理器和执行器已经足够便宜，可以部署由大量简单智能体组成的网络。这促使我研究兼顾可扩展性与安全性的多智能体系统（MAS）控制。低成本智能体让大规模部署变得可行，也带来了实际约束：执行器饱和、通信受限、非线性动力学和异构的任务目标。我用抗饱和控制处理执行器饱和，用事件触发机制节省通信，用线性变参数（LPV）模型刻画非线性行为，同时让基于优化的设计仍易于求解。",
+      "分布式优化是我研究的核心之一：智能体只靠局部交互，共同完成全局任务。我发现，拉普拉斯矩阵的有限条件数对收敛性能与协调性能起着关键作用，由此可以设计显式考虑或调节网络连通特性的算法。当各智能体追求各自的目标，又必须满足整体安全要求（例如保持连通或避免碰撞）时，我用控制障碍函数（CBF）保证安全约束的前向不变性。我希望把分布式优化、LPV 建模、抗饱和设计、事件触发通信与基于 CBF 的安全控制结合成一个统一的控制框架，使其鲁棒、可扩展、高效，适合在大规模 MAS 中实际部署。",
     ],
     areas: "研究方向",
     currentProjects: {
@@ -46,20 +46,20 @@ export const research = defineMessages({
         {
           title: "异构线性变参数多智能体系统的领导者-跟随者控制性能",
           description:
-            "异构 LPV 多智能体系统的领导者-跟随者控制，研究如何协调动力学随时间和工况变化且彼此各异的智能体。该框架将每个智能体建模为线性变参数（LPV）系统，以易于处理的方式刻画非线性行为与异构性。其目标是设计分布式控制器，使所有智能体在动力学互不相同且依赖于参数的情况下，仅利用局部通信即可跟踪指定领导者的轨迹。这一方法能够在不确定性下实现鲁棒协调，适应动态变化的环境，并支持大规模、多样化多智能体网络的可扩展编队控制。",
+            "本项目研究如何协调动力学彼此不同、又随时间和工况变化的智能体。将每个智能体建模为线性变参数（LPV）系统，就能以易于处理的方式刻画非线性行为与异构性。目标是设计分布式控制器，使每个智能体只用局部通信就能跟踪指定领导者的轨迹。这一方法支持不确定性下和变化环境中的鲁棒协调，也支持大规模、多样化网络的可扩展编队控制。",
         },
         {
           title: "矩阵控制障碍函数的正则性",
           description:
-            "矩阵控制障碍函数（MCBF）通过施加矩阵值安全约束（例如保持连通性或正定性），推广了传统的标量 CBF。它还可用于实现布尔“或”框架，在单个矩阵不等式中以析取方式满足多个安全条件。这种结构显著扩大了安全控制的可行域，使系统在穿越复杂环境或处理耦合约束时更加灵活。然而，可行集的扩大也带来了显著的正则性难题：当安全性由表示多个逻辑选项的矩阵不等式来描述时，光滑性、连续性和 Lipschitz 连续性更难保证。因此，理解并保证 MCBF 的正则性，对于在高维或异构多智能体系统中保持问题的适定性、实现鲁棒且基于优化的安全控制至关重要。",
+            "矩阵控制障碍函数（MCBF）施加矩阵值安全约束（例如保持连通性或正定性），推广了标量 CBF。它还可以实现布尔“或”框架，在单个矩阵不等式中以析取方式组合多个安全条件。这种结构扩大了安全控制的可行域，使系统在复杂环境或耦合约束下更加灵活。可行集变大也让正则性更难处理：当一个矩阵不等式表示多个逻辑选项时，光滑性、连续性和 Lipschitz 连续性更难保证。本项目研究如何保证 MCBF 的正则性。在高维或异构多智能体系统中，问题的适定性和基于优化的鲁棒安全控制都依赖于它。",
         },
       ],
     },
     impact: {
       title: "研究影响",
       paragraphs: [
-        "我的研究将严格的控制理论与现代低成本自主平台的实际条件联系起来，推进多智能体系统的基础研究。通过结合抗饱和设计、事件触发控制、LPV 建模、分布式优化与面向安全关键问题的障碍函数，我提出了可扩展的框架，使大量低成本智能体在执行能力有限、通信受限、行为非线性且目标异构的条件下仍能可靠运行。这些成果使多智能体网络在自主机器人、环境监测、分布式感知和智能基础设施等应用中更加高效、鲁棒。",
-        "除理论研究外，我的工作还提供了切实可用的工具，以提高实际网络化系统的可部署性与安全性。例如，认识到拉普拉斯矩阵条件数在分布式优化中的重要性，或利用基于障碍函数的约束保持连通并避免碰撞，都为工程实践者设计兼具高性能与可证明安全性的协作算法提供了有理论依据的方法。最终，我希望自己的研究有助于实现这样的未来：人们可以放心地部署大规模自主系统，这些系统即使仅由简单的个体智能体组成，也能高效运行、适应不确定性并保证安全。",
+        "我的研究把严格的控制理论与低成本自主平台的实际限制联系起来。我将抗饱和设计、事件触发控制、LPV 建模、分布式优化与面向安全关键问题的障碍函数结合成可扩展的框架，使大量低成本智能体在执行能力有限、通信受限、行为非线性且目标异构的条件下仍能可靠运行。这些框架使多智能体网络在自主机器人、环境监测、分布式感知和智能基础设施等应用中更加高效、鲁棒。",
+        "这些工作也为安全部署实际的网络化系统提供了工具。例如，拉普拉斯矩阵条件数在分布式优化中的作用，以及用于保持连通、避免碰撞的障碍函数约束，都让工程人员能够有理论依据地设计性能良好、可证明安全的协作算法。我希望这些研究能帮助人们放心地部署大规模自主系统：即使每个智能体都很简单，系统也能高效运行、适应不确定性并保证安全。",
       ],
     },
   },

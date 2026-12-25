@@ -2,7 +2,7 @@
 title: "线性代数与优化的一些数学事实"
 date: 2025-01-22 14:54:26
 tags: ["线性代数", "凸优化", "LMI"]
-excerpt: "一份经过订正的参考笔记，内容包括范数、锥、半正定矩阵、Schur 补及半定规划对偶性。"
+excerpt: "参考笔记，内容包括范数、锥、半正定矩阵、Schur 补及半定规划对偶性。"
 ---
 
 ## 范数的比较 {#norm-comparisons}
@@ -150,7 +150,7 @@ $$
 
 设 $y\in N_K(x)$。取 $z=0$ 得 $\langle y,x\rangle\ge0$，而取 $z=tx$（其中 $t>1$）得 $(t-1)\langle y,x\rangle\le0$。因此 $\langle y,x\rangle=0$。此时，定义中的不等式化为对所有 $z\in K$ 都有 $\langle y,z\rangle\le0$，故 $y\in K^\circ\cap x^\perp$。
 
-反之，若 $y\in K^\circ\cap x^\perp$，则对所有 $z\in K$ 都有 $\langle y,z-x\rangle=\langle y,z\rangle\le0$。因此 $y\in N_K(x)$。旧版的简略表述所缺少的正是极锥条件。
+反之，若 $y\in K^\circ\cap x^\perp$，则对所有 $z\in K$ 都有 $\langle y,z-x\rangle=\langle y,z\rangle\le0$。因此 $y\in N_K(x)$。
 
 </details>
 
@@ -216,7 +216,7 @@ $$
 \langle A_i,Z\rangle=c_i,\ i=1,\ldots,m.
 $$
 
-这里恢复了 Hexo 旧文中的仿射算子表述。下面等价的锥规划标准形式便于清晰地陈述对偶性。
+下面等价的锥规划标准形式便于陈述对偶性。
 
 ### 一组标准的 SDP 原问题与对偶问题 {#a-standard-sdp-primaldual-pair}
 

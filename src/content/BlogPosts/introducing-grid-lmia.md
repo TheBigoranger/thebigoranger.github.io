@@ -61,8 +61,8 @@ There is no separate object for the scheduling parameter: the grid vectors
 passed to `pdmat` and `pdvar` define its box domain and the cells.
 
 The project keeps parameter dependence explicit until certificate selection.
-That separation makes the model easier to audit: the control condition and
-the relaxation used to certify it are not silently conflated.
+The control condition stays separate from the relaxation used to certify it,
+which makes the model easier to audit.
 
 For any parameter-dependent decision matrix $X(\rho;\theta)$, `rhodiff`
 constructs its directional derivative along the scheduling trajectory:
@@ -74,8 +74,8 @@ $$
 \label{rate-derivative}
 $$
 
-This is why both symbolic parameter dependence and `rhodiff` matter: the
-tool must construct the derivative in $\eqref{rate-derivative}$ and certify
+The toolbox therefore needs both symbolic parameter dependence and `rhodiff`:
+it must construct the derivative in $\eqref{rate-derivative}$ and certify
 every requested inequality in $\eqref{pd-lmi-problem}$ over the full domain.
 
 ## Minimal example
@@ -133,8 +133,8 @@ cells, and the certificate covers every point of each cell.
 A Bernstein certificate works with polynomial coefficients on a box.
 Convex-hull properties can turn coefficient conditions into a sufficient
 global certificate. The result may be conservative, and the number of
-coefficients grows with parameter dimension and degree, but the guarantee is
-continuous-domain rather than sampled.
+coefficients grows with parameter dimension and degree, but the guarantee
+covers the whole continuous domain.
 
 For a polynomial matrix written in a Bernstein basis,
 
@@ -157,14 +157,14 @@ $$
 \label{bernstein-certificate}
 $$
 
-Condition $\eqref{bernstein-certificate}$ explains both the attraction and
-the conservatism of coefficient certificates: a finite set of matrix tests
-proves a continuum statement, but the sufficient coefficient condition need
-not be necessary.
+Condition $\eqref{bernstein-certificate}$ shows why coefficient certificates
+are attractive and why they can be conservative. A finite set of matrix tests
+proves a statement over a continuum, but the coefficient condition is only
+sufficient and need not be necessary.
 
 I generally use sampling first to find modeling errors and estimate margins,
 then use a certificate appropriate to the required guarantee. A dense plot is
-evidence; it is not automatically a proof.
+evidence, not a proof.
 
 ## Installation and reproducibility
 
@@ -179,11 +179,11 @@ known version when it is not.
 ## Scope and limitations
 
 GriD-LMIA does not replace YALMIP or an SDP solver. It does not automatically
-convexify BMI problems, eliminate certificate conservatism, or defeat the
-curse of dimensionality. Its intended domain is polynomial or otherwise
-supported parameter dependence on box-shaped domains. Before trusting a
-result, inspect solver status, strictness margins, scaling, and the assumptions
-behind the selected certificate.
+convexify BMI problems, eliminate certificate conservatism, or avoid the curse
+of dimensionality. Its intended domain is polynomial or otherwise supported
+parameter dependence on box-shaped domains. Before trusting a result, inspect
+solver status, strictness margins, scaling, and the assumptions behind the
+selected certificate.
 
 ## Links
 

@@ -2,7 +2,7 @@
 title: "Some Math Facts on Linear Algebra and Optimization"
 date: 2025-01-22 14:54:26
 tags: ["Linear Algebra", "Convex Optimization", "LMI"]
-excerpt: "A corrected reference note on norms, cones, positive semidefinite matrices, Schur complements, and semidefinite-program duality."
+excerpt: "Reference notes on norms, cones, positive semidefinite matrices, Schur complements, and semidefinite-program duality."
 ---
 
 ## Norm comparisons
@@ -176,9 +176,8 @@ $\langle y,z\rangle\le0$ for every $z\in K$, so
 $y\in K^\circ\cap x^\perp$.
 
 Conversely, if $y\in K^\circ\cap x^\perp$, then
-$\langle y,z-x\rangle=\langle y,z\rangle\le0$ for every $z\in K$.
-Therefore $y\in N_K(x)$. The polar condition is the piece missing from the
-older abbreviated claim.
+$\langle y,z-x\rangle=\langle y,z\rangle\le0$ for every $z\in K$. Therefore
+$y\in N_K(x)$.
 
 </details>
 
@@ -254,8 +253,7 @@ $$
 \langle A_i,Z\rangle=c_i,\ i=1,\ldots,m.
 $$
 
-This restores the affine-operator formulation from the Hexo article. The
-equivalent conic standard form below is useful for stating duality cleanly.
+The equivalent conic standard form below is convenient for stating duality.
 
 ### A standard SDP primal–dual pair
 
