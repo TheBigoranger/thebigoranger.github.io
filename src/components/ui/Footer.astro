@@ -2,6 +2,7 @@
 import { getLocale } from '@/i18n/locales'
 import { common } from '@/i18n/messages/common'
 import { profile, social } from '../../settings'
+import ExternalLink from './ExternalLink.astro'
 import SocialIcons from './SocialIcons.astro'
 
 const { fullName } = profile
@@ -16,24 +17,25 @@ const credit = t.credit.split(/(\{\w+\})/).map((part) => creditLinks.get(part) ?
 ---
 
 <footer class="site-footer">
-  <div class="wrap site-footer-row">
+  <div class="wrap site-footer-row links">
     <a class="site-footer-mail" href={email}>{email.replace('mailto:', '')}</a>
     <SocialIcons />
     <p>{t.copyright(new Date().getFullYear(), fullName)}</p>
     <p>
       {credit.map((part) =>
-        typeof part === 'string' ? part : <a href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a>
+        typeof part === 'string' ? part : <ExternalLink href={part.href}>{part.text}</ExternalLink>
       )}
     </p>
   </div>
 </footer>
 
-<style is:global>
-  .site-footer :focus-visible {
+<style>
+  .site-footer :global(:focus-visible) {
     outline-color: var(--field-ink);
   }
 
   .site-footer {
+    --link-fill: transparent;
     background: var(--field);
     color: var(--field-ink);
     font-size: 0.9375rem;
@@ -56,27 +58,27 @@ const credit = t.credit.split(/(\{\w+\})/).map((part) => creditLinks.get(part) ?
     text-decoration-thickness: 2px;
   }
 
-  .site-footer a:hover {
-    text-decoration-color: currentColor;
-  }
-
   @media (min-width: 48rem) {
     .site-footer-row {
       grid-template-columns: 1fr auto;
     }
 
-    .site-footer-row > :nth-child(even) {
+    .site-footer-row > :global(:nth-child(even)) {
       justify-self: end;
     }
   }
 
-  .site-footer .social-icons {
+  .site-footer :global(.social-icons) {
     margin-right: -0.625rem;
   }
 
   /* Fingers get 40px, without moving the text. */
   @media (pointer: coarse) {
-    .site-footer p a {
+    .site-footer .site-footer-mail {
+      padding-block: 0.6rem;
+    }
+
+    .site-footer p :global(a) {
       margin-inline: -0.4rem;
       padding: 0.6rem 0.4rem;
     }

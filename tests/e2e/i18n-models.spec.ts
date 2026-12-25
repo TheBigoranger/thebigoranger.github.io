@@ -86,7 +86,7 @@ test("the model browser follows the language after client-side navigation", asyn
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("3D 模型");
   expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
 
-  await page.locator('[data-pick-model="TM_FrontPlate.STL"]').click();
+  await page.locator('.part-picker a[href="#TM_FrontPlate.STL"]').click();
   await expect(details(page).getByRole("heading", { level: 2 })).toContainText("《殖民火星》");
 });
 

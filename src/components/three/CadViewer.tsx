@@ -252,12 +252,12 @@ export default function CadViewer({ name, url, format, height, locale }: Props) 
           <span className="w-20 text-right tabular-nums">{section.value.toFixed(1)} mm</span>
         </div>
       )}
-      <p className="px-3 pb-2 text-xs opacity-70" aria-live="polite">
+      <p className="px-3 pb-2 text-xs text-(--muted)" aria-live="polite">
         {tool ? t.toolHints[tool] : t.hint}
       </p>
       <div ref={hostRef} className="cad-viewer min-h-0 flex-1" data-status={status} />
       {status === "loading" && (
-        <div className="absolute inset-0 grid place-items-center text-sm opacity-70" role="status">
+        <div className="absolute inset-0 grid place-items-center text-sm text-(--muted)" role="status">
           {t.loading}
         </div>
       )}
@@ -265,7 +265,7 @@ export default function CadViewer({ name, url, format, height, locale }: Props) 
         <div className="absolute inset-0 grid place-items-center p-8 text-center" role="alert">
           <div className="max-w-md">
             <p className="font-bold">{t.failed}</p>
-            <p className="mt-2 text-sm opacity-70">{t.failedHint}</p>
+            <p className="mt-2 text-sm text-(--muted)">{t.failedHint}</p>
             <button
               className="btn btn-sm mt-4"
               type="button"

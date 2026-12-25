@@ -5,6 +5,7 @@ import portrait from '@/assets/Yicheng Xu.jpg'
 import facts from '@/assets/parts/parts.json'
 import Certificate from '@/components/ui/Certificate.astro'
 import CertificateExample from '@/components/ui/CertificateExample.astro'
+import ExternalLink from '@/components/ui/ExternalLink.astro'
 import Formation from '@/components/ui/Formation.astro'
 import PartDrawing from '@/components/ui/PartDrawing.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
@@ -44,7 +45,7 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
         <h1>{profile.fullName}</h1>
         {/* The introduction below adds the Chinese company name; here it would not fit on one line. */}
         <p class="hero-role">{t.role(profile.title, englishProfile.institute)}</p>
-        <p class="hero-bio" set:html={linkText(selfDescription.text, links)} />
+        <p class="hero-bio links" set:html={linkText(selfDescription.text, links)} />
         <ul class="actions">
           <li><a class="btn btn-neutral" href={path('/papers')}>{nav.papers}</a></li>
           <li><a class="btn btn-neutral" href={cvPdfUrl} download>{downloadCv}</a></li>
@@ -54,7 +55,7 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
         <SocialIcons />
       </div>
       <Formation>
-        <a href={path('/research#formation')}>{t.formationLink}</a>
+        <a class="model-link" href={path('/research#formation')}>{t.formationLink}</a>
       </Formation>
     </div>
   </section>
@@ -75,10 +76,10 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
         <h2><a href={grid.href}>{grid.title}</a></h2>
         <div>
           <p class="lead">{grid.summary}</p>
-          <p class="link-row">
+          <p class="link-row links">
             {/* Documentation, GitHub and paper; the releases are on the project page. */}
             {grid.links.slice(0, 3).map(({ label, href }) => (
-              <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+              <ExternalLink href={href}>{label}</ExternalLink>
             ))}
           </p>
         </div>
@@ -124,7 +125,7 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
     <div class="wrap">
       <h2>{t.recentPublications}</h2>
       <PublicationsList elements={recentPublications()} />
-      <p class="link-row"><a href={path('/papers')}>{t.allPublications(publications.length)}</a></p>
+      <p class="link-row links"><a href={path('/papers')}>{t.allPublications(publications.length)}</a></p>
     </div>
   </section>
 
@@ -133,7 +134,7 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
       <Image class="portrait" src={portrait} alt={profile.fullName} widths={[320, 640]} sizes="20rem" loading="eager" />
       <div>
         <h2>{t.experience}</h2>
-        <dl class="record">
+        <dl class="record links">
           {experiences.slice(0, 3).map((job) => (
             <div>
               <dt>{formatPeriod(job.time, locale)}</dt>
@@ -141,11 +142,11 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
             </div>
           ))}
         </dl>
-        <p class="link-row"><a href={path('/cv')}>{t.fullCv}</a></p>
+        <p class="link-row links"><a href={path('/cv')}>{t.fullCv}</a></p>
       </div>
       <div>
         <h2>{nav.blog}</h2>
-        <dl class="record">
+        <dl class="record links">
           {posts.map((post) => (
             <div>
               <dt><time datetime={blogDateISO(post.data.date)}>{formatBlogDate(post.data.date, locale)}</time></dt>
@@ -153,24 +154,19 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
             </div>
           ))}
         </dl>
-        <p class="link-row"><a href={path('/blog/1')}>{t.allPosts}</a></p>
+        <p class="link-row links"><a href={path('/blog/1')}>{t.allPosts}</a></p>
       </div>
     </div>
   </section>
 </Layout>
 
-<style is:global>
-  .hero :focus-visible {
+<style>
+  .hero :global(:focus-visible) {
     outline-color: var(--field-ink);
   }
 
-  .record a:hover {
-    background: var(--field);
-    color: var(--field-ink);
-    text-decoration-color: currentColor;
-  }
-
   .hero {
+    --link-fill: transparent;
     background: var(--field);
     color: var(--field-ink);
     overflow: clip;
@@ -197,8 +193,7 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
     max-width: 34rem;
   }
 
-  .hero-bio a:hover {
-    text-decoration-color: currentColor;
+  .hero-bio :global(a:hover) {
     text-decoration-thickness: 2px;
   }
 
@@ -206,11 +201,11 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
     margin-top: 1.75rem;
   }
 
-  .hero .social-icons {
+  .hero :global(.social-icons) {
     margin-top: 1rem;
   }
 
-  .hero figcaption a {
+  .hero .model-link {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
@@ -255,7 +250,7 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
     }
 
     /* The drawing may leave the text column's grid; nothing in the margin blocks a click. */
-    .hero .hero-row .formation .stage > svg {
+    .hero :global(.formation .stage > svg) {
       margin-left: -5rem;
       width: calc(100% + 5rem + clamp(1.25rem, 4vw, 4rem));
     }
@@ -374,14 +369,14 @@ const size = (name: keyof typeof facts) => `${facts[name].mm.join(' × ')} mm`
     }
   }
 
-  .plate-base .part-drawing .part-outline {
+  .plate-base :global(.part-drawing .part-outline) {
     stroke-width: 1.25px;
   }
 
   /* Fingers get 40px, without moving the text. */
   @media (pointer: coarse) {
     .record a,
-    .hero-bio a {
+    .hero-bio :global(a) {
       margin-inline: -0.4rem;
       padding: 0.6rem 0.4rem;
     }

@@ -48,4 +48,6 @@ export default defineConfig({
         plugins: [tailwindcss()],
     },
     site: template.website_url,
+    // Scoping adds no specificity, so shared and component rules compare as written.
+    scopedStyleStrategy: "where",
 });

@@ -18,13 +18,14 @@ const names = Object.keys(facts) as (keyof typeof facts)[]
   description={t.description}
 >
   <div class="wrap page">
-    <p class="crumb"><a href={localizePath('/project', locale)}>{t.allProjects}</a></p>
+    <p class="crumb links"><a href={localizePath('/project', locale)}>{t.allProjects}</a></p>
     <h1>{t.heading}</h1>
     <p class="lead">{t.lead}</p>
     <ul class="part-picker">
       {names.map((name) => (
         <li>
-          <a href={`#${name}.STL`} data-pick-model={`${name}.STL`}>
+          {/* ClientRouter would swallow the hashchange event that ModelBrowser listens for. */}
+          <a href={`#${name}.STL`} data-astro-reload>
             <PartDrawing name={name} label="" announce={false} />
             <span class="part-picker-name">{getModelMeta(name, locale)?.title ?? name}</span>
             <span class="part-picker-size">{facts[name].mm.join(' × ')} mm</span>
@@ -32,50 +33,19 @@ const names = Object.keys(facts) as (keyof typeof facts)[]
         </li>
       ))}
     </ul>
-    <div id="viewer" class="viewer">
+    <div class="viewer">
       <ModelBrowserSection />
     </div>
   </div>
 </Layout>
 
-<script>
-  // Drawings and #file links press the matching button of the model browser.
-  function pick(file: string) {
-    const viewer = document.getElementById('viewer')
-    if (!viewer || !file) return
-    const press = () => {
-      const button = [...viewer.querySelectorAll('button')].find((b) => b.textContent?.trim() === file)
-      if (!button) return false
-      button.click()
-      viewer.scrollIntoView({ block: 'start' })
-      return true
-    }
-    if (press()) return
-    // The browser is still hydrating.
-    const observer = new MutationObserver(() => {
-      if (press() || viewer.querySelector('button')) observer.disconnect()
-    })
-    observer.observe(viewer, { childList: true, subtree: true })
-  }
-
-  document.addEventListener('astro:page-load', () => {
-    const pickers = document.querySelectorAll<HTMLAnchorElement>('[data-pick-model]')
-    if (pickers.length === 0) return
-    pickers.forEach((link) => link.addEventListener('click', (event) => {
-      event.preventDefault()
-      history.replaceState(history.state, '', link.hash)
-      pick(link.dataset.pickModel!)
-    }))
-    pick(decodeURIComponent(location.hash.slice(1)))
-  })
-</script>
-
-<style is:global>
+<style>
   .part-picker {
     display: grid;
     gap: 1.5rem;
     margin-inline: -0.75rem;
     margin-top: 2.5rem;
+    max-width: 70.5rem;
   }
 
   .part-picker a {
@@ -85,7 +55,7 @@ const names = Object.keys(facts) as (keyof typeof facts)[]
     padding: 0.75rem;
   }
 
-  .part-picker .part-drawing .part-outline {
+  .part-picker :global(.part-drawing .part-outline) {
     stroke-width: 1.25px;
   }
 
@@ -93,7 +63,7 @@ const names = Object.keys(facts) as (keyof typeof facts)[]
     background: var(--color-base-200);
   }
 
-  .part-picker .part {
+  .part-picker :global(.part) {
     align-self: end;
   }
 
@@ -107,26 +77,13 @@ const names = Object.keys(facts) as (keyof typeof facts)[]
     color: var(--muted);
   }
 
-  .viewer :is(.opacity-60, .opacity-70) {
-    color: var(--muted);
-    opacity: 1;
-  }
-
-  .viewer .btn:not(.btn-neutral) {
+  .viewer :global(.btn:not(.btn-neutral)) {
     --btn-color: var(--color-base-100);
     --btn-border: var(--color-base-300);
   }
 
   .viewer {
     max-width: 69rem;
-  }
-
-  .part-picker {
-    max-width: 70.5rem;
-  }
-
-  .viewer {
-    scroll-margin-top: 1rem;
   }
 
   @media (min-width: 48rem) {
@@ -145,8 +102,8 @@ const names = Object.keys(facts) as (keyof typeof facts)[]
 
   /* Fingers get 40px, without moving the text. */
   @media (pointer: coarse) {
-    .viewer .btn-sm,
-    .viewer button[aria-pressed] {
+    .viewer :global(.btn-sm),
+    .viewer :global(button[aria-pressed]) {
       min-height: 2.5rem;
     }
   }

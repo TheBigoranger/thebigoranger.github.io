@@ -10,6 +10,9 @@ function fullName({ firstName, lastName, name }: Creator): string {
   return name ?? [firstName, lastName].filter(Boolean).join(" ");
 }
 
+/** The parser puts a space before a subscript: "L ₂" would break across two lines. */
+const cleanTitle = (title: string): string => title.replace(/\s+(?=[\u2080-\u2089])/g, "");
+
 /** The .bib abstracts carry stray markup such as "<p>". */
 const cleanAbstract = (abstract: string): string =>
   abstract.replace(/\$?<\$?\s*\/?p\s*\$?>\$?/gi, " ").replace(/\s+/g, " ").trim();
@@ -22,7 +25,7 @@ export const paperLink = ({ link, doi, arxiv }: Publication): string =>
 export const publications: Publication[] = parse(bibSource)
   .entries.map(({ key, fields }): Publication => ({
     key,
-    title: text(fields.title),
+    title: cleanTitle(text(fields.title)),
     authors: ((fields.author ?? []) as Creator[]).map(fullName),
     year: Number(fields.year) || 0,
     venue: text(fields.journal) || text(fields.booktitle) || text(fields.publisher),

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import type { ModelLink } from "@/data/3Dmodels";
 import type { Locale } from "@/i18n/locales";
 import { models } from "@/i18n/messages/models";
@@ -23,14 +23,32 @@ export type BrowserModel = {
 
 type Props = { locale: Locale; groups: { tag: string; items: BrowserModel[] }[] };
 
+const fileInHash = () => decodeURIComponent(location.hash.slice(1));
+
 export default function ModelBrowser({ locale, groups }: Props) {
-  const [selected, setSelected] = useState<BrowserModel | null>(null);
+  // The URL hash names the selected file, so any link to "#<file>" selects it.
+  const [file, setFile] = useState(fileInHash);
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const follow = () => {
+      setFile(fileInHash());
+      if (fileInHash()) top.current?.scrollIntoView({ block: "start" });
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
+  const select = (name: string) => {
+    history.replaceState(history.state, "", `#${encodeURIComponent(name)}`);
+    setFile(name);
+  };
+  const selected = groups.flatMap(({ items }) => items).find(({ name }) => name === file) ?? null;
   const t = models[locale].browser;
   const format = selected && getModelFormat(selected.name);
 
   return (
     <>
-      <div className="grid w-full grid-cols-1 gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div ref={top} className="grid w-full scroll-mt-4 grid-cols-1 gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl bg-base-200 p-5 lg:sticky lg:top-6">
           <div className="mb-4 font-black">{t.heading}</div>
           {groups.length > 0 ? (
@@ -44,7 +62,7 @@ export default function ModelBrowser({ locale, groups }: Props) {
                         key={model.name}
                         type="button"
                         aria-pressed={model === selected}
-                        onClick={() => setSelected(model)}
+                        onClick={() => select(model.name)}
                         className={`rounded-lg px-3 py-2 text-left text-sm transition ${
                           model === selected ? "bg-base-300 font-semibold" : "hover:bg-base-300"
                         }`}
@@ -57,9 +75,9 @@ export default function ModelBrowser({ locale, groups }: Props) {
               ))}
             </div>
           ) : (
-            <p className="text-sm opacity-70">{t.empty}</p>
+            <p className="text-sm text-(--muted)">{t.empty}</p>
           )}
-          <div className="mt-6 text-xs opacity-60">{t.hint}</div>
+          <div className="mt-6 text-xs text-(--muted)">{t.hint}</div>
         </aside>
 
         <div className="min-w-0">
@@ -88,7 +106,7 @@ export default function ModelBrowser({ locale, groups }: Props) {
               className="grid place-items-center rounded-2xl bg-base-200 text-sm"
               style={{ height: VIEWER_HEIGHT }}
             >
-              <span className="opacity-60">{t.nothingSelected}</span>
+              <span className="text-(--muted)">{t.nothingSelected}</span>
             </div>
           )}
         </div>

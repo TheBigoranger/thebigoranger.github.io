@@ -7,7 +7,7 @@ export default function ModelDetails({ locale, model }: { locale: Locale; model:
   const t = models[locale].details;
   if (!model) {
     return (
-      <div className="mt-8 rounded-2xl bg-base-200 p-6 text-sm opacity-60">
+      <div className="mt-8 rounded-2xl bg-base-200 p-6 text-sm text-(--muted)">
         {t.nothingSelected}
       </div>
     );
@@ -18,7 +18,7 @@ export default function ModelDetails({ locale, model }: { locale: Locale; model:
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <h2 className="text-xl font-black">{model.title}</h2>
-          <p className="font-mono text-sm opacity-60">{model.name}</p>
+          <p className="font-mono text-sm text-(--muted)">{model.name}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a className="btn btn-sm" href={model.url} download>{t.download}</a>
@@ -30,7 +30,7 @@ export default function ModelDetails({ locale, model }: { locale: Locale; model:
         <h3 className="font-semibold">{t.description}</h3>
         {model.description
           ? <p className="mt-2 leading-relaxed">{model.description}</p>
-          : <p className="mt-2 opacity-60">{t.noDescription}</p>}
+          : <p className="mt-2 text-(--muted)">{t.noDescription}</p>}
       </div>
 
       <div>
@@ -42,7 +42,7 @@ export default function ModelDetails({ locale, model }: { locale: Locale; model:
                   <a className="link link-primary" href={url} target="_blank" rel="noopener noreferrer">{label}</a>
                 </li>
               ))
-            : <li className="opacity-60">{t.noLinks}</li>}
+            : <li className="text-(--muted)">{t.noLinks}</li>}
         </ul>
       </div>
     </section>

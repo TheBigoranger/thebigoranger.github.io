@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "preview": "astro preview",
     "astro": "astro",
+    "draw:parts": "node scripts/draw-parts.mjs",
     "export:cv": "tsx src/lib/export-cv.ts"
   },
   "dependencies": {

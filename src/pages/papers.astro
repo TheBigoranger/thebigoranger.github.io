@@ -68,7 +68,7 @@ const areas = Object.fromEntries(
   })
 </script>
 
-<style is:global>
+<style>
   .paper-filter button {
     border: 1px solid var(--color-base-300);
     border-radius: 0.3rem;
@@ -76,6 +76,8 @@ const areas = Object.fromEntries(
     font-weight: 600;
     line-height: 1.25;
     min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    text-align: left;
   }
 
   .paper-filter button:hover {
@@ -92,10 +94,6 @@ const areas = Object.fromEntries(
     color: inherit;
   }
 
-  .paper-filter[hidden] {
-    display: none;
-  }
-
   .paper-filter {
     margin-top: 2rem;
   }
@@ -104,11 +102,6 @@ const areas = Object.fromEntries(
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-  }
-
-  .paper-filter button {
-    padding: 0.5rem 0.9rem;
-    text-align: left;
   }
 
   .paper-filter button span {

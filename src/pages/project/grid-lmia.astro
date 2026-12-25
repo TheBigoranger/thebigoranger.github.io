@@ -7,6 +7,7 @@ import { gridLmia } from '@/i18n/messages/grid-lmia'
 import { getLatestGitHubRelease } from '@/lib/github-release'
 import Certificate from '@/components/ui/Certificate.astro'
 import CertificateExample from '@/components/ui/CertificateExample.astro'
+import ExternalLink from '@/components/ui/ExternalLink.astro'
 import katex from 'katex'
 
 const locale = getLocale(Astro.currentLocale)
@@ -47,22 +48,20 @@ const problemEquation = katex.renderToString(
   description={project.summary}
 >
   <article class="wrap page">
-    <p class="crumb"><a href={localizePath('/project', locale)}>{t.allProjects}</a></p>
+    <p class="crumb links"><a href={localizePath('/project', locale)}>{t.allProjects}</a></p>
     <header>
       <h1>GriD-LMIA</h1>
       <p class="lead">{project.summary}</p>
-      <p class="project-kind">
-        {t.kind(project.category)} <a
+      <p class="project-kind links">
+        {t.kind(project.category)} <ExternalLink
           href={release.url}
-          target="_blank"
-          rel="noopener noreferrer"
           title={release.source === 'fallback' ? t.fallbackRelease : t.latestRelease}
-        >{release.tagName}</a>
+        >{release.tagName}</ExternalLink>
       </p>
       <ul class="actions">
-        <li><a class="btn btn-neutral" href={linkByLabel.Documentation.href} target="_blank" rel="noopener noreferrer">{t.readDocumentation}</a></li>
-        <li><a class="btn btn-outline" href={linkByLabel.GitHub.href} target="_blank" rel="noopener noreferrer">{t.viewSource}</a></li>
-        <li><a class="btn btn-outline" href={linkByLabel.Paper.href} target="_blank" rel="noopener noreferrer">{t.readPaper}</a></li>
+        <li><ExternalLink class="btn btn-neutral" href={linkByLabel.Documentation.href}>{t.readDocumentation}</ExternalLink></li>
+        <li><ExternalLink class="btn btn-outline" href={linkByLabel.GitHub.href}>{t.viewSource}</ExternalLink></li>
+        <li><ExternalLink class="btn btn-outline" href={linkByLabel.Paper.href}>{t.readPaper}</ExternalLink></li>
       </ul>
     </header>
 
@@ -115,20 +114,29 @@ const problemEquation = katex.renderToString(
 
     <section class="chapter split">
       <h2>{t.links}</h2>
-      <p class="link-row">
+      <p class="link-row links">
         {project.links.map((link) => (
-          <a
-            href={link.href}
-            target={link.external ? '_blank' : undefined}
-            rel={link.external ? 'noopener noreferrer' : undefined}
-          >{link.label}</a>
+          link.external
+            ? <ExternalLink href={link.href}>{link.label}</ExternalLink>
+            : <a href={link.href}>{link.label}</a>
         ))}
       </p>
     </section>
   </article>
 </Layout>
 
-<style is:global>
+<style>
+  .project-kind {
+    color: var(--muted);
+    margin-top: 0.75rem;
+  }
+
+  .problem,
+  .terms,
+  .code {
+    margin-top: 1.5rem;
+  }
+
   .problem > p {
     max-width: 46rem;
   }

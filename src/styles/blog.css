@@ -1,16 +1,12 @@
-.blog-index-intro h1 {
-    font-size: clamp(2.5rem, 6vw, 4.25rem);
-    font-stretch: 108%;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.02;
-}
-
 /* Fingers get 40px, without moving the text. */
 @media (pointer: coarse) {
     .blog-pagination .btn {
         height: 2.75rem;
         min-width: 2.75rem;
+    }
+
+    .blog-stream-content h2 a {
+        padding-block: 0.6rem;
     }
 }
 
@@ -184,7 +180,7 @@
 }
 
 .blog-prose :where(a) {
-    color: var(--link);
+    color: var(--color-base-content);
     font-weight: 550;
 }
 
@@ -215,7 +211,7 @@
 .blog-prose [data-heading-level="6"] { font-size: 0.925rem; }
 
 .heading-number {
-    color: var(--link);
+    color: var(--color-base-content);
     white-space: nowrap;
 }
 
@@ -271,7 +267,7 @@
 .blog-prose summary::before {
     border-bottom: 2px solid currentColor;
     border-right: 2px solid currentColor;
-    color: var(--link);
+    color: var(--color-base-content);
     content: "";
     flex: 0 0 auto;
     height: 0.45rem;
@@ -326,6 +322,8 @@
 .blog-index-intro h1 {
     color: var(--color-base-content);
     font-size: clamp(2.5rem, 8vw, 3.5rem);
+    font-stretch: 108%;
+    font-weight: 700;
     letter-spacing: -0.04em;
     line-height: 1;
     margin: 0;
@@ -374,7 +372,7 @@
 .blog-stream-content h2 a:focus-visible,
 .blog-read-link:hover,
 .blog-read-link:focus-visible {
-    color: var(--link);
+    color: var(--color-base-content);
 }
 
 .blog-stream-content p {
@@ -390,7 +388,7 @@
     min-height: 2.5rem;
     text-decoration: underline;
     text-underline-offset: 0.2em;
-    color: var(--link);
+    color: var(--color-base-content);
     font-size: 1rem;
     font-weight: 550;
     white-space: nowrap;
