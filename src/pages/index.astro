@@ -5,7 +5,6 @@ import { getProfile } from '@/i18n/data/settings'
 import { getLocale } from '@/i18n/locales'
 import { home } from '@/i18n/messages/home'
 import { recentPublications } from '@/lib/publications'
-import ProfilePictures from '@/assets/Yicheng Xu.jpg'
 import Hero from '@/components/ui/Hero.astro'
 import Grid from '@/components/ui/Grid.astro'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
@@ -17,22 +16,21 @@ const { fullName, title, institute, research_areas } = getProfile(locale)
 
 <Layout>
 	<!-- Hero Section -->
-	<section class='flex items-center gap-12 border-b pb-12'>
+	<section class='grid items-end gap-x-12 gap-y-8 xl:grid-cols-2 border-b border-base-content/15 pb-12'>
 		<Hero
 			fullName={fullName}
 			title={title}
 			institute={institute}
-			profilePicture={ProfilePictures}
 		/>
 	</section>
 
 	<!-- Research Areas -->
-	<section class='py-12 border-b'>
+	<section class='py-12 border-b border-base-content/15'>
 		<Grid gridTitle={t.researchAreas} gridItems={research_areas} />
 	</section>
 
 	<!-- Recent Publications -->
-	<section class='py-12 border-t'>
+	<section class='py-12'>
 		<h2 class='text-3xl font-bold mb-8'>{t.recentPublications}</h2>
 		<PublicationsList elements={recentPublications()} />
 	</section>

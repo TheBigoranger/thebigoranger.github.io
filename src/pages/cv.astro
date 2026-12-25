@@ -25,8 +25,8 @@ const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end')
 <Layout>
   <!-- CV title + inline download link -->
   <section class="mb-12">
-    <div class="flex items-center gap-4">
-      <h1 class="text-3xl font-bold">
+    <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+      <h1 class="text-4xl font-bold">
         {t.title}
       </h1>
 
@@ -43,7 +43,7 @@ const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end')
   {
     orderedEducations.length > 0 && (
       <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6 border-b pb-2">
+        <h2 class="text-2xl font-bold mb-6 border-b border-base-content/15 pb-2">
           {t.education}
         </h2>
         <CvTimeline elements={orderedEducations} colored={true} />
@@ -54,7 +54,7 @@ const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end')
   {
     orderedExperiences.length > 0 && (
       <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6 border-b pb-2">
+        <h2 class="text-2xl font-bold mb-6 border-b border-base-content/15 pb-2">
           {t.experiences}
         </h2>
         <CvTimeline elements={orderedExperiences} colored={true} />
@@ -65,7 +65,7 @@ const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end')
   {
     publications.length > 0 && (
       <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6 border-b pb-2">
+        <h2 class="text-2xl font-bold mb-6 border-b border-base-content/15 pb-2">
           {t.publications}
         </h2>
 
@@ -77,11 +77,11 @@ const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end')
   {
     orderedPresentations.length > 0 && (
       <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6 border-b pb-2">
+        <h2 class="text-2xl font-bold mb-6 border-b border-base-content/15 pb-2">
           {t.presentations}
         </h2>
 
-        <ul class="space-y-3">
+        <ul class="space-y-4">
           {orderedPresentations.map((p) => (
             <li class="text-base leading-relaxed">
               <div class="flex justify-between gap-4">
@@ -93,14 +93,14 @@ const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end')
                   </div>
                 </div>
 
-                <div class="text-sm text-right">
+                <div class="shrink-0 text-sm text-right">
                   <time class="block">{formatPeriod(p.time, locale)}</time>
                   {p.link && (
                     <div>
                       <a
                         href={p.link}
                         target="_blank"
-                        class="underline hover:no-underline font-medium text-blue-600"
+                        class="link link-primary font-medium"
                       >
                         {p.linkText || t.link}
                       </a>

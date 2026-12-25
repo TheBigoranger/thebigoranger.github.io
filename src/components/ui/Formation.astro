@@ -1,0 +1,207 @@
+---
+/** Live six-agent formation. The first frame is computed at build time, so it also works without JavaScript. */
+import { getLocale } from '@/i18n/locales'
+import { formation as messages } from '@/i18n/messages/formation'
+import { N, OBSTACLE_RADIUS, createFormation, run } from '@/lib/formation'
+import { AGENT_RADIUS, STILL_TIME, leaderLinks, linksOf, trailPaths } from '@/lib/formation-view'
+
+const t = messages[getLocale(Astro.currentLocale)]
+const formation = createFormation()
+const trails = trailPaths(run(formation, STILL_TIME))
+const links = linksOf(formation)
+---
+
+<figure class="stage" data-formation>
+  <svg
+    viewBox="-4.4 -2.7 8.8 5.4"
+    role="group"
+    aria-label={t.stage}
+    data-stage
+  >
+    <g class="trails">
+      {trails.map((parts) => parts.map((d) => <path d={d} data-trail />))}
+    </g>
+    <g class="links">
+      {links.map((l) => <path d={l.d} stroke-width={l.width} data-link />)}
+    </g>
+    <circle r={OBSTACLE_RADIUS} class="obstacle" />
+    <text class="obstacle-label" y="0.1" text-anchor="middle"><tspan class="var">h</tspan>(<tspan class="var">x</tspan>) &lt; 0</text>
+    <g class="leader-links">
+      {leaderLinks(formation).map((d) => <path d={d} data-leader-link />)}
+    </g>
+    {formation.agents.map(([x, y], i) => (
+      <g
+        class:list={['agent', { filtered: formation.status[i].filtered, saturated: formation.status[i].saturated }]}
+        transform={`translate(${x.toFixed(3)} ${(-y).toFixed(3)})`}
+        data-body={i}
+        aria-label={t.agentHandle(i + 1, N)}
+      >
+        <circle r="0.52" class="grip" />
+        <circle r={AGENT_RADIUS + 0.13} class="limit-ring" />
+        <circle r={AGENT_RADIUS} class="dot" />
+      </g>
+    ))}
+    <g
+      class="leader"
+      transform={`translate(${formation.leader[0].toFixed(3)} ${(-formation.leader[1]).toFixed(3)})`}
+      data-body="-1"
+      aria-label={t.leaderHandle}
+    >
+      <circle r="0.55" class="grip" />
+      <path d="M0-.27.27 0 0 .27-.27 0Z" class="dot" />
+    </g>
+  </svg>
+  <figcaption>
+    <p class="invite" data-live-only hidden>{t.invite}</p>
+    <p class="playback" data-live-only hidden>
+      <button type="button" class="btn btn-sm btn-ghost" data-run data-pause-label={t.pause} data-run-label={t.run}>{t.pause}</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-reset>{t.reset}</button>
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  import { startFormation } from '@/lib/formation-client'
+
+  let stop: (() => void) | undefined
+  document.addEventListener('astro:page-load', () => {
+    stop?.()
+    const root = document.querySelector<HTMLElement>('[data-formation]')
+    stop = root ? startFormation(root) : undefined
+  })
+  document.addEventListener('astro:before-swap', () => stop?.())
+</script>
+
+<style>
+  .var {
+    font-family: KaTeX_Math, "Times New Roman", serif;
+    font-size: 1.12em;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .stage > svg {
+    display: block;
+    overflow: visible;
+    user-select: none;
+    width: 100%;
+  }
+
+  .stage path {
+    fill: none;
+    stroke: var(--color-base-content);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .trails path {
+    opacity: 0.6;
+    stroke-linecap: butt;
+    stroke-width: 0.045;
+  }
+
+  .trails path:nth-child(3n + 1) { opacity: 0.18; }
+  .trails path:nth-child(3n + 2) { opacity: 0.36; }
+
+  .links path {
+    opacity: 0.8;
+  }
+
+  .stage .leader-links path {
+    opacity: 0.75;
+    stroke: var(--color-secondary);
+    stroke-dasharray: 0.02 0.12;
+    stroke-width: 0.055;
+  }
+
+  .obstacle {
+    fill: color-mix(in oklab, var(--color-accent) 12%, var(--color-base-100));
+    stroke: var(--color-accent);
+    stroke-width: 0.05;
+  }
+
+  .obstacle-label {
+    fill: var(--color-accent);
+    font-size: 0.36px;
+  }
+
+  .agent,
+  .leader {
+    cursor: grab;
+    outline: none;
+    touch-action: none;
+  }
+
+  .held {
+    cursor: grabbing;
+  }
+
+  .grip {
+    fill: transparent;
+  }
+
+  .agent .dot {
+    fill: var(--color-base-content);
+    stroke: var(--color-base-100);
+    stroke-width: 0.05;
+  }
+
+  .agent.filtered .dot {
+    fill: var(--color-base-100);
+    stroke: var(--color-accent);
+    stroke-width: 0.075;
+  }
+
+  .stage .leader .dot {
+    fill: var(--color-secondary);
+    stroke: none;
+  }
+
+  .limit-ring {
+    fill: none;
+    stroke: var(--color-base-content);
+    stroke-width: 0.045;
+    visibility: hidden;
+  }
+
+  .saturated .limit-ring {
+    visibility: visible;
+  }
+
+  .agent:hover .grip,
+  .leader:hover .grip,
+  .held .grip {
+    fill: color-mix(in srgb, var(--color-base-content) 14%, transparent);
+  }
+
+  .agent:focus-visible .grip,
+  .leader:focus-visible .grip {
+    stroke: var(--color-base-content);
+    stroke-width: 0.06;
+  }
+
+  figcaption {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+    gap: 0.5rem 1.5rem;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    /* The caption appears with the script. Its line is reserved so nothing moves. */
+    min-height: 3rem;
+  }
+
+  .invite {
+    color: var(--muted);
+  }
+
+  .playback {
+    display: flex;
+    margin-right: -0.75rem;
+  }
+
+  .playback[hidden] {
+    display: none;
+  }
+</style>

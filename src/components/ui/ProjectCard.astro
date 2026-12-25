@@ -11,9 +11,9 @@ const { project } = Astro.props
 const t = projectsPage[getLocale(Astro.currentLocale)]
 ---
 
-<article class="card h-full border border-base-300 bg-base-200 shadow-sm">
+<article class="card h-full border border-base-300 bg-base-200">
   <div class="card-body">
-    <p class="text-sm font-semibold uppercase tracking-[0.16em] text-accent">
+    <p class="text-sm font-semibold uppercase tracking-wider text-accent">
       {project.category}
     </p>
     <h2 class="card-title text-2xl">

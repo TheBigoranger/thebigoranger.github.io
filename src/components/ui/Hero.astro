@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets'
+import Formation from './Formation.astro'
 import SocialIcons from './SocialIcons.astro'
 import { links } from '../../data/cv_plain'
 import { getCv } from '@/i18n/data/cv'
@@ -31,7 +31,7 @@ function applyLinks(text: string, linkDefs?: LinkDef[] | null): string {
 
     result = result.replace(
       regex,
-      `<a href="${link.url}" class="underline text-blue-600 hover:text-blue-800" target="_blank" rel="noreferrer">${link.text}</a>`
+      `<a href="${link.url}" class="link link-primary" target="_blank" rel="noreferrer">${link.text}</a>`
     )
   }
 
@@ -42,10 +42,10 @@ const locale = getLocale(Astro.currentLocale)
 const t = home[locale]
 const { selfDescription } = getCv(locale)
 const heroHTML = applyLinks(selfDescription?.text?.trim?.() ?? '', links as LinkDef[])
-const { fullName, title, institute, profilePicture } = Astro.props
+const { fullName, title, institute } = Astro.props
 ---
 
-<div class='flex-1'>
+<div>
   <h1 class='text-4xl font-bold mb-4'>
     {t.greeting}<span class='text-secondary'>{fullName}</span>
   </h1>
@@ -57,24 +57,17 @@ const { fullName, title, institute, profilePicture } = Astro.props
   <p class="text-lg mb-6" set:html={heroHTML}></p>
 
   <!-- bottom row: icons left, CV link right -->
-  <div class="flex items-center justify-between">
+  <div class="-ml-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
     <SocialIcons />
 
     <a
       href={cvPdfUrl}
       download
-      class="text-sm font-medium underline underline-offset-4 hover:text-primary transition-colors"
+      class="ml-3 text-sm font-medium underline underline-offset-4 hover:text-primary transition-colors"
     >
       {common[locale].downloadCv}
     </a>
   </div>
 </div>
 
-<div class='size-72 lg:block hidden'>
-  <Image
-    src={profilePicture}
-    alt={fullName}
-    class='w-full h-full mask mask-circle size-44'
-  />
-</div>
-
+<Formation />

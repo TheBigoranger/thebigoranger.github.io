@@ -57,7 +57,7 @@ test("Chinese dates are not broken between number and unit", async ({ page }) =>
       }).length);
     expect(broken, `at ${width}`).toBe(0);
   }
-  await expect(page.locator("main section:has(.space-y-3) time").first()).toBeVisible();
+  await expect(page.locator("main section ul:not(.timeline) time").first()).toBeVisible();
 });
 
 test("Chinese text is not slanted", async ({ page }) => {

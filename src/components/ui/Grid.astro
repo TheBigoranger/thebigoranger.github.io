@@ -1,4 +1,6 @@
 ---
+import { Icon } from 'astro-icon/components'
+
 interface Props {
   gridTitle: string;
   gridItems: {
@@ -14,12 +16,10 @@ const {gridTitle, gridItems} = Astro.props;
 <div class="columns-1 md:columns-2 gap-6">
   {gridItems.map((item) => (
     <div class="break-inside-avoid mb-6">
-      <details class="group rounded-lg bg-base-200 text-base-content p-6">
+      <details class="group rounded-xl bg-base-200 text-base-content p-6">
         <summary class="flex cursor-pointer items-center justify-between text-xl font-semibold">
           <span>{item.title}</span>
-          <span class="ml-2 text-sm transition-transform group-open:rotate-180">
-            ⌄
-          </span>
+          <Icon name="heroicons:chevron-down" class="ml-2 size-5 shrink-0 transition-transform group-open:rotate-180" />
         </summary>
 
         <p class="mt-3">

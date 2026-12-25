@@ -25,9 +25,9 @@ const t = cv[locale];
         </div>
 
         <div
-          class={`${index % 2 === 0 ? 'timeline-start' : 'timeline-end'} mb-10 md:text-end`}
+          class={`${index % 2 === 0 ? 'timeline-start md:text-end' : 'timeline-end'} mb-10 px-2`}
         >
-          <time class="font-mono italic">{formatPeriod(element.time, locale)}</time>
+          <time class="font-mono text-sm text-base-content/75">{formatPeriod(element.time, locale)}</time>
 
           {
             isExperience(element) ? (
@@ -54,9 +54,9 @@ const t = cv[locale];
             )
           }
 
-          <div set:html={element.description}></div>
+          <div class="prose-links mt-1 [&_a]:text-primary" set:html={element.description}></div>
 
-          <div>{element.location}</div>
+          <div class="mt-1 text-sm text-base-content/75">{element.location}</div>
         </div>
 
         <hr class:list={[{ 'bg-accent': colored }]} />
