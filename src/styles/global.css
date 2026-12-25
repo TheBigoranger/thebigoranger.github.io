@@ -190,7 +190,7 @@ h3 {
 }
 
 /* Links in running text are underlined in ink and fill with amber on hover. On an amber field --link-fill turns the fill off. */
-.links a {
+.links a:where(:not(.btn)) {
     text-decoration: underline;
     text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
     text-decoration-thickness: 1px;
@@ -198,7 +198,7 @@ h3 {
     transition: background-color 140ms ease-out;
 }
 
-.links a:hover {
+.links a:where(:not(.btn)):hover {
     background: var(--link-fill, var(--field));
     color: var(--field-ink);
     text-decoration-color: currentColor;
