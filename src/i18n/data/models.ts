@@ -9,8 +9,8 @@ const modelTexts: Record<string, Pick<ModelMeta, "title" | "description">> = {
     description: "一款紧凑型台钳，专为单板滑雪板的修整和打蜡而设计，可牢固夹持在标准工作台上。",
   },
   TM_FrontPlate: {
-    title: "桌游 Terraforming Mars 的前面板",
-    description: "桌游 Terraforming Mars 玩家面板收纳架的前面板。",
+    title: "桌游《殖民火星》（Terraforming Mars）的前面板",
+    description: "桌游《殖民火星》（Terraforming Mars）玩家面板收纳架的前面板。",
   },
 };
 

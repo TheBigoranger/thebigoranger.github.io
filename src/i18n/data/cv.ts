@@ -49,12 +49,12 @@ const experienceTexts = {
     description: "负责半导体设备子系统的设计、集成与验证，涵盖硬件、算法和软件",
   },
   "Hacker Fab at UC Irvine | Sep 2024 - Dec 2026": {
-    title: "研究生负责人",
-    description: `带领 ${link("Irvine Hacker Fab", "https://irvinehackerfab.github.io/hfab-website/")} 的跨学科学生团队，该团队隶属于 ${link("Hacker Fab", "https://docs.hackerfab.org/home")} 网络`,
+    title: "学生负责人（研究生）",
+    description: `带领 ${link("Irvine Hacker Fab", "https://irvinehackerfab.github.io/hfab-website/")} 的跨学科学生团队；Irvine Hacker Fab 是 ${link("Hacker Fab", "https://docs.hackerfab.org/home")} 网络的成员`,
   },
   "University of California, Irvine | Jan 2022 - Dec 2026": {
     title: "研究生研究助理",
-    description: `跟随 Faryar Jabbari 教授研究受约束多智能体系统的控制与优化，工作包括 MATLAB 工具箱 ${link("GriD-LMIA", "https://github.com/TheBigoranger/GriD-LMIA")}`,
+    description: `跟随 Faryar Jabbari 教授研究受约束多智能体系统的控制与优化，工作包括开发 MATLAB 工具箱 ${link("GriD-LMIA", "https://github.com/TheBigoranger/GriD-LMIA")}`,
   },
   "University of California, Irvine | Sep 2021 - Dec 2026": {
     title: "助教",
@@ -96,7 +96,7 @@ const educationTexts = {
 
 const presentationLinkTexts = {
   Program: "会议日程",
-  "Presented Paper": "报告论文",
+  "Presented Paper": "会议论文",
 };
 
 /** Keyed by the English title. */
@@ -116,7 +116,7 @@ const skillTexts = {
   },
   "Mechanical Engineering": {
     title: "机械工程",
-    description: "CAD（SolidWorks）、3D 打印、光刻、第一性原理建模、拉格朗日力学",
+    description: "CAD（SolidWorks）、3D 打印、光刻、机理建模、拉格朗日力学",
   },
   "Electrical Engineering": {
     title: "电气工程",

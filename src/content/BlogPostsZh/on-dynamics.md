@@ -59,7 +59,7 @@ $$
 
 ## 哈密顿形式 {#hamiltonian-form}
 
-定义正则动量 $p=\partial L/\partial\dot q$。当勒让德变换非奇异时，哈密顿量为
+定义正则动量 $p=\partial L/\partial\dot q$。当勒让德映射非奇异时，哈密顿量为
 
 $$
 H(q,p,t)=p^\top\dot q-L(q,\dot q,t),
