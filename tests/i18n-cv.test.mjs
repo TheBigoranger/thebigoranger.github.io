@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as english from "../src/data/cv_plain.ts";
-import { experienceKey, getCv, localizeExperience } from "../src/i18n/data/cv.ts";
+import { experienceKey, getCv, localizeExperience, localizePresentation, localizeSelfDescription } from "../src/i18n/data/cv.ts";
 
 const han = /\p{Script=Han}/u;
 const zh = getCv("zh");
@@ -29,9 +29,11 @@ test("English CV is the original data", () => {
   assert.deepEqual(getCv("en"), { selfDescription, experiences, education, presentations, skills });
 });
 
-test("the introduction is Chinese and keeps the advisor's name, which the page links", () => {
+test("the introduction is Chinese and keeps the names that the page links", () => {
+  const linked = (cv) => english.links.map(({ text }) => text).filter((text) => cv.selfDescription.text.includes(text));
   assert.match(zh.selfDescription.text, han);
-  assert.match(zh.selfDescription.text, /Faryar Jabbari/);
+  assert.ok(linked(english).length > 0);
+  assert.deepEqual(linked(zh), linked(english));
 });
 
 test("experiences are translated with the same links and dates", () => {
@@ -73,4 +75,18 @@ test("an experience without Chinese text throws and names it", () => {
   const acme = { ...english.experiences[0], company: "Acme" };
   assert.equal(experienceKey(acme), "Acme | Dec 2026 - Present");
   assert.throws(() => localizeExperience(acme), /Missing Chinese text for .*Acme/);
+});
+
+test("a changed English introduction throws until its Chinese text is updated", () => {
+  assert.throws(() => localizeSelfDescription({ text: "New introduction" }), /Missing Chinese text for "New introduction"/);
+});
+
+test("a talk needs only a title and a time", () => {
+  const talk = { title: "A talk", time: "May 2026" };
+  assert.deepEqual(localizePresentation(talk), talk);
+});
+
+test("a talk description without Chinese text throws and names the talk", () => {
+  const talk = { ...english.presentations[0], title: "A talk", description: "Contributed talk." };
+  assert.throws(() => localizePresentation(talk), /Missing Chinese text for .*A talk/);
 });

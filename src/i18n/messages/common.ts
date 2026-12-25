@@ -14,12 +14,15 @@ export const common = defineMessages({
     openNavigation: "Open navigation",
     closeSidebar: "close sidebar",
     profilePictureAlt: (name: string) => `Profile picture of ${name}`,
+    darkMode: "Dark mode",
+    email: "Email",
+    allProjects: "All projects",
     downloadCv: "Download CV (PDF)",
     languageSwitch: { text: "中文", label: "切换到中文" },
     footer: {
       copyright: (year: number, name: string) => `© ${year} ${name}. All rights reserved.`,
-      // The arguments are the two links as HTML, because their order differs by language.
-      credit: (template: string, author: string) => `Built with ${template} 🎓 by ${author}`,
+      // Footer.astro puts a link in place of {template} and {author}. Their order differs by language.
+      credit: "Built with {template} 🎓 by {author}",
     },
   },
   zh: {
@@ -33,12 +36,15 @@ export const common = defineMessages({
     },
     openNavigation: "打开导航",
     closeSidebar: "关闭侧边栏",
-    profilePictureAlt: (name) => `${name} 的头像`,
-    downloadCv: "下载简历（英文 PDF）",
+    profilePictureAlt: (name) => `${name}的头像`,
+    darkMode: "深色模式",
+    email: "邮箱",
+    allProjects: "全部项目",
+    downloadCv: "下载英文简历（PDF）",
     languageSwitch: { text: "English", label: "Switch to English" },
     footer: {
       copyright: (year, name) => `© ${year} ${name}。保留所有权利。`,
-      credit: (template, author) => `基于 ${author} 的 ${template} 构建`,
+      credit: "基于 {author} 的 {template}",
     },
   },
 });

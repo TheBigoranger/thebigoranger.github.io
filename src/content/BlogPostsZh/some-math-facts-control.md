@@ -14,7 +14,7 @@ excerpt: "连续时间与离散时间李雅普诺夫判据、矩阵指数和谱�
 第一个李雅普诺夫定理为
 
 $$
-A\ \text{is Hurwitz}
+A\ \text{是 Hurwitz 稳定的}
 \quad\Longleftrightarrow\quad
 \exists P\succ0:\ A^\top P+PA\prec0.
 \label{ct-lyapunov-inequality}
@@ -93,7 +93,7 @@ $$
 方程形式给出了更强的证书：对于每个给定的 $Q\succ0$，都存在唯一的 $P\succ0$。该定理表述为
 
 $$
-A\ \text{is Hurwitz}
+A\ \text{是 Hurwitz 稳定的}
 \quad\Longleftrightarrow\quad
 \forall Q\succ0,\ \exists!\ P\succ0:
 A^\top P+PA=-Q.
@@ -131,7 +131,7 @@ $\eqref{ct-integral}$ 中的转置和乘法次序很重要。指数衰减保证�
 离散时间的不等式定理为
 
 $$
-F\ \text{is Schur}
+F\ \text{是 Schur 稳定的}
 \quad\Longleftrightarrow\quad
 \exists P\succ0:\ P-F^\top PF\succ0.
 \label{dt-lyapunov-inequality}
@@ -179,7 +179,7 @@ $$
 与连续时间情形一样，任意给定 $Q\succ0$，可得到更强的定理
 
 $$
-F\ \text{is Schur}
+F\ \text{是 Schur 稳定的}
 \quad\Longleftrightarrow\quad
 \forall Q\succ0,\ \exists!\ P\succ0:
 F^\top PF-P=-Q.
@@ -367,6 +367,10 @@ $$
 
 ## 参考文献 {#references}
 
+<div lang="en">
+
 - S. Boyd, [EE363 Lyapunov stability lecture notes](https://web.stanford.edu/class/ee363/lectures/lyap.pdf).
 - H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall, 2002.
 - R. A. Horn and C. R. Johnson, *Matrix Analysis*, 2nd ed., Cambridge University Press, 2012.
+
+</div>

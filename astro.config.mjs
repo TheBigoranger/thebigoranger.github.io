@@ -14,6 +14,7 @@ import rehypeEquationReferences from "./src/lib/rehype-equation-references.mjs";
 import { DEFAULT_LOCALE, HTML_LANG, LOCALES } from "./src/i18n/locales.ts";
 import rehypeExplicitHeadingIds from "./src/lib/rehype-explicit-heading-ids.mjs";
 import rehypeHeadingNumbers from "./src/lib/rehype-heading-numbers.mjs";
+import rehypeMathPunctuation from "./src/lib/rehype-math-punctuation.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -30,6 +31,7 @@ export default defineConfig({
                 rehypeExplicitHeadingIds,
                 rehypeHeadingNumbers,
                 rehypeEquationReferences,
+                rehypeMathPunctuation,
                 [
                     rehypeKatex,
                     {

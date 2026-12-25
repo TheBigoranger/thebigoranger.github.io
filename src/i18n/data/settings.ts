@@ -23,33 +23,54 @@ const researchAreas = {
   },
   "Distributed optimization": {
     title: "分布式优化",
-    description: "多个智能体仅利用局部信息和邻居通信，协作求解全局优化问题的算法。",
+    description: "多个智能体仅凭局部信息和邻居通信协作求解全局优化问题的算法。",
   },
   CBF: {
     title: "控制障碍函数",
-    description: "用于强制满足安全约束的形式化方法，通过基于约束的实时控制使系统轨迹始终位于预先定义的安全集内。",
+    description: "用于强制满足安全约束的形式化方法，通过基于约束的实时控制使系统轨迹始终位于预定的安全集内。",
   },
 };
 
-export function getProfile(locale: Locale): typeof profile {
-  if (locale === "en") return profile;
+/** The owner's Chinese name. Author lists of papers keep `profile.fullName`. */
+const fullName = "许义程";
+const bothNames = `${fullName}（${profile.fullName}）`;
+
+/** The keys below are the full English text, so a change in `src/settings.ts` asks for a new translation. */
+const titles = { "Systems Engineer": "系统工程师" };
+const institutes = { "Applied Materials": "应用材料公司" };
+
+const seoTexts = {
+  "Yicheng Xu | Systems Engineer in Control & Optimization":
+    `${bothNames}| 控制与优化方向系统工程师`,
+  "Research in multi-agent systems, dynamic output feedback, anti-windup control, event-trigger control, distributed optimization, linear parameter varying system and control barrier function.":
+    `${bothNames}的个人网站。研究方向包括多智能体系统、动态输出反馈、抗饱和控制、事件触发控制、分布式优化、线性变参数系统和控制障碍函数。`,
+};
+
+export function localizeProfile(english: typeof profile): typeof profile {
   return {
-    ...profile,
-    title: "系统工程师",
-    institute: "Applied Materials（应用材料公司）",
-    research_areas: profile.research_areas.map((area) => ({
+    ...english,
+    fullName,
+    title: chineseText(titles, english.title),
+    institute: chineseText(institutes, english.institute),
+    research_areas: english.research_areas.map((area) => ({
       ...area,
       ...chineseText(researchAreas, area.field),
     })),
   };
 }
 
-export function getSeo(locale: Locale): typeof seo {
-  if (locale === "en") return seo;
+export function localizeSeo(english: typeof seo): typeof seo {
   return {
-    ...seo,
-    title: "Yicheng Xu | 控制与优化方向系统工程师",
-    description:
-      "研究方向包括多智能体系统、动态输出反馈、抗饱和控制、事件触发控制、分布式优化、线性变参数系统和控制障碍函数。",
+    ...english,
+    title: chineseText(seoTexts, english.title),
+    description: chineseText(seoTexts, english.description),
   };
+}
+
+export function getProfile(locale: Locale): typeof profile {
+  return locale === "en" ? profile : localizeProfile(profile);
+}
+
+export function getSeo(locale: Locale): typeof seo {
+  return locale === "en" ? seo : localizeSeo(seo);
 }

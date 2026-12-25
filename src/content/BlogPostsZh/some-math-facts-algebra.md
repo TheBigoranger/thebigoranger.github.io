@@ -1,8 +1,8 @@
 ---
-title: "线性代数与优化中的一些数学事实"
+title: "线性代数与优化的一些数学事实"
 date: 2025-01-22 14:54:26
 tags: ["线性代数", "凸优化", "LMI"]
-excerpt: "一份经过订正的参考笔记，内容包括范数、锥、半正定矩阵、Schur 补以及半定规划的对偶性。"
+excerpt: "一份经过订正的参考笔记，内容包括范数、锥、半正定矩阵、Schur 补及半定规划对偶性。"
 ---
 
 ## 范数的比较 {#norm-comparisons}
@@ -21,7 +21,7 @@ $$
 
 $$
 \lVert x\rVert_p\le \lVert x\rVert_q
-\quad\text{and, more precisely,}\quad
+\quad\text{且反过来有}\quad
 \lVert x\rVert_q\le n^{1/q-1/p}\lVert x\rVert_p.
 \label{norm-comparison}
 $$
@@ -194,7 +194,7 @@ $$
 $$
 M\succeq0
 \quad\Longleftrightarrow\quad
-C\succ0\ \text{and}\ A-BC^{-1}B^\top\succeq0.
+C\succ0\ \text{且}\ A-BC^{-1}B^\top\succeq0.
 \label{schur-complement}
 $$
 
@@ -247,6 +247,10 @@ $$
 
 ## 参考文献 {#references}
 
+<div lang="en">
+
 - S. Boyd and L. Vandenberghe, [*Convex Optimization*](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf), Cambridge University Press, 2004.
 - S. Boyd et al., [*Linear Matrix Inequalities in System and Control Theory*](https://web.stanford.edu/~boyd/lmibook/lmibook.pdf), SIAM, 1994.
 - R. T. Rockafellar and R. J.-B. Wets, *Variational Analysis*, Springer, 1998.
+
+</div>

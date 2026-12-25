@@ -5,20 +5,33 @@ import {
   selfDescription,
   skills,
 } from "../../data/cv_plain.ts";
+import type { Presentation } from "../../types/cv.ts";
 import type { Locale } from "../locales.ts";
 import { chineseText } from "./chinese-text.ts";
 
 type Experience = (typeof experiences)[number];
 type Education = (typeof education)[number];
 
-const english = { selfDescription, experiences, education, presentations, skills };
+const english = {
+  selfDescription,
+  experiences,
+  education,
+  presentations: presentations as Presentation[],
+  skills,
+};
+
+/** Keyed by the full English text, so a change in `cv_plain.ts` asks for a new translation. */
+const introductions = {
+  "Systems Engineer at Applied Materials with a Ph.D. from UC Irvine, advised by Professor Faryar Jabbari. My background is in mechanical engineering, control theory, and optimization, with research on multi-agent systems, anti-windup and event-triggered control, linear parameter-varying systems, and control barrier functions.":
+    "应用材料公司（Applied Materials）系统工程师，博士毕业于加州大学尔湾分校，导师为 Faryar Jabbari 教授。专业背景为机械工程、控制理论与优化，研究涉及多智能体系统、抗饱和控制与事件触发控制、线性变参数系统以及控制障碍函数。",
+};
 
 /** Same markup as the links in `cv_plain.ts`. */
 const link = (text: string, url: string) =>
   `<a href="${url}" class="underline text-blue-600" target="_blank" rel="noopener noreferrer">${text}</a>`;
 
 const organizations = {
-  "Applied Materials": "Applied Materials（应用材料公司）",
+  "Applied Materials": "应用材料公司（Applied Materials）",
   "Hacker Fab at UC Irvine": "加州大学尔湾分校 Hacker Fab",
   "University of California, Irvine": "加州大学尔湾分校",
   "UCI Engineering Design in Industry Program":
@@ -58,7 +71,7 @@ const experienceTexts = {
   },
   "University of California, Irvine | Sep 2021 - Dec 2026": {
     title: "助教",
-    description: "在秋季学期担任 Faryar Jabbari 教授“MAE 80：动力学”课程的助教",
+    description: "秋季学期担任 Faryar Jabbari 教授“MAE 80：动力学”课程助教",
   },
   "UCI Engineering Design in Industry Program | Jan 2020 - Mar 2020": {
     title: "机械工程师",
@@ -98,6 +111,9 @@ const presentationLinkTexts = {
   Program: "会议日程",
   "Presented Paper": "会议论文",
 };
+
+/** Keyed by the English title of the talk. No talk has a description yet. */
+const presentationDescriptions: Record<string, string> = {};
 
 /** Keyed by the English title. */
 const skillTexts = {
@@ -147,6 +163,20 @@ function localizeEducation(item: Education): Education {
   };
 }
 
+export function localizeSelfDescription({ text }: typeof selfDescription): typeof selfDescription {
+  return { text: chineseText(introductions, text) };
+}
+
+export function localizePresentation(item: Presentation): Presentation {
+  const { title, location, linkText, description } = item;
+  return {
+    ...item,
+    ...(location && { location: chineseText(locations, location) }),
+    ...(linkText && { linkText: chineseText(presentationLinkTexts, linkText) }),
+    ...(description && { description: chineseText(presentationDescriptions, title) }),
+  };
+}
+
 /**
  * The CV text shown on the site. `time` stays in English because pages sort by
  * it; format it with `formatPeriod`. Fields that only the CV export uses
@@ -155,16 +185,10 @@ function localizeEducation(item: Education): Education {
 export function getCv(locale: Locale): typeof english {
   if (locale === "en") return english;
   return {
-    selfDescription: {
-      text: "Applied Materials（应用材料公司）系统工程师，博士毕业于加州大学尔湾分校，导师为 Faryar Jabbari 教授。专业背景为机械工程、控制理论与优化，研究涉及多智能体系统、抗饱和控制与事件触发控制、线性变参数系统以及控制障碍函数。",
-    },
+    selfDescription: localizeSelfDescription(selfDescription),
     experiences: experiences.map(localizeExperience),
     education: education.map(localizeEducation),
-    presentations: presentations.map((item) => ({
-      ...item,
-      location: chineseText(locations, item.location),
-      linkText: chineseText(presentationLinkTexts, item.linkText),
-    })),
+    presentations: presentations.map(localizePresentation),
     skills: skills.map((skill) => chineseText(skillTexts, skill.title)),
   };
 }

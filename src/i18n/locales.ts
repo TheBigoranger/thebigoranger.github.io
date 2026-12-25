@@ -6,6 +6,9 @@ export const DEFAULT_LOCALE: Locale = "en";
 
 export const HTML_LANG: Record<Locale, string> = { en: "en", zh: "zh-CN" };
 
+/** The language_TERRITORY form that Open Graph requires. */
+export const OG_LOCALE: Record<Locale, string> = { en: "en_US", zh: "zh_CN" };
+
 /** Narrow `Astro.currentLocale`; unknown values fall back to the default locale. */
 export function getLocale(currentLocale: string | undefined): Locale {
   return LOCALES.find((locale) => locale === currentLocale) ?? DEFAULT_LOCALE;
