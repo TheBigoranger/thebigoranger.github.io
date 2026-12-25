@@ -1,7 +1,7 @@
 export const profile = {
 	fullName: 'Yicheng Xu',
-	title: 'Ph.D. student',
-	institute: 'University of California，Irvine',
+	title: 'Systems Engineer',
+	institute: 'Applied Materials',
 	research_areas: [
 		{title: 'Multi-agent system', description: 'Study of coordination, consensus, and control of interacting agents operating over networked environments, with emphasis on scalability and distributed decision-making.', field: 'MAS'},
 		{title: 'Anti-windup control', description: 'Design methods that prevent integrator windup in feedback controllers, ensuring stability and good performance under actuator saturation.', field: 'AW control'},
@@ -41,7 +41,7 @@ export const seo = {
 	//idefault_title: 'Astro Academia',
 	//default_description: 'Astro Academia is a template for academic websites.',
 	//default_image: '/images/astro-academia.png',
-	title: "Yicheng Xu | Ph.D. Candidate in Control & Optimization",
+	title: "Yicheng Xu | Systems Engineer in Control & Optimization",
 	description: "Research in multi-agent systems, dynamic output feedback, anti-windup control, event-trigger control, distributed optimization, linear parameter varying system and control barrier function.",
 	image: "/assets/Yicheng Xu.jpg",
 }
