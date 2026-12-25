@@ -33,8 +33,10 @@ export const experiences = [
 		location: 'Santa Clara, CA, USA',
 		tag: 'work',
 		skills: '',
-		description: '',
-		details: [],
+		description: 'Design, integrate, and validate semiconductor equipment subsystems across hardware, algorithms, and software',
+		details: [
+			"Design, integrate, and validate semiconductor equipment subsystems across hardware, algorithms, and software",
+		],
 	},
 	{
 		company: 'Hacker Fab at UC Irvine',
