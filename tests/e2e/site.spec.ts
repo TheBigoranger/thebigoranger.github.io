@@ -291,3 +291,14 @@ test("proof details preserve keyboard behavior, nesting, and contained math", as
   await expect(outer.locator(".katex-display").first()).toBeVisible();
   expect(await outer.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBeTruthy();
 });
+
+test("drawings select their model in the browser", async ({ page }) => {
+  await page.goto("/project/3d-models/");
+  for (const name of ["snowboard_vise.STL", "TM_FrontPlate.STL"]) {
+    await page.locator(`main a[href="#${name}"]`).click();
+    await expect(page.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+  }
+  await page.goto("/");
+  await page.locator('a[href="/project/3d-models#snowboard_vise.STL"]').click();
+  await expect(page.getByRole("button", { name: "snowboard_vise.STL" })).toHaveAttribute("aria-pressed", "true");
+});

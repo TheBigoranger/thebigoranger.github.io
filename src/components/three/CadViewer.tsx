@@ -252,14 +252,14 @@ export default function CadViewer({ name, url, format, height }: Props) {
           <span className="w-20 text-right tabular-nums">{section.value.toFixed(1)} mm</span>
         </div>
       )}
-      <p className="px-3 pb-2 text-xs opacity-70" aria-live="polite">
+      <p className="px-3 pb-2 text-xs text-(--muted)" aria-live="polite">
         {tool
           ? TOOL_HINTS[tool]
           : "Drag to rotate around 0,0,0. Right-drag or Shift-drag to pan. Scroll to zoom."}
       </p>
       <div ref={hostRef} className="cad-viewer min-h-0 flex-1" data-status={status} />
       {status === "loading" && (
-        <div className="absolute inset-0 grid place-items-center text-sm opacity-70" role="status">
+        <div className="absolute inset-0 grid place-items-center text-sm text-(--muted)" role="status">
           Loading model…
         </div>
       )}
@@ -267,7 +267,7 @@ export default function CadViewer({ name, url, format, height }: Props) {
         <div className="absolute inset-0 grid place-items-center p-8 text-center" role="alert">
           <div className="max-w-md">
             <p className="font-bold">This model could not be loaded.</p>
-            <p className="mt-2 text-sm opacity-70">
+            <p className="mt-2 text-sm text-(--muted)">
               The file may be incomplete or use an unsupported variant. Select another model or
               retry this one.
             </p>

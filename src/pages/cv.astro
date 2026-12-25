@@ -2,7 +2,7 @@
 import Layout from '@/layouts/Layout.astro'
 import { education, experiences, presentations, skills } from '@/data/cv_plain'
 
-import TimeTrack from '@/components/ui/TimeTrack.astro'
+import TimedEntries from '@/components/ui/TimedEntries.astro'
 import type { Presentation } from '@/types/cv'
 import PublicationsList from '@/components/ui/PublicationsList.astro'
 import { publications } from '@/lib/publications'
@@ -11,10 +11,25 @@ import { sortByPeriod } from '@/lib/dates'
 import { yearAxis } from '@/lib/time-axis'
 import { inlineMath } from '@/lib/utils'
 
-
-const orderedExperiences = sortByPeriod(experiences, 'end')
-const orderedEducations = sortByPeriod(education, 'end')
-const orderedPresentations: Presentation[] = sortByPeriod(presentations, 'end')
+const orderedExperiences = sortByPeriod(experiences, 'end').map((item) => ({
+  ...item,
+  detail: `at ${item.company}`,
+  note: item.description,
+  place: item.location,
+}))
+const orderedEducations = sortByPeriod(education, 'end').map((item) => ({
+  time: item.time,
+  title: item.degree,
+  detail: `in ${item.major}`,
+  note: item.description,
+  place: item.location,
+}))
+const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end').map((item) => ({
+  ...item,
+  detail: item.event,
+  note: item.description,
+  place: item.location,
+}))
 const axis = yearAxis([...experiences, ...education, ...presentations].map((item) => item.time))
 
 const sections = [
@@ -42,42 +57,14 @@ const sections = [
       {orderedEducations.length > 0 && (
         <section id="education">
           <h2>Education</h2>
-          <ul class="entries timed">
-            <li class="years" aria-hidden="true"><TimeTrack axis={axis} /></li>
-            {orderedEducations.map((item) => (
-              <li>
-                <p class="entry-time">{item.time}</p>
-                <div>
-                  <h3>{item.degree}</h3>
-                  {item.major && <p>in {item.major}</p>}
-                  {item.description && <p class="entry-note" set:html={item.description} />}
-                  <p class="entry-place">{item.location}</p>
-                </div>
-                <TimeTrack axis={axis} time={item.time} />
-              </li>
-            ))}
-          </ul>
+          <TimedEntries class="entries" axis={axis} items={orderedEducations} />
         </section>
       )}
 
       {orderedExperiences.length > 0 && (
         <section id="experiences">
           <h2>Experiences</h2>
-          <ul class="entries timed">
-            <li class="years" aria-hidden="true"><TimeTrack axis={axis} /></li>
-            {orderedExperiences.map((item) => (
-              <li>
-                <p class="entry-time">{item.time}</p>
-                <div>
-                  <h3>{item.title}</h3>
-                  {item.company && <p>at {item.company}</p>}
-                  {item.description && <p class="entry-note" set:html={item.description} />}
-                  {item.location && <p class="entry-place">{item.location}</p>}
-                </div>
-                <TimeTrack axis={axis} time={item.time} />
-              </li>
-            ))}
-          </ul>
+          <TimedEntries class="entries" axis={axis} items={orderedExperiences} />
         </section>
       )}
 
@@ -91,26 +78,7 @@ const sections = [
       {orderedPresentations.length > 0 && (
         <section id="presentations">
           <h2>Presentations &amp; Conferences</h2>
-          <ul class="entries timed">
-            <li class="years" aria-hidden="true"><TimeTrack axis={axis} /></li>
-            {orderedPresentations.map((item) => (
-              <li>
-                <p class="entry-time">{item.time}</p>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.event}</p>
-                  {item.location && <p class="entry-place">{item.location}</p>}
-                  {item.description && <p class="entry-note" set:html={item.description} />}
-                  {item.link && (
-                    <p class="link-row">
-                      <a href={item.link} target="_blank" rel="noopener noreferrer">{item.linkText || 'Link'}</a>
-                    </p>
-                  )}
-                </div>
-                <TimeTrack axis={axis} time={item.time} />
-              </li>
-            ))}
-          </ul>
+          <TimedEntries class="entries" axis={axis} items={orderedPresentations} />
         </section>
       )}
 
@@ -131,22 +99,9 @@ const sections = [
   </div>
 </Layout>
 
-<style is:global>
-  .entry-note a:hover {
-    background: var(--field);
-    color: var(--field-ink);
-    text-decoration-color: currentColor;
-  }
-
-  .entry-note a {
-    color: inherit;
-  }
-
+<style>
   .cv-header .btn {
     height: 2.75rem;
-  }
-
-  .cv-header .btn {
     margin-top: 1.5rem;
   }
 
@@ -183,18 +138,14 @@ const sections = [
     margin-top: 1.25rem;
   }
 
-  .entries > * {
+  .entries > :global(*) {
     border-top: 1px solid var(--color-base-300);
     display: grid;
     gap: 0.25rem 2rem;
     padding-block: 1.25rem;
   }
 
-  .entry-time {
-    color: var(--muted);
-  }
-
-  .entries h3,
+  .entries :global(h3),
   .entries dt {
     font-size: 1.1875rem;
     font-weight: 620;
@@ -202,17 +153,8 @@ const sections = [
     line-height: 1.35;
   }
 
-  .entry-note {
-    margin-top: 0.4rem;
-    max-width: 42rem;
-  }
-
-  .entry-place {
-    color: var(--muted);
-  }
-
   @media (min-width: 48rem) {
-    .entries > * {
+    .entries > :global(*) {
       grid-template-columns: 11.5rem minmax(0, 1fr);
     }
   }
@@ -242,39 +184,15 @@ const sections = [
       margin-top: 0;
     }
 
-    .cv .papers-year {
+    .cv :global(.papers-year) {
       grid-template-columns: 11.5rem minmax(0, 1fr);
       column-gap: 2rem;
     }
 
-    .cv .papers .papers-year-label {
+    .cv :global(.papers .papers-year-label) {
       font-size: 1.1875rem;
       letter-spacing: 0;
       line-height: 1.6;
-    }
-  }
-
-  .years {
-    display: none;
-  }
-
-  @media (min-width: 72rem) {
-    .timed > li {
-      grid-template-columns: 11.5rem minmax(0, 1fr) 17rem;
-      padding-block: 0;
-    }
-
-    .timed > li > :not(.track) {
-      padding-block: 1.25rem;
-    }
-
-    .timed > .years {
-      border-top: 0;
-      display: grid;
-    }
-
-    .timed > .years > .track {
-      grid-column: 3;
     }
   }
 </style>

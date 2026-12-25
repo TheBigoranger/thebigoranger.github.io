@@ -50,8 +50,8 @@ const isActive = (match: string) =>
   </div>
 </header>
 
-<style is:global>
-  .site-header :focus-visible {
+<style>
+  .site-header :global(:focus-visible) {
     outline-color: var(--field-ink);
   }
 
@@ -91,7 +91,7 @@ const isActive = (match: string) =>
   }
 
   .site-nav::backdrop {
-    background: rgb(20 24 34 / 45%);
+    background: var(--scrim);
     margin-top: 4rem;
   }
 
@@ -166,7 +166,7 @@ const isActive = (match: string) =>
   }
 
   @media (min-width: 64rem) {
-    .site-header:has(+ main .hero) .site-name {
+    .site-header:has(+ :global(main .hero)) .site-name {
       visibility: hidden;
     }
   }

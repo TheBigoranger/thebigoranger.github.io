@@ -1,7 +1,8 @@
 ---
 /** Each research area opens to the papers in the .bib file that mention it. */
 import { Icon } from 'astro-icon/components'
-import { paperLink, publications } from '@/lib/publications'
+import PaperTitle from './PaperTitle.astro'
+import { publications } from '@/lib/publications'
 import { evidenceFor } from '@/lib/research-evidence'
 import { profile } from '@/settings'
 
@@ -25,15 +26,10 @@ const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenc
             const heading = quote
               ? paper.title
               : title.map((piece) => piece.match ? <mark>{piece.text}</mark> : piece.text)
-            const link = paperLink(paper)
             return (
               <li>
-                <p class="paper-title">
-                  {link
-                    ? <a href={link} target="_blank" rel="noopener noreferrer">{heading}</a>
-                    : heading}
-                </p>
-                <p class="paper-meta"><em>{paper.venue}</em>, {paper.year}</p>
+                <PaperTitle paper={paper}>{heading}</PaperTitle>
+                <p class="area-venue"><em>{paper.venue}</em>, {paper.year}</p>
                 {quote && (
                   <blockquote>{quote.map((piece) => piece.match ? <mark>{piece.text}</mark> : piece.text)}</blockquote>
                 )}
@@ -46,7 +42,7 @@ const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenc
   ))}
 </div>
 
-<style is:global>
+<style>
   .areas {
     border-bottom: 1px solid var(--color-base-300);
     margin-top: clamp(1.5rem, 3vw, 2.5rem);
@@ -101,6 +97,11 @@ const areas = profile.research_areas.map((area) => ({ ...area, evidence: evidenc
   .area-papers {
     display: grid;
     gap: 1.75rem;
+  }
+
+  .area-venue {
+    color: var(--muted);
+    margin-top: 0.3rem;
   }
 
   .area-papers blockquote {

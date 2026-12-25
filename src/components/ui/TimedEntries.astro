@@ -1,0 +1,87 @@
+---
+/** CV entries with their dates, each drawn on the shared time axis. */
+import ExternalLink from './ExternalLink.astro'
+import TimeTrack from './TimeTrack.astro'
+import type { Axis } from '@/lib/time-axis'
+
+interface Props {
+  class?: string
+  axis: Axis
+  items: {
+    time: string
+    title: string
+    detail?: string
+    /** May hold HTML from src/data/cv_plain.ts */
+    note?: string
+    place?: string
+    link?: string
+    linkText?: string
+  }[]
+}
+
+const { axis, items, class: className, ...attributes } = Astro.props
+---
+
+<ul class:list={['timed', className]} {...attributes}>
+  <li class="years" aria-hidden="true"><TimeTrack axis={axis} /></li>
+  {items.map((item) => (
+    <li>
+      <p class="entry-time">{item.time}</p>
+      <div>
+        <h3>{item.title}</h3>
+        {item.detail && <p>{item.detail}</p>}
+        {item.note && <p class="entry-note links" set:html={item.note} />}
+        {item.place && <p class="entry-place">{item.place}</p>}
+        {item.link && <p class="link-row links"><ExternalLink href={item.link}>{item.linkText || 'Link'}</ExternalLink></p>}
+      </div>
+      <TimeTrack axis={axis} time={item.time} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .entry-time,
+  .entry-place {
+    color: var(--muted);
+  }
+
+  .entry-note {
+    margin-top: 0.4rem;
+    max-width: 42rem;
+  }
+
+  .entry-note :global(a) {
+    color: inherit;
+  }
+
+  .timed > .years {
+    display: none;
+  }
+
+  @media (min-width: 72rem) {
+    .timed > li {
+      grid-template-columns: 11.5rem minmax(0, 1fr) 17rem;
+      padding-block: 0;
+    }
+
+    .timed > li > :not(:global(.track)) {
+      padding-block: 1.25rem;
+    }
+
+    .timed > .years {
+      border-top: 0;
+      display: grid;
+    }
+
+    .timed > .years > :global(.track) {
+      grid-column: 3;
+    }
+  }
+
+  /* Fingers get 40px, without moving the text. */
+  @media (pointer: coarse) {
+    .entry-note :global(a) {
+      padding-block: 0.6rem;
+    }
+  }
+</style>

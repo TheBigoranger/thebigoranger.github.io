@@ -4,6 +4,7 @@ import { getProject } from '@/data/projects'
 import { getLatestGitHubRelease } from '@/lib/github-release'
 import Certificate from '@/components/ui/Certificate.astro'
 import CertificateExample from '@/components/ui/CertificateExample.astro'
+import ExternalLink from '@/components/ui/ExternalLink.astro'
 import katex from 'katex'
 
 const project = getProject('grid-lmia')
@@ -41,22 +42,20 @@ const problemEquation = katex.renderToString(
   description={project.summary}
 >
   <article class="wrap page">
-    <p class="crumb"><a href="/project">All projects</a></p>
+    <p class="crumb links"><a href="/project">All projects</a></p>
     <header>
       <h1>GriD-LMIA</h1>
       <p class="lead">{project.summary}</p>
-      <p class="project-kind">
-        {project.category}, release <a
+      <p class="project-kind links">
+        {project.category}, release <ExternalLink
           href={release.url}
-          target="_blank"
-          rel="noopener noreferrer"
           title={release.source === 'fallback' ? 'Fallback release metadata' : 'Latest GitHub release'}
-        >{release.tagName}</a>
+        >{release.tagName}</ExternalLink>
       </p>
       <ul class="actions">
-        <li><a class="btn btn-neutral" href={linkByLabel.Documentation.href} target="_blank" rel="noopener noreferrer">Read documentation</a></li>
-        <li><a class="btn btn-outline" href={linkByLabel.GitHub.href} target="_blank" rel="noopener noreferrer">View source</a></li>
-        <li><a class="btn btn-outline" href={linkByLabel.Paper.href} target="_blank" rel="noopener noreferrer">Read paper</a></li>
+        <li><ExternalLink class="btn btn-neutral" href={linkByLabel.Documentation.href}>Read documentation</ExternalLink></li>
+        <li><ExternalLink class="btn btn-outline" href={linkByLabel.GitHub.href}>View source</ExternalLink></li>
+        <li><ExternalLink class="btn btn-outline" href={linkByLabel.Paper.href}>Read paper</ExternalLink></li>
       </ul>
     </header>
 
@@ -137,20 +136,29 @@ const problemEquation = katex.renderToString(
 
     <section class="chapter split">
       <h2>Continue with the project</h2>
-      <p class="link-row">
+      <p class="link-row links">
         {project.links.map((link) => (
-          <a
-            href={link.href}
-            target={link.external ? '_blank' : undefined}
-            rel={link.external ? 'noopener noreferrer' : undefined}
-          >{link.label}</a>
+          link.external
+            ? <ExternalLink href={link.href}>{link.label}</ExternalLink>
+            : <a href={link.href}>{link.label}</a>
         ))}
       </p>
     </section>
   </article>
 </Layout>
 
-<style is:global>
+<style>
+  .project-kind {
+    color: var(--muted);
+    margin-top: 0.75rem;
+  }
+
+  .problem,
+  .terms,
+  .code {
+    margin-top: 1.5rem;
+  }
+
   .problem > p {
     max-width: 46rem;
   }

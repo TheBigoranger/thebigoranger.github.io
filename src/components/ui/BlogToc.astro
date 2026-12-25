@@ -205,8 +205,8 @@ const tree = buildHeadingTree(headings) as TocItem[]
     border: 1px solid var(--color-base-300);
     border-radius: 0.75rem;
     bottom: max(1.25rem, env(safe-area-inset-bottom));
-    box-shadow: 0 0.75rem 2rem rgb(15 23 42 / 14%);
-    color: var(--link);
+    box-shadow: 0 0.75rem 2rem color-mix(in oklab, var(--color-base-content) 14%, transparent);
+    color: var(--color-base-content);
     display: inline-flex;
     height: 2.75rem;
     justify-content: center;
@@ -219,7 +219,7 @@ const tree = buildHeadingTree(headings) as TocItem[]
   .blog-toc-trigger:hover,
   .blog-toc-trigger:focus-visible {
     background: var(--field-tint);
-    border-color: var(--link);
+    border-color: var(--color-base-content);
   }
 
   .blog-toc-trigger:focus-visible,
@@ -240,7 +240,7 @@ const tree = buildHeadingTree(headings) as TocItem[]
   }
 
   .blog-toc-dialog::backdrop {
-    background: rgb(15 23 42 / 52%);
+    background: var(--scrim);
   }
 
   .blog-toc-panel {
@@ -325,12 +325,12 @@ const tree = buildHeadingTree(headings) as TocItem[]
   :global([data-toc-item] > a:hover),
   :global([data-toc-item] > a:focus-visible),
   :global([data-toc-item].is-active-path > a) {
-    color: var(--link);
+    color: var(--color-base-content);
   }
 
   :global([data-toc-item] > a[aria-current]) {
     background: var(--field-tint);
-    color: var(--link);
+    color: var(--color-base-content);
     font-weight: 650;
   }
 

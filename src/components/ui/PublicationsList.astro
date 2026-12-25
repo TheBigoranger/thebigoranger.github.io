@@ -1,6 +1,7 @@
 ---
 import type { Publication } from '@/types/cv'
-import { paperLink } from '@/lib/publications'
+import ExternalLink from './ExternalLink.astro'
+import PaperTitle from './PaperTitle.astro'
 import { profile } from '@/settings'
 
 interface Props {
@@ -26,21 +27,16 @@ const years = [...new Set(elements.map(({ year }) => year))]
         {elements.filter((paper) => paper.year === year).map((paper) => {
           const doi = paper.doi && `https://doi.org/${paper.doi}`
           const arxiv = paper.arxiv && `https://arxiv.org/abs/${paper.arxiv}`
-          const link = paperLink(paper)
           return (
             <li class="paper" data-areas={areas?.[paper.key]?.join('|')}>
-              <p class="paper-title">
-                {link
-                  ? <a href={link} target="_blank" rel="noopener noreferrer">{paper.title}</a>
-                  : paper.title}
-              </p>
+              <PaperTitle paper={paper} />
               <p class="paper-meta">
                 {authorList.formatToParts(paper.authors).map(({ value }) => (value === profile.fullName ? <strong>{value}</strong> : value))}
               </p>
-              <p class="paper-meta">
+              <p class="paper-meta links">
                 {paper.venue && <em>{paper.venue}</em>}
-                {doi && <a href={doi} target="_blank" rel="noopener noreferrer" aria-label={`DOI of ${paper.title}`}>DOI</a>}
-                {arxiv && <a href={arxiv} target="_blank" rel="noopener noreferrer" aria-label={`arXiv page of ${paper.title}`}>arXiv</a>}
+                {doi && <ExternalLink href={doi} aria-label={`DOI of ${paper.title}`}>DOI</ExternalLink>}
+                {arxiv && <ExternalLink href={arxiv} aria-label={`arXiv page of ${paper.title}`}>arXiv</ExternalLink>}
               </p>
               {abstracts && paper.abstract && (
                 <details class="fold paper-abstract">
@@ -56,7 +52,7 @@ const years = [...new Set(elements.map(({ year }) => year))]
   ))}
 </div>
 
-<style is:global>
+<style>
   .fold summary::-webkit-details-marker {
     display: none;
   }
@@ -72,10 +68,6 @@ const years = [...new Set(elements.map(({ year }) => year))]
     padding-block: 1.5rem 2.25rem;
   }
 
-  .papers-year[hidden] {
-    display: none;
-  }
-
   .papers .papers-year-label {
     font-size: clamp(1.75rem, 3.2vw, 2.5rem);
     font-stretch: 106%;
@@ -87,6 +79,21 @@ const years = [...new Set(elements.map(({ year }) => year))]
   .papers ul {
     display: grid;
     gap: 1.75rem;
+  }
+
+  .paper-meta {
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+
+  .paper-meta strong {
+    color: var(--color-base-content);
+    font-weight: 620;
+  }
+
+  .paper-meta :global(a) {
+    color: var(--color-base-content);
+    margin-left: 0.75rem;
   }
 
   .fold summary {
@@ -126,6 +133,14 @@ const years = [...new Set(elements.map(({ year }) => year))]
   @media (min-width: 60rem) {
     .papers-year {
       grid-template-columns: minmax(0, 2fr) minmax(0, 10fr);
+    }
+  }
+
+  /* Fingers get 40px, without moving the text. */
+  @media (pointer: coarse) {
+    .paper-meta :global(a) {
+      margin-inline: 0.35rem -0.4rem;
+      padding: 0.6rem 0.4rem;
     }
   }
 </style>

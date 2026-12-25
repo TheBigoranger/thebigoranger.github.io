@@ -1,5 +1,6 @@
 ---
 import { profile, social } from '../../settings'
+import ExternalLink from './ExternalLink.astro'
 import SocialIcons from './SocialIcons.astro'
 
 const { fullName } = profile
@@ -7,23 +8,24 @@ const email = social.find(({ href }) => href.startsWith('mailto:'))!.href
 ---
 
 <footer class="site-footer">
-  <div class="wrap site-footer-row">
+  <div class="wrap site-footer-row links">
     <a class="site-footer-mail" href={email}>{email.replace('mailto:', '')}</a>
     <SocialIcons />
     <p>© {new Date().getFullYear()} {fullName}. All rights reserved.</p>
     <p>
-      Built with <a href="https://github.com/maiobarbero/astro_academia" target="_blank" rel="noopener noreferrer">Astro Academia</a>{' '}
-      by <a href="http://maiobarbero.dev" target="_blank" rel="noopener noreferrer">Matteo Barbero</a>
+      Built with <ExternalLink href="https://github.com/maiobarbero/astro_academia">Astro Academia</ExternalLink>{' '}
+      by <ExternalLink href="http://maiobarbero.dev">Matteo Barbero</ExternalLink>
     </p>
   </div>
 </footer>
 
-<style is:global>
-  .site-footer :focus-visible {
+<style>
+  .site-footer :global(:focus-visible) {
     outline-color: var(--field-ink);
   }
 
   .site-footer {
+    --link-fill: transparent;
     background: var(--field);
     color: var(--field-ink);
     font-size: 0.9375rem;
@@ -46,27 +48,27 @@ const email = social.find(({ href }) => href.startsWith('mailto:'))!.href
     text-decoration-thickness: 2px;
   }
 
-  .site-footer a:hover {
-    text-decoration-color: currentColor;
-  }
-
   @media (min-width: 48rem) {
     .site-footer-row {
       grid-template-columns: 1fr auto;
     }
 
-    .site-footer-row > :nth-child(even) {
+    .site-footer-row > :global(:nth-child(even)) {
       justify-self: end;
     }
   }
 
-  .site-footer .social-icons {
+  .site-footer :global(.social-icons) {
     margin-right: -0.625rem;
   }
 
   /* Fingers get 40px, without moving the text. */
   @media (pointer: coarse) {
-    .site-footer p a {
+    .site-footer .site-footer-mail {
+      padding-block: 0.6rem;
+    }
+
+    .site-footer p :global(a) {
       margin-inline: -0.4rem;
       padding: 0.6rem 0.4rem;
     }

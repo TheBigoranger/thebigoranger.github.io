@@ -1,0 +1,8 @@
+---
+/** A link to another site. Every attribute of <a> passes through. */
+import type { HTMLAttributes } from 'astro/types'
+
+type Props = HTMLAttributes<'a'>
+---
+
+<a target="_blank" rel="noopener noreferrer" {...Astro.props}><slot /></a>

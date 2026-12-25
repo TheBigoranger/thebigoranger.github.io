@@ -1,0 +1,37 @@
+---
+/** Title of a paper, linked where the .bib entry has an address. The slot can replace the plain title. */
+import ExternalLink from './ExternalLink.astro'
+import { paperLink } from '@/lib/publications'
+import type { Publication } from '@/types/cv'
+
+interface Props {
+  paper: Publication
+}
+
+const { paper } = Astro.props
+const link = paperLink(paper)
+---
+
+<p class="paper-title links">
+  {link
+    ? <ExternalLink href={link}><slot>{paper.title}</slot></ExternalLink>
+    : <slot>{paper.title}</slot>}
+</p>
+
+<style>
+  .paper-title {
+    font-size: 1.1875rem;
+    font-weight: 620;
+    letter-spacing: -0.008em;
+    line-height: 1.35;
+    max-width: 46rem;
+    text-wrap: pretty;
+  }
+
+  /* Fingers get 40px, without moving the text. */
+  @media (pointer: coarse) {
+    .paper-title :global(a) {
+      padding-block: 0.6rem;
+    }
+  }
+</style>

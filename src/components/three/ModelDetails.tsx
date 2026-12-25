@@ -4,7 +4,7 @@ import type { BrowserModel } from "./ModelBrowser";
 export default function ModelDetails({ model }: { model: BrowserModel | null }) {
   if (!model) {
     return (
-      <div className="mt-8 rounded-2xl bg-base-200 p-6 text-sm opacity-60">
+      <div className="mt-8 rounded-2xl bg-base-200 p-6 text-sm text-(--muted)">
         Click a model on the left to see its description and download link.
       </div>
     );
@@ -15,7 +15,7 @@ export default function ModelDetails({ model }: { model: BrowserModel | null }) 
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <h2 className="text-xl font-black">{model.title}</h2>
-          <p className="font-mono text-sm opacity-60">{model.name}</p>
+          <p className="font-mono text-sm text-(--muted)">{model.name}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a className="btn btn-sm" href={model.url} download>Download</a>
@@ -27,7 +27,7 @@ export default function ModelDetails({ model }: { model: BrowserModel | null }) 
         <h3 className="font-semibold">Description</h3>
         {model.description
           ? <p className="mt-2 leading-relaxed">{model.description}</p>
-          : <p className="mt-2 opacity-60">No description provided.</p>}
+          : <p className="mt-2 text-(--muted)">No description provided.</p>}
       </div>
 
       <div>
@@ -39,7 +39,7 @@ export default function ModelDetails({ model }: { model: BrowserModel | null }) 
                   <a className="link link-primary" href={url} target="_blank" rel="noopener noreferrer">{label}</a>
                 </li>
               ))
-            : <li className="opacity-60">No links provided.</li>}
+            : <li className="text-(--muted)">No links provided.</li>}
         </ul>
       </div>
     </section>

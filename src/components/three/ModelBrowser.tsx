@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import type { ModelLink } from "@/data/3Dmodels";
 import ModelDetails from "./ModelDetails";
 import { getModelFormat } from "./model-format";
@@ -21,13 +21,31 @@ export type BrowserModel = {
 
 type Props = { groups: { tag: string; items: BrowserModel[] }[] };
 
+const fileInHash = () => decodeURIComponent(location.hash.slice(1));
+
 export default function ModelBrowser({ groups }: Props) {
-  const [selected, setSelected] = useState<BrowserModel | null>(null);
+  // The URL hash names the selected file, so any link to "#<file>" selects it.
+  const [file, setFile] = useState(fileInHash);
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const follow = () => {
+      setFile(fileInHash());
+      if (fileInHash()) top.current?.scrollIntoView({ block: "start" });
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
+  const select = (name: string) => {
+    history.replaceState(history.state, "", `#${encodeURIComponent(name)}`);
+    setFile(name);
+  };
+  const selected = groups.flatMap(({ items }) => items).find(({ name }) => name === file) ?? null;
   const format = selected && getModelFormat(selected.name);
 
   return (
     <>
-      <div className="grid w-full grid-cols-1 gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div ref={top} className="grid w-full scroll-mt-4 grid-cols-1 gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl bg-base-200 p-5 lg:sticky lg:top-6">
           <div className="mb-4 font-black">3D Models</div>
           {groups.length > 0 ? (
@@ -41,7 +59,7 @@ export default function ModelBrowser({ groups }: Props) {
                         key={model.name}
                         type="button"
                         aria-pressed={model === selected}
-                        onClick={() => setSelected(model)}
+                        onClick={() => select(model.name)}
                         className={`rounded-lg px-3 py-2 text-left text-sm transition ${
                           model === selected ? "bg-base-300 font-semibold" : "hover:bg-base-300"
                         }`}
@@ -54,9 +72,9 @@ export default function ModelBrowser({ groups }: Props) {
               ))}
             </div>
           ) : (
-            <p className="text-sm opacity-70">No supported model files were found.</p>
+            <p className="text-sm text-(--muted)">No supported model files were found.</p>
           )}
-          <div className="mt-6 text-xs opacity-60">Select a filename to load its viewer.</div>
+          <div className="mt-6 text-xs text-(--muted)">Select a filename to load its viewer.</div>
         </aside>
 
         <div className="min-w-0">
@@ -79,7 +97,7 @@ export default function ModelBrowser({ groups }: Props) {
               className="grid place-items-center rounded-2xl bg-base-200 text-sm"
               style={{ height: VIEWER_HEIGHT }}
             >
-              <span className="opacity-60">Select a model on the left to view it.</span>
+              <span className="text-(--muted)">Select a model on the left to view it.</span>
             </div>
           )}
         </div>

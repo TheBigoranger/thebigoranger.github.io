@@ -47,6 +47,7 @@ npm run preview  # preview production build
 | `src/data/cv_plain.ts` | CV text for the site, also exported to the LaTeX CV repo |
 | `src/data/Mypaper.bib` | Publication list (BibTeX) |
 | `src/data/3Dmodels.ts` | Metadata for models in `public/3Dmodels/` |
+| `src/assets/parts/` | Drawings of those models; run `npm run draw:parts` after changing an STL file (views are listed in `scripts/draw-parts.mjs`) |
 | `src/content/BlogPosts/*.md` | Blog posts (frontmatter: `title`, `date`, `excerpt`, optional `tags`) |
 
 Site URL used for sitemap / canonical: `template.website_url` in `src/settings.ts`.
@@ -54,6 +55,8 @@ Site URL used for sitemap / canonical: `template.website_url` in `src/settings.t
 ## Conventions
 
 - **Colors:** daisyUI variables and utilities (`text-base-content/70`, `link link-primary`). No hex values or fixed Tailwind colors in components.
+- **Links:** `ExternalLink.astro` for other sites; the class `links` on a container styles the links in it.
+- **Styles:** scoped `<style>` in the component; `global.css` holds tokens and rules that several pages share.
 - **Icons:** `<Icon name="heroicons:…" />` from `astro-icon`. No inline SVG.
 - **Publications:** `src/lib/publications.ts` is the only reader of `Mypaper.bib`; `PublicationsList.astro` is the only list markup.
 - **Dates:** parse and sort CV periods with `src/lib/dates.ts`, format blog dates with `src/lib/blog.ts`.
