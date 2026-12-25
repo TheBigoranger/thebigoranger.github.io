@@ -1,67 +1,163 @@
 ---
-import { Icon } from 'astro-icon/components';
-import { isExperience } from '@/types/cv';
+/** Degrees and roles in one list, latest start first, beside a rail that shows which of them ran in parallel. */
 import { formatPeriod } from '@/i18n/format'
 import { getLocale } from '@/i18n/locales'
 import { cv } from '@/i18n/messages/cv'
-import type { Experience, Education } from '@/types/cv';
+import { careerLanes } from '@/lib/career-lanes'
+import { sortByPeriod } from '@/lib/dates'
+import { isExperience, type Education, type Experience } from '@/types/cv'
 
 interface Props {
-  elements: (Experience | Education)[];
-  colored: boolean;
+  education: Education[]
+  experiences: Experience[]
 }
 
-const { elements, colored } = Astro.props;
-const locale = getLocale(Astro.currentLocale);
-const t = cv[locale];
+const locale = getLocale(Astro.currentLocale)
+const t = cv[locale]
+// A role that began together with a degree comes first, so its lane branches off the degree below.
+const entries = sortByPeriod<Experience | Education>([...Astro.props.experiences, ...Astro.props.education], 'start')
+const { lanes, columns } = careerLanes(entries)
+
+// Grid row 1 holds the ends of the lanes that are still open. An absolutely
+// positioned child needs both lines: without the second it fills the whole grid.
+const gridRow = (row: number) => `grid-row: ${row + 2} / ${row + 3}`
 ---
 
-<ul class="timeline timeline-snap-icon max-md:timeline-compact timeline-vertical">
+<p class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-base-content/75 md:pl-1.25" aria-hidden="true">
+  <span class="flex items-center gap-2"><span class="mark education"></span>{t.education}</span>
+  <span class="flex items-center gap-2"><span class="mark"></span>{t.experiences}</span>
+</p>
+
+<ol class="graph" style={`--columns: ${columns}`}>
   {
-    elements.map((element, index) => (
-      <li>
-        <div class="timeline-middle">
-          <Icon name="heroicons:check-circle-20-solid" class:list={['h-5 w-5', { 'text-accent': colored }]} />
-        </div>
+    entries.map((entry, row) => {
+      const work = isExperience(entry)
+      const organization = work ? entry.company : entry.school
+      const { column, pieces } = lanes[row]
+      return (
+        <li class="contents">
+          <div class="entry pb-10" style={gridRow(row)}>
+            <h3 class="text-lg font-black">{work ? entry.title : entry.degree}</h3>
+            {!work && entry.major && (
+              <p>{t.major}<span class="italic">{entry.major}</span></p>
+            )}
+            {organization && (
+              <p>{work ? t.company : t.school}<span class="italic">{organization}</span></p>
+            )}
+            <p class="mt-1 flex flex-wrap gap-x-4 text-sm text-base-content/75">
+              <time class="font-mono">{formatPeriod(entry.time, locale)}</time>
+              {entry.location && <span>{entry.location}</span>}
+            </p>
+            {entry.description && (
+              <p class="prose-links mt-2 max-w-3xl [&_a]:text-primary" set:html={entry.description} />
+            )}
+          </div>
 
-        <div
-          class={`${index % 2 === 0 ? 'timeline-start md:text-end' : 'timeline-end'} mb-10 px-2`}
-        >
-          <time class="font-mono text-sm text-base-content/75">{formatPeriod(element.time, locale)}</time>
-
-          {
-            isExperience(element) ? (
-              // EXPERIENCE BLOCK
-              <div>
-                <div class="text-lg font-black">{element.title}</div>
-
-                {element.company && (
-                  <div class="text-base font-normal italic mt-1">
-                    <span class="not-italic">{t.company}</span>{element.company}
-                  </div>
-                )}
-              </div>
-            ) : (
-              // EDUCATION BLOCK
-              <div class="text-lg font-black">
-                {element.degree}
-                {element.major && (
-                  <div class="text-base font-normal mt-1">
-                    {t.major}<span class="italic">{element.major}</span>
-                  </div>
-                )}
-              </div>
-            )
-          }
-
-          <div class="prose-links mt-1 [&_a]:text-primary" set:html={element.description}></div>
-
-          <div class="mt-1 text-sm text-base-content/75">{element.location}</div>
-        </div>
-
-        <hr class:list={[{ 'bg-accent': colored }]} />
-      </li>
-    ))
+          {pieces.map(({ below, d }) => (
+            <svg
+              class:list={['rail', { education: !work }]}
+              style={gridRow(below)}
+              viewBox={`0 0 ${columns} 100`}
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d={d} vector-effect="non-scaling-stroke" />
+            </svg>
+          ))}
+          <span class:list={['rail mark', { education: !work }]} style={`${gridRow(row)}; --column: ${column}`} aria-hidden="true" />
+        </li>
+      )
+    })
   }
-</ul>
+</ol>
 
+<style>
+  .graph {
+    --column-width: 0.8125rem;
+    /* Middle of the first title line, whose height is 1.75rem. */
+    --node-y: 0.875rem;
+    display: grid;
+    grid-template-columns: calc(var(--columns) * var(--column-width)) minmax(0, 1fr);
+    grid-template-rows: 1.5rem;
+    column-gap: 0.75rem;
+    position: relative;
+  }
+
+  .entry {
+    grid-column: 2;
+  }
+
+  li:last-child .entry {
+    padding-bottom: 0;
+  }
+
+  .mark,
+  .rail {
+    color: color-mix(in oklab, var(--color-base-content) 65%, var(--color-base-100));
+  }
+
+  .mark {
+    background: currentColor;
+    border-radius: 50%;
+    height: 0.75rem;
+    width: 0.75rem;
+  }
+
+  .mark:not(.education) {
+    color: var(--color-base-content);
+  }
+
+  .education {
+    color: var(--color-accent);
+  }
+
+  .mark.education {
+    border-radius: 0;
+    height: 0.625rem;
+    rotate: 45deg;
+    width: 0.625rem;
+  }
+
+  /* Placed in the grid but out of the flow, so that only the text sets the height of a row. */
+  .rail {
+    grid-column: 1 / 2;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  /* From the node of one row to the node of the next. */
+  svg.rail {
+    fill: none;
+    height: 100%;
+    inset: var(--node-y) 0 auto;
+    overflow: visible;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+    width: 100%;
+  }
+
+  .rail.mark {
+    left: calc((var(--column) + 0.5) * var(--column-width));
+    outline: 2px solid var(--color-base-100);
+    top: var(--node-y);
+    translate: -50% -50%;
+    z-index: 2;
+  }
+
+  .graph:has(li:hover, li :focus-visible) li:not(:hover, :has(:focus-visible)) .rail {
+    color: color-mix(in oklab, var(--color-base-content) 16%, var(--color-base-100));
+  }
+
+  /* The emphasised lane passes over the others. */
+  .graph li:is(:hover, :has(:focus-visible)) svg {
+    z-index: 1;
+  }
+
+  @media (min-width: 48rem) {
+    .graph {
+      --column-width: 1.25rem;
+      column-gap: 1.25rem;
+    }
+  }
+</style>

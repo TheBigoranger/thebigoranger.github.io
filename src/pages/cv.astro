@@ -11,14 +11,12 @@ import { cv } from '@/i18n/messages/cv'
 import { sortByPeriod } from '@/lib/dates'
 import { publications } from '@/lib/publications'
 import { cvPdfUrl } from '@/settings'
-import type { Education, Experience, Presentation } from '@/types/cv'
+import type { Presentation } from '@/types/cv'
 
 const locale = getLocale(Astro.currentLocale)
 const t = cv[locale]
 const { education, experiences, presentations, skills } = getCv(locale)
 
-const orderedEducations = sortByPeriod<Education>(education, 'end')
-const orderedExperiences = sortByPeriod<Experience>(experiences, 'end')
 const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end')
 ---
 
@@ -40,27 +38,12 @@ const orderedPresentations = sortByPeriod<Presentation>(presentations, 'end')
     </div>
   </section>
 
-  {
-    orderedEducations.length > 0 && (
-      <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6 border-b border-base-content/15 pb-2">
-          {t.education}
-        </h2>
-        <CvTimeline elements={orderedEducations} colored={true} />
-      </section>
-    )
-  }
-
-  {
-    orderedExperiences.length > 0 && (
-      <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6 border-b border-base-content/15 pb-2">
-          {t.experiences}
-        </h2>
-        <CvTimeline elements={orderedExperiences} colored={true} />
-      </section>
-    )
-  }
+  <section class="mb-12">
+    <h2 class="text-2xl font-bold mb-6 border-b border-base-content/15 pb-2">
+      {t.timeline}
+    </h2>
+    <CvTimeline education={education} experiences={experiences} />
+  </section>
 
   {
     publications.length > 0 && (
