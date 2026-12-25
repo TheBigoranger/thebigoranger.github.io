@@ -1,0 +1,25 @@
+---
+import type { ImageMetadata } from 'astro'
+import { Image } from 'astro:assets'
+
+interface Props {
+  src: ImageMetadata
+  /** Shown under the photo and used as its alt text. */
+  caption: string
+  loading?: 'eager' | 'lazy'
+}
+
+const { src, caption, loading = 'lazy' } = Astro.props
+---
+
+<figure>
+  <Image
+    src={src}
+    alt={caption}
+    width={896}
+    densities={[1, 1.75]}
+    loading={loading}
+    class="aspect-3/2 w-full rounded-xl object-cover"
+  />
+  <figcaption class="text-base-content/70">{caption}</figcaption>
+</figure>

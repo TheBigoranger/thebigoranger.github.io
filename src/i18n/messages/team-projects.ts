@@ -10,6 +10,7 @@ export const teamProjects = defineMessages({
       about: {
         heading: "About the team",
         text: "Irvine Hacker Fab is the UC Irvine chapter of Hacker Fab, a network of student labs that started at Carnegie Mellon University. Commercial chipmaking tools are far beyond a student budget, so the team designs and builds its own from affordable parts and publishes the designs.",
+        photo: "Group photo with the team's poster at UC Irvine's Winter Design Review, March 2025.",
       },
       parts: {
         heading: "The tools",
@@ -55,6 +56,7 @@ export const teamProjects = defineMessages({
       about: {
         heading: "About the team",
         text: "The Underwater Robotics Project was founded at UC Irvine in January 2026 to compete in RoboSub 2027, where vehicles complete underwater tasks without a pilot. The team starts from a BlueROV2, which is normally driven by remote control, and adds the sensors, mechanisms, and software to run it autonomously.",
+        photo: "The team in fall 2026.",
       },
       parts: {
         heading: "The vehicle",
@@ -95,6 +97,7 @@ export const teamProjects = defineMessages({
       about: {
         heading: "团队简介",
         text: "Irvine Hacker Fab 是 Hacker Fab 在加州大学尔湾分校的分部。Hacker Fab 是一个学生实验室网络，发源于卡内基梅隆大学。商用芯片制造设备远超学生团队的预算，所以团队用便宜的零件自行设计和制造，并公开设计。",
+        photo: "与团队海报的合影，摄于 2025 年 3 月加州大学尔湾分校的 Winter Design Review。",
       },
       parts: {
         heading: "自制设备",
@@ -140,6 +143,7 @@ export const teamProjects = defineMessages({
       about: {
         heading: "团队简介",
         text: "加州大学尔湾分校水下机器人团队（Underwater Robotics Project）成立于 2026 年 1 月，目标是参加 2027 年 RoboSub 竞赛。竞赛要求航行器在无人操控的情况下完成水下任务。团队从遥控水下机器人 BlueROV2 入手，加装传感器、机构和软件，让它自主运行。",
+        photo: "团队合影，2026 年秋季。",
       },
       parts: {
         heading: "航行器的组成",
