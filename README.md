@@ -63,6 +63,23 @@ Site URL used for sitemap / canonical: `template.website_url` in `src/settings.t
 - **Interactive parts:** React components with props. No HTML built from strings.
 - **Before adding a helper or component:** look for one in daisyUI, an installed package, or `src/lib`. Delete code that nothing imports.
 
+## Languages
+
+English pages have no prefix; Chinese pages are under `/zh/`. Titles and abstracts of papers and talks stay in English, marked `lang="en"`.
+
+| Where | What |
+|-------|------|
+| `src/i18n/locales.ts` | Locales, `getLocale`, `localizePath` |
+| `src/i18n/messages/<area>.ts` | Text of pages and components in both languages |
+| `src/i18n/data/*.ts` | Chinese text for the records in `src/settings.ts` and `src/data/` |
+| `src/content/BlogPostsZh/*.md` | Chinese posts, with the file names of the English ones |
+
+- **New page:** write it with `const t = <area>[getLocale(Astro.currentLocale)]` and `localizePath` for internal links, then add `src/pages/zh/<same path>` that renders it.
+- **New post:** add both files. Give each Chinese heading the English id (`## 参考文献 {#references}`) and put English references in `<div lang="en">`.
+- **New CV entry, project or 3D model:** edit `src/data/` first, then add its Chinese text in `src/i18n/data/`. Dates stay in English in the data; `formatPeriod` translates them.
+
+`npm test`, `npm run check` and `tests/e2e/i18n-site.spec.ts` (after a build) fail when a counterpart is missing.
+
 ## CV sync
 
 `npm run export:cv` writes into `/var/www/CV-Yicheng-Xu`:
