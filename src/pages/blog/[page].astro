@@ -3,58 +3,48 @@ import type { GetStaticPaths, Page } from "astro";
 import Pagination from "@/components/ui/Pagination.astro";
 import Layout from "@/layouts/Layout.astro";
 import "@/styles/blog.css";
-import { blogDateISO, compareBlogPosts, formatBlogDate } from "@/lib/blog";
+import { getLocale, localizePath } from "@/i18n/locales";
+import { blog } from "@/i18n/messages/blog";
+import { getPosts } from "@/i18n/posts";
+import { blogDateISO, formatBlogDate, type BlogEntry } from "@/lib/blog";
 import { template } from "@/settings";
-import { getCollection } from "astro:content";
 
-type PostSummary = {
-  title: string;
-  date: Date;
-  tags: string[];
-  excerpt: string;
-  slug: string;
-};
+export const getStaticPaths = (async ({ paginate }) =>
+  paginate(await getPosts("en"), { pageSize: template.postPerPage })) satisfies GetStaticPaths;
 
-export const getStaticPaths = (async ({ paginate }) => {
-  const posts: PostSummary[] = (await getCollection("blog"))
-    .sort(compareBlogPosts)
-    .map((post) => ({
-      title: post.data.title,
-      date: post.data.date,
-      tags: post.data.tags,
-      excerpt: post.data.excerpt,
-      slug: `${template.base}/blog/${post.id}`,
-    }));
+interface Props {
+  page: Page<BlogEntry>;
+}
 
-  return paginate(posts, { pageSize: template.postPerPage });
-}) satisfies GetStaticPaths;
-
-const { page } = Astro.props as { page: Page<PostSummary> };
+const { page } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const t = blog[locale];
+const posts = page.data.map(({ id, data }) => ({ ...data, href: localizePath(`/blog/${id}`, locale) }));
 ---
 
 <Layout
-  title="Blog | Yicheng Xu"
-  description="Notes on control theory, optimization, dynamics, and research software."
+  title={`${t.title} | Yicheng Xu`}
+  description={t.description}
   variant="blog"
 >
   <div class="wrap page blog-index">
     <header class="blog-index-intro">
-      <h1>Blog</h1>
-      <p>Technical notes on systems, optimization, and tools for control researchers.</p>
+      <h1>{t.title}</h1>
+      <p>{t.intro}</p>
     </header>
     <div class="blog-stream">
-      {page.data.map((post) => (
+      {posts.map((post) => (
         <article class="blog-stream-item">
-          <time datetime={blogDateISO(post.date)}>{formatBlogDate(post.date)}</time>
+          <time datetime={blogDateISO(post.date)}>{formatBlogDate(post.date, locale)}</time>
           <div class="blog-stream-content">
-            <h2><a href={post.slug}>{post.title}</a></h2>
+            <h2><a href={post.href}>{post.title}</a></h2>
             <p>{post.excerpt}</p>
-            <div class="blog-tags" aria-label="Tags">
+            <div class="blog-tags" aria-label={t.tags}>
               {post.tags.map((tag) => <span>{tag}</span>)}
             </div>
           </div>
-          <a href={post.slug} class="blog-read-link" aria-label={`Read ${post.title}`}>
-            Read article
+          <a href={post.href} class="blog-read-link" aria-label={t.readPost(post.title)}>
+            {t.readArticle}
           </a>
         </article>
       ))}
