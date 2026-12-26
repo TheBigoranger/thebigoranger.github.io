@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { Material, Mesh } from "three";
 import { Display, Viewer, type Shapes, type Theme } from "three-cad-viewer";
 import "three-cad-viewer/css";
 import "./cad-viewer.css";
@@ -129,6 +130,18 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
           axes0: true,
           grid: [false, true, false],
         });
+        // The library draws lines nearer and faces farther than they are. On thin parts
+        // that shows the lines of a part through the one on top, so give up half of it:
+        // the nearer lines of the parts below, and the farther faces of the last part.
+        if (parts.length > 1) {
+          parts.forEach((part, i) => {
+            const onTop = i === parts.length - 1;
+            viewer.rendered.nestedGroup.groups[partId(part, i)].traverse((child) => {
+              const material = (child as Mesh).material as Material | undefined;
+              if (material && material.polygonOffsetFactor > 0 === onTop) material.polygonOffset = false;
+            });
+          });
+        }
         applyTheme();
         // Always turn around 0,0,0, also after the view was panned.
         const origin = viewer.controls.getTarget().clone().set(0, 0, 0);

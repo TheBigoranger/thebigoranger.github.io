@@ -22,7 +22,7 @@ export type ModelMeta = {
   modelLinks?: ModelLink[]
   /** Sidebar group. Models without one go under "Others". */
   tag?: string
-  /** Set for an assembly of other model files, which has no file of its own. */
+  /** Set for an assembly of other model files, which has no file of its own. The part on top comes last. */
   parts?: AssemblyPart[]
 }
 
