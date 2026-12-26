@@ -5,11 +5,11 @@ export const models = defineMessages({
   en: {
     title: "3D Models",
     description: (name: string) => `Interactive previews and source downloads for ${name}'s 3D-printing projects.`,
-    lead: "Select a file to inspect it interactively, measure the geometry, or download the printable mesh and available SolidWorks source.",
+    lead: "Select a model to inspect it interactively, measure the geometry, or download the printable mesh and available SolidWorks source.",
     browser: {
       heading: "3D Models",
       empty: "No supported model files were found.",
-      hint: "Select a filename to load its viewer.",
+      hint: "Select a model to load its viewer.",
       loading: "Loading viewer…",
       nothingSelected: "Select a model on the left to view it.",
     },
@@ -28,6 +28,7 @@ export const models = defineMessages({
       properties: "Properties",
       section: "Section",
       transparent: "Transparent",
+      explode: "Explode",
       views: { iso: "Iso", front: "Front", top: "Top", right: "Right" },
       reset: "Reset",
       sectionPosition: "Section position in millimetres",
@@ -45,11 +46,11 @@ export const models = defineMessages({
   zh: {
     title: "3D 模型",
     description: (name) => `${name}的 3D 打印项目，支持在线交互预览和源文件下载。`,
-    lead: "选择文件即可交互查看模型、测量尺寸，或下载可打印的网格文件及现有的 SolidWorks 源文件。",
+    lead: "选择模型即可交互查看、测量尺寸，或下载可打印的网格文件及现有的 SolidWorks 源文件。",
     browser: {
       heading: "3D 模型",
       empty: "未找到支持的模型文件。",
-      hint: "选择文件名以加载查看器。",
+      hint: "选择模型以加载查看器。",
       loading: "正在加载查看器…",
       nothingSelected: "请在模型列表中选择要查看的模型。",
     },
@@ -68,6 +69,7 @@ export const models = defineMessages({
       properties: "属性",
       section: "剖切",
       transparent: "透明",
+      explode: "爆炸图",
       views: { iso: "等轴测", front: "正视", top: "俯视", right: "右视" },
       reset: "重置",
       sectionPosition: "剖切位置（毫米）",

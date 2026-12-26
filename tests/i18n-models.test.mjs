@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
+import { readdir } from "node:fs/promises";
+import { parse } from "node:path";
 import test from "node:test";
+import { getModelFormat } from "../src/components/three/model-format.ts";
 import { modelsMeta } from "../src/data/3Dmodels.ts";
 import { getModelMeta, localizeModel, localizeTag } from "../src/i18n/data/models.ts";
 
 const han = /\p{Script=Han}/u;
+const files = await readdir(new URL("../public/3Dmodels/", import.meta.url));
 
 test("English model details are the originals", () => {
   for (const meta of modelsMeta) assert.equal(getModelMeta(meta.name, "en"), meta);
@@ -19,6 +23,22 @@ test("every model has Chinese text and keeps its name, tag and links", () => {
     assert.equal(zh.tag, meta.tag);
     assert.equal(zh.modelLinks, meta.modelLinks);
   }
+});
+
+test("every model file has a title, a description and a tag", () => {
+  for (const file of files.filter(getModelFormat)) {
+    const meta = getModelMeta(parse(file).name, "en");
+    assert.ok(meta?.title && meta.description && meta.tag, file);
+  }
+});
+
+test("every part of an assembly is a published file", () => {
+  for (const { parts = [] } of modelsMeta) for (const { file } of parts) assert.ok(files.includes(file), file);
+});
+
+test("the Terraforming Mars models share one sidebar group", () => {
+  const models = modelsMeta.filter(({ name }) => name.startsWith("TM_"));
+  assert.deepEqual(models.map(({ tag }) => tag), Array(3).fill("Board Game"));
 });
 
 test("a file without an English record has no details", () => {
