@@ -12,6 +12,8 @@ export const models = defineMessages({
       hint: "Select a model to load its viewer.",
       loading: "Loading viewer…",
       nothingSelected: "Select a model on the left to view it.",
+      showParts: (name: string) => `Show parts of ${name}`,
+      hideParts: (name: string) => `Hide parts of ${name}`,
     },
     details: {
       nothingSelected: "Click a model on the left to see its description and download link.",
@@ -54,6 +56,8 @@ export const models = defineMessages({
       hint: "选择模型以加载查看器。",
       loading: "正在加载查看器…",
       nothingSelected: "请在模型列表中选择要查看的模型。",
+      showParts: (name) => `展开 ${name} 的零件`,
+      hideParts: (name) => `收起 ${name} 的零件`,
     },
     details: {
       nothingSelected: "选择模型后，此处将显示其说明和下载链接。",

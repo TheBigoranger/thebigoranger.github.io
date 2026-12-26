@@ -22,7 +22,59 @@ export type BrowserModel = {
   description?: string;
   links: ModelLink[];
   tag: string;
+  /** The files of an assembly, listed under it. */
+  children?: BrowserModel[];
 };
+
+type EntryProps = {
+  locale: Locale;
+  model: BrowserModel;
+  selected: BrowserModel | null;
+  onSelect: (model: BrowserModel) => void;
+};
+
+/** A model in the list, with its part files under it when it is an assembly. */
+function ModelEntry({ locale, model, selected, onSelect }: EntryProps) {
+  const t = models[locale].browser;
+  const [open, setOpen] = useState(true);
+  const entry = (
+    <button
+      type="button"
+      aria-pressed={model === selected}
+      onClick={() => onSelect(model)}
+      className={`min-w-0 flex-1 rounded-lg px-3 py-2 text-left text-sm transition ${
+        model === selected ? "bg-base-300 font-semibold" : "hover:bg-base-300"
+      }`}
+    >
+      {model.name}
+    </button>
+  );
+  if (!model.children) return entry;
+
+  return (
+    <div>
+      <div className="flex items-center">
+        <button
+          type="button"
+          className="btn btn-ghost btn-xs btn-square -ml-2 text-lg"
+          aria-expanded={open}
+          aria-label={(open ? t.hideParts : t.showParts)(model.name)}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? "▾" : "▸"}
+        </button>
+        {entry}
+      </div>
+      {open && (
+        <div className="ml-1 mt-1 grid gap-1 border-l border-base-content/20 pl-6">
+          {model.children.map((child) => (
+            <ModelEntry key={child.name} locale={locale} model={child} selected={selected} onSelect={onSelect} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 type Props = { locale: Locale; groups: { tag: string; items: BrowserModel[] }[] };
 
@@ -42,17 +94,13 @@ export default function ModelBrowser({ locale, groups }: Props) {
                   <summary className="cursor-pointer select-none font-semibold">{tag}</summary>
                   <div className="mt-2 grid gap-2">
                     {items.map((model) => (
-                      <button
+                      <ModelEntry
                         key={model.name}
-                        type="button"
-                        aria-pressed={model === selected}
-                        onClick={() => setSelected(model)}
-                        className={`rounded-lg px-3 py-2 text-left text-sm transition ${
-                          model === selected ? "bg-base-300 font-semibold" : "hover:bg-base-300"
-                        }`}
-                      >
-                        {model.name}
-                      </button>
+                        locale={locale}
+                        model={model}
+                        selected={selected}
+                        onSelect={setSelected}
+                      />
                     ))}
                   </div>
                 </details>

@@ -316,6 +316,27 @@ test.describe("with reduced motion", () => {
   });
 });
 
+test("the parts of the assembly are listed under it", async ({ page }) => {
+  await page.goto("/project/3d-models/");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const files = ["TM_BasePlate_half.STL", "TM_FrontPlate.STL"];
+  for (const file of files) await expect(button(file)).toHaveCount(1);
+
+  await button("TM_FrontPlate.STL").click();
+  await expect(button("TM_FrontPlate.STL")).toHaveAttribute("aria-pressed", "true");
+  const details = page.getByRole("region", { name: "Model details" });
+  await expect(details.getByRole("link", { name: "Download" })).toHaveAttribute("href", /TM_FrontPlate\.STL$/);
+
+  await expect(button("Hide parts of TM_Assembly")).toHaveAttribute("aria-expanded", "true");
+  await button("Hide parts of TM_Assembly").click();
+  for (const file of files) await expect(button(file)).toHaveCount(0);
+  await expect(details.getByRole("heading", { name: "Front plate for Terraforming Mars" })).toBeVisible();
+
+  await expect(button("Show parts of TM_Assembly")).toHaveAttribute("aria-expanded", "false");
+  await button("Show parts of TM_Assembly").click();
+  await expect(button("TM_FrontPlate.STL")).toHaveAttribute("aria-pressed", "true");
+});
+
 test("blog index renders an open article stream with full metadata", async ({ page }) => {
   await page.goto("/blog/1/");
   const posts = page.locator(".blog-stream-item");

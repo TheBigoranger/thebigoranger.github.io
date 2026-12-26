@@ -49,7 +49,13 @@ const models: BrowserModel[] = files
     };
   });
 
-const groups = Object.entries(Object.groupBy(models, (model) => model.tag))
+// The files of an assembly are listed under it instead of next to it.
+for (const assembly of models.filter(({ parts }) => parts.length > 1)) {
+  assembly.children = models.filter(({ name }) => assembly.parts.some((part) => part.name === name));
+}
+const partFiles = new Set(models.flatMap(({ children = [] }) => children));
+
+const groups = Object.entries(Object.groupBy(models.filter((model) => !partFiles.has(model)), (model) => model.tag))
   .map(([tag, items = []]) => ({ tag, items }))
   .sort((a, b) => Number(a.tag === OTHERS) - Number(b.tag === OTHERS) || a.tag.localeCompare(b.tag))
   .map(({ tag, items }) => ({ tag: localizeTag(tag, locale), items }));
