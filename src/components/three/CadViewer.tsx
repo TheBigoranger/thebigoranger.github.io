@@ -91,10 +91,19 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
   const viewerRef = useRef<{ viewer: Viewer; display: Display } | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [transparent, setTransparent] = useState(false);
+  const [pan, setPan] = useState(false);
   const [motion, setMotion] = useState<Motion>("assembled");
   /** Where the parts are, from 0 (assembled) to 1 (exploded), and how to stop what moves them. */
   const slideRef = useRef({ at: 0, stop: () => {} });
   const [section, setSection] = useState<{ axis: SectionAxis; value: number; limit: number } | null>(null);
+
+  /** Let the model be moved, or put 0,0,0 back in the middle and keep it there. */
+  const switchPan = (viewer: Viewer, on: boolean) => {
+    viewer.setPanSpeed(on ? 1 : 0);
+    viewer.controls.setZoomToCursor(on); // it moves 0,0,0 too
+    if (!on) viewer.setCameraTarget([0, 0, 0]);
+    setPan(on);
+  };
 
   /** Take the parts apart in two steps, the one on top first. They stay where they are until `slide`. */
   const addTracks = (viewer: Viewer) => {
@@ -136,6 +145,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
     setStatus("loading");
     setTool(null);
     setTransparent(false);
+    setPan(false);
     setMotion("assembled");
     setSection(null);
 
@@ -194,6 +204,11 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
         // Always turn around 0,0,0, also after the view was panned.
         const origin = viewer.controls.getTarget().clone().set(0, 0, 0);
         viewer.controls.setCursorPivot(true, () => origin);
+        switchPan(viewer, false);
+        // The library centers the view on a part that is double-clicked with Shift.
+        container.addEventListener("dblclick", (event) => {
+          if (event.shiftKey && viewer.getPanSpeed() === 0) event.stopPropagation();
+        }, true);
 
         viewer.state.subscribe("activeTool", (change) => setTool(change.new as Tool | null));
         viewer.state.subscribe("animationMode", (change) => {
@@ -334,6 +349,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
     current.viewer.setExplode(false);
     current.viewer.setTransparent(false);
     setTransparent(false);
+    switchPan(current.viewer, false);
     current.viewer.reset();
   };
 
@@ -363,6 +379,14 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
             setTransparent(!transparent);
           },
           transparent,
+        )}
+        {button(
+          t.pan,
+          () => {
+            const viewer = viewerRef.current?.viewer;
+            if (viewer) switchPan(viewer, !pan);
+          },
+          pan,
         )}
         {parts.length > 1 && button(t.explode, () => move("exploded"), motion === "exploded")}
         {parts.length > 1 && button(t.replay, () => move("playing"), undefined, "btn-accent")}
@@ -394,7 +418,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
         </div>
       )}
       <p className="px-3 pb-2 text-xs opacity-70" aria-live="polite">
-        {tool ? t.toolHints[tool] : t.hint}
+        {tool ? t.toolHints[tool] : t.hint[pan ? "pan" : "locked"]}
       </p>
       <div
         ref={hostRef}

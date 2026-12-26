@@ -31,8 +31,14 @@ test("a selected model has a Chinese toolbar, details and measurement panel", as
   await expect(viewer).toBeVisible();
 
   await expect(page.getByRole("toolbar", { name: "3D 查看器工具" }).getByRole("button")).toHaveText([
-    "测量", "属性", "剖切", "透明", "等轴测", "正视", "俯视", "右视", "重置",
+    "测量", "属性", "剖切", "透明", "平移", "等轴测", "正视", "俯视", "右视", "重置",
   ]);
+  await expect(page.getByText("拖动可绕 0,0,0 旋转，滚动滚轮可缩放。", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "平移" }).click();
+  await expect(
+    page.getByText("拖动可绕 0,0,0 旋转，按住右键或 Shift 键拖动，或用双指拖动可平移，滚动滚轮可缩放。", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "平移" }).click();
   await expect(details(page).getByRole("heading", { level: 2 })).toHaveText("Snowboard Vise");
   await expect(details(page).getByRole("heading", { level: 3 })).toHaveText(["说明", "链接"]);
   await expect(details(page).getByRole("link", { name: "下载" })).toHaveAttribute("href", /^\/3Dmodels\/snowboard_vise\.STL$/);

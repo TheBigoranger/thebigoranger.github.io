@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const routes = [
   "/",
@@ -309,6 +309,186 @@ test("a point picked after the play is on the assembled parts", async ({ page, i
     expect(Math.abs(Number(point[1])), `${x}, ${y}: ${point[0]}`).toBeLessThan(2.76); // half of 5.5 mm
   }
   expect(picked).toBeGreaterThan(5);
+});
+
+test.describe("panning", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } }); // or the assembly plays first
+
+  type Point = [x: number, y: number];
+  const open = async (page: Page) => {
+    await page.goto("/project/3d-models/");
+    await page.getByRole("button", { name: "TM_Assembly", exact: true }).click();
+    const viewer = page.locator(".cad-viewer[data-status=ready]");
+    await expect(viewer).toBeVisible();
+    // Only the model counts: a click leaves text on the canvas, and on a phone a longer hint
+    // makes the canvas smaller, which changes the labels of the grid.
+    await page.addStyleTag({ content: `
+      .tcv_status_line { visibility: hidden; }
+      [aria-live="polite"] { white-space: nowrap; }
+    ` });
+    const canvas = viewer.locator("canvas").first();
+    const button = (name: string) => page.getByRole("toolbar").getByRole("button", { name, exact: true });
+    /** A point on the page from its place on the canvas, 0 to 1. */
+    const at = async ([x, y]: Point): Promise<Point> => {
+      const box = (await canvas.boundingBox())!;
+      return [box.x + box.width * x, box.y + box.height * y];
+    };
+    const center = () => viewer.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    /** Picture of the canvas when it no longer changes, without a part highlighted under the pointer. */
+    const view = async () => {
+      await page.mouse.move(...await at([0.04, 0.04])); // a finger leaves the mouse where it was
+      await page.mouse.move(...await at([0.02, 0.02]));
+      for (;;) {
+        const now = await picture(canvas);
+        await page.waitForTimeout(200);
+        if (await looksLike(canvas, now)) return now;
+      }
+    };
+    const shows = async (earlier: string) => {
+      await view();
+      return looksLike(canvas, earlier);
+    };
+    const drag = async (button: "left" | "right", key?: string) => {
+      if (key) await page.keyboard.down(key);
+      await page.mouse.move(...await at([0.4, 0.5]));
+      await page.mouse.down({ button });
+      await page.mouse.move(...await at([0.55, 0.6]), { steps: 4 });
+      await page.mouse.up({ button });
+      if (key) await page.keyboard.up(key);
+    };
+    const wheel = async (point: Point) => {
+      await page.mouse.move(...await at(point));
+      await page.mouse.wheel(0, -300);
+    };
+    /** Move two fingers from one pair of points to another. */
+    const fingers = async (from: Point[], to: Point[]) => {
+      const cdp = await page.context().newCDPSession(page);
+      const [start, end] = await Promise.all([from, to].map((pair) => Promise.all(pair.map(at))));
+      const touch = (type: "touchStart" | "touchMove" | "touchEnd", step?: number) =>
+        cdp.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: step === undefined ? [] : start.map(([x, y], id) => ({
+            x: x + (end[id][0] - x) * step,
+            y: y + (end[id][1] - y) * step,
+            id,
+          })),
+        });
+      await touch("touchStart", 0);
+      for (const step of [0.25, 0.5, 0.75, 1]) await touch("touchMove", step);
+      await touch("touchEnd");
+    };
+    const slideFingers = () => fingers([[0.3, 0.4], [0.6, 0.4]], [[0.4, 0.55], [0.7, 0.55]]);
+    await center();
+    return { button, at, center, view, shows, drag, wheel, fingers, slideFingers };
+  };
+
+  test("0,0,0 stays in place until Pan is on", async ({ page }) => {
+    const { button, at, view, shows, drag, wheel } = await open(page);
+    await expect(button("Pan")).toHaveAttribute("aria-pressed", "false");
+    const first = await view();
+
+    await drag("right");
+    expect(await shows(first), "right-drag").toBe(true);
+    await drag("left", "Shift");
+    expect(await shows(first), "Shift-drag").toBe(true);
+    for (const keys of [["Shift"], ["Shift", "Control"], ["Shift", "Meta"]]) {
+      for (const key of keys) await page.keyboard.down(key);
+      await page.mouse.dblclick(...await at([0.4, 0.5]));
+      for (const key of keys) await page.keyboard.up(key);
+      expect(await shows(first), `${keys.join("-")} + double-click`).toBe(true);
+    }
+
+    // Zooming keeps it in place too, wherever the pointer is.
+    await wheel([0.5, 0.5]);
+    expect(await shows(first), "wheel").toBe(false);
+    const zoomed = await view();
+    await button("Reset").click();
+    await wheel([0.2, 0.3]);
+    expect(await shows(zoomed), "wheel away from the middle").toBe(true);
+
+    await button("Reset").click();
+    expect(await shows(first), "Reset").toBe(true);
+    await drag("left");
+    expect(await shows(first), "drag").toBe(false);
+  });
+
+  test("Pan moves the model, and turning it off, Reset or another model locks it again", async ({ page }) => {
+    const { button, center, view, shows, drag, wheel } = await open(page);
+    const pan = button("Pan");
+    const first = await view();
+    await drag("left");
+    await wheel([0.5, 0.5]);
+    const turned = await view();
+
+    await pan.click();
+    await expect(pan).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Right-drag, Shift-drag or drag with two fingers to pan.")).toBeVisible();
+    const unlocked = await view();
+    await drag("right");
+    expect(await shows(unlocked), "right-drag").toBe(false);
+    await pan.click();
+    await expect(pan).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByText("Drag to rotate around 0,0,0. Scroll to zoom.", { exact: true })).toBeVisible();
+    expect(await shows(turned), "off").toBe(true);
+    await drag("right");
+    expect(await shows(turned), "right-drag after off").toBe(true);
+
+    await pan.click();
+    await drag("left", "Shift");
+    await button("Reset").click();
+    await expect(pan).toHaveAttribute("aria-pressed", "false");
+    expect(await shows(first), "Reset").toBe(true);
+    await drag("right");
+    expect(await shows(first), "right-drag after Reset").toBe(true);
+
+    await pan.click();
+    await page.getByRole("button", { name: "snowboard_vise.STL" }).click();
+    await expect(button("Explode")).toHaveCount(0);
+    await expect(page.locator(".cad-viewer[data-status=ready]")).toBeVisible();
+    await expect(pan).toHaveAttribute("aria-pressed", "false");
+    await center();
+    const other = await view();
+    await drag("right");
+    expect(await shows(other), "right-drag on another model").toBe(true);
+  });
+
+  test("a drag made while locked does not move the model after Pan is on", async ({ page, isMobile }) => {
+    const { button, view, shows, drag, wheel, slideFingers } = await open(page);
+    for (const next of [() => wheel([0.5, 0.5]), () => drag("left")]) {
+      await button("Pan").click();
+      await next();
+      const expected = await view();
+      for (const locked of isMobile ? [() => drag("right"), slideFingers] : [() => drag("right")]) {
+        await button("Reset").click();
+        await locked();
+        await button("Pan").click();
+        await next();
+        expect(await shows(expected)).toBe(true);
+      }
+      await button("Reset").click();
+    }
+  });
+
+  test("two fingers zoom, and pan only when Pan is on", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "Needs a touch screen");
+    const { button, view, shows, fingers, slideFingers } = await open(page);
+    const first = await view();
+    await slideFingers();
+    expect(await shows(first), "slide").toBe(true);
+
+    await fingers([[0.35, 0.5], [0.65, 0.5]], [[0.3, 0.5], [0.7, 0.5]]);
+    expect(await shows(first), "pinch").toBe(false);
+    const zoomed = await view();
+    await button("Reset").click();
+    await fingers([[0.35, 0.2], [0.65, 0.2]], [[0.3, 0.2], [0.7, 0.2]]);
+    expect(await shows(zoomed), "pinch away from the middle").toBe(true);
+
+    await button("Reset").click();
+    await button("Pan").click();
+    const unlocked = await view();
+    await slideFingers();
+    expect(await shows(unlocked), "slide with Pan").toBe(false);
+  });
 });
 
 test("the assembly waits until it can be seen", async ({ page }) => {
