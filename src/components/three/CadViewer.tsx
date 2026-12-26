@@ -120,6 +120,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
         viewer.setExplode(false);
         return;
       }
+      viewer.idPicker?.setDirty(); // or a hover still finds the parts where they were
       viewer.setRelativeTime(ease(state.at));
       if (state.at !== end) frame = requestAnimationFrame(step);
     };
@@ -202,6 +203,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
           setMotion("assembled");
           // A tool ends the mode but leaves the parts apart, and would measure them there.
           if (viewer.hasAnimation()) {
+            viewer.idPicker?.setDirty();
             viewer.controlAnimation("stop");
             viewer.clearAnimation();
           }
@@ -219,11 +221,13 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
           slideRef.current.at = 1;
           viewer.setRelativeTime(1);
           setMotion("playing");
+          // Half of the viewer, or half of a window that is too low for that.
           const visible = new IntersectionObserver((entries) => {
-            if (entries.some(({ intersectionRatio }) => intersectionRatio >= 0.5)) {
+            if (entries.some(({ intersectionRect, boundingClientRect }) =>
+              intersectionRect.height >= Math.min(boundingClientRect.height, window.innerHeight) / 2)) {
               slide(viewer, 0, ASSEMBLE_MS, HOLD_MS);
             }
-          }, { threshold: 0.5 });
+          }, { threshold: Array.from({ length: 20 }, (_, i) => (i + 1) / 20) });
           visible.observe(host);
           slideRef.current.stop = () => visible.disconnect();
         }
@@ -315,8 +319,10 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
   };
 
   const moveSection = (value: number) => {
-    if (!section) return;
-    viewerRef.current?.viewer.setClipSlider(section.axis, value);
+    const viewer = viewerRef.current?.viewer;
+    if (!viewer || !section) return;
+    if (motion === "playing") viewer.setExplode(false);
+    viewer.setClipSlider(section.axis, value);
     setSection({ ...section, value });
   };
 

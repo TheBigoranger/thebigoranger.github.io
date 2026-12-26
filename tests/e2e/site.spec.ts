@@ -287,6 +287,30 @@ test("the assembly opens exploded and puts itself together, again with Replay", 
   }
 });
 
+test("a point picked after the play is on the assembled parts", async ({ page, isMobile }) => {
+  test.skip(isMobile, "A finger never hovers");
+  await page.goto("/project/3d-models/");
+  await page.getByRole("button", { name: "TM_Assembly", exact: true }).click();
+  const viewer = page.locator(".cad-viewer");
+  await expect(viewer).toHaveAttribute("data-motion", "playing", { timeout: 15_000 });
+  await viewer.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const box = (await viewer.locator("canvas").first().boundingBox())!;
+  const at = (x: number, y: number) => [box.x + box.width * x, box.y + box.height * y] as const;
+  await page.mouse.move(...at(0.5, 0.5));
+  await page.mouse.move(...at(0.52, 0.5), { steps: 3 });
+  await expect(viewer).toHaveAttribute("data-motion", "assembled", { timeout: 15_000 });
+
+  let picked = 0;
+  for (const x of [0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65]) for (const y of [0.3, 0.4, 0.5, 0.6]) {
+    await page.mouse.click(...at(x, y));
+    const point = (await viewer.innerText()).match(/Point: .*?, .*?, (-?[\d.]+)/);
+    if (!point) continue;
+    picked++;
+    expect(Math.abs(Number(point[1])), `${x}, ${y}: ${point[0]}`).toBeLessThan(2.76); // half of 5.5 mm
+  }
+  expect(picked).toBeGreaterThan(5);
+});
+
 test("the assembly waits until it can be seen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 600 }); // the list is above the viewer
   await page.goto("/project/3d-models/");
@@ -295,6 +319,7 @@ test("the assembly waits until it can be seen", async ({ page }) => {
   await expect(viewer).toHaveAttribute("data-motion", "playing", { timeout: 15_000 });
   await page.waitForTimeout(4000); // longer than the play
   await expect(viewer).toHaveAttribute("data-motion", "playing");
+  await page.setViewportSize({ width: 740, height: 280 }); // too low for half of the viewer
   await viewer.evaluate((element) => element.scrollIntoView({ block: "center" }));
   await expect(viewer).toHaveAttribute("data-motion", "assembled", { timeout: 15_000 });
 });
