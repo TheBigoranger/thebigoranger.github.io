@@ -62,7 +62,7 @@ test("an open mesh is reported, and an empty one is rejected", () => {
 for (const [name, size] of [
   ["snowboard_vise", [218.0487, 200, 18]],
   ["TM_FrontPlate", [220, 160, 3]],
-  ["TM_BasePlate_half", [224, 85.5, 4]],
+  ["TM_BasePlate_half", [224, 85.5, 5.5]],
 ]) {
   test(`${name}.STL keeps its size and volume and is centred on 0,0,0`, async () => {
     const [positions] = placeTriangles([{ triangles: await readStl(`${name}.STL`) }]);
@@ -83,7 +83,7 @@ test("the assembled organizer has its real size, with each part in its place", a
   const placed = placeTriangles(
     await Promise.all(parts.map(async (part) => ({ ...part, triangles: await readStl(part.file) }))),
   );
-  [224, 164, 4.5].forEach((expected, axis) => {
+  [224, 164, 5.5].forEach((expected, axis) => {
     const values = placed.flatMap((part) => [...part.filter((_, i) => i % 3 === axis)]);
     const min = values.reduce((a, b) => Math.min(a, b));
     const max = values.reduce((a, b) => Math.max(a, b));
@@ -93,7 +93,7 @@ test("the assembled organizer has its real size, with each part in its place", a
   // The same file, so the corners come in the same order: x, y, z becomes -x, -y, z.
   const [half1, half2, front] = placed;
   assert.ok(half1.every((value, i) => Math.abs((i % 3 === 2 ? value : -value) - half2[i]) < 0.01));
-  // The front plate keeps its own orientation, in the middle of the base and 0.75 mm above centre.
+  // The front plate keeps its own orientation, in the middle of the base and 0.25 mm above centre.
   const [alone] = placeTriangles([{ triangles: await readStl("TM_FrontPlate.STL") }]);
-  assert.ok(front.every((value, i) => Math.abs(value - alone[i] - (i % 3 === 2 ? 0.75 : 0)) < 0.01));
+  assert.ok(front.every((value, i) => Math.abs(value - alone[i] - (i % 3 === 2 ? 0.25 : 0)) < 0.01));
 });

@@ -13,10 +13,10 @@ test("English model details are the originals", () => {
   for (const meta of modelsMeta) assert.equal(getModelMeta(meta.name, "en"), meta);
 });
 
-test("every model has Chinese text and keeps its name, tag and links", () => {
+test("every model has a Chinese description and keeps its name, title, tag and links", () => {
   for (const meta of modelsMeta) {
     const zh = getModelMeta(meta.name, "zh");
-    assert.match(zh.title, han);
+    assert.equal(zh.title, meta.title);
     if (meta.description) assert.match(zh.description, han, meta.name);
     else assert.equal(zh.description, undefined);
     assert.equal(zh.name, meta.name);

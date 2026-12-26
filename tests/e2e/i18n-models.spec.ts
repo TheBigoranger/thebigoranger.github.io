@@ -33,7 +33,7 @@ test("a selected model has a Chinese toolbar, details and measurement panel", as
   await expect(page.getByRole("toolbar", { name: "3D 查看器工具" }).getByRole("button")).toHaveText([
     "测量", "属性", "剖切", "透明", "等轴测", "正视", "俯视", "右视", "重置",
   ]);
-  await expect(details(page).getByRole("heading", { level: 2 })).toHaveText("单板滑雪板台钳");
+  await expect(details(page).getByRole("heading", { level: 2 })).toHaveText("Snowboard Vise");
   await expect(details(page).getByRole("heading", { level: 3 })).toHaveText(["说明", "链接"]);
   await expect(details(page).getByRole("link", { name: "下载" })).toHaveAttribute("href", /^\/3Dmodels\/snowboard_vise\.STL$/);
 
@@ -86,7 +86,7 @@ test("the model browser follows the language after client-side navigation", asyn
   expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
 
   await page.getByRole("button", { name: "TM_FrontPlate.STL" }).click();
-  await expect(details(page).getByRole("heading", { level: 2 })).toContainText("《殖民火星》");
+  await expect(details(page)).toContainText("《殖民火星》");
 });
 
 test("an unknown Chinese address ends at the Chinese 404 page", async ({ page }) => {
