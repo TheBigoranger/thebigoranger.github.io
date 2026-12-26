@@ -190,6 +190,34 @@ test("selecting a model shows its details and downloads", async ({ page }) => {
   await expect(details.getByRole("link", { name: "Printables" })).toBeVisible();
 });
 
+test("the assembly explodes, goes back together, and offers each part file", async ({ page }) => {
+  await page.goto("/project/3d-models/");
+  await page.getByRole("button", { name: "TM_Assembly" }).click();
+  await expect(page.locator(".cad-viewer[data-status=ready]")).toBeVisible();
+  const button = (name: string) => page.getByRole("toolbar").getByRole("button", { name, exact: true });
+  const explode = button("Explode");
+  await expect(explode).toHaveAttribute("aria-pressed", "false");
+
+  // Pressing it again, a tool that measures, and Reset all put the parts back.
+  for (const next of ["Explode", "Measure", "Properties", "Reset"]) {
+    await explode.click();
+    await expect(explode).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".tcv_cad_animation")).toBeHidden();
+    await button(next).click();
+    await expect(explode).toHaveAttribute("aria-pressed", "false");
+  }
+
+  const details = page.getByRole("region", { name: "Model details" });
+  for (const file of ["TM_BasePlate_half.STL", "TM_FrontPlate.STL"]) {
+    await expect(details.getByRole("link", { name: file })).toHaveAttribute("href", `/3Dmodels/${file}`);
+  }
+  await expect(details.getByRole("link", { name: "Download" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "snowboard_vise.STL" }).click();
+  await expect(page.locator(".cad-viewer[data-status=ready]")).toBeVisible();
+  await expect(explode).toHaveCount(0);
+});
+
 test("blog index renders an open article stream with full metadata", async ({ page }) => {
   await page.goto("/blog/1/");
   const posts = page.locator(".blog-stream-item");

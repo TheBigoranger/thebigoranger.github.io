@@ -21,7 +21,11 @@ export default function ModelDetails({ locale, model }: { locale: Locale; model:
           <p className="font-mono text-sm opacity-60">{model.name}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a className="btn btn-sm" href={model.url} download>{t.download}</a>
+          {[...new Map(model.parts.map(({ name, url }) => [url, name]))].map(([url, name]) => (
+            <a key={url} className="btn btn-sm" href={url} download>
+              {model.parts.length > 1 ? name : t.download}
+            </a>
+          ))}
           {model.sourceUrl && <a className="btn btn-sm" href={model.sourceUrl} download>SLDPRT</a>}
         </div>
       </div>

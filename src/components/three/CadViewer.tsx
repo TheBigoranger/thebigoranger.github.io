@@ -4,8 +4,9 @@ import "three-cad-viewer/css";
 import "./cad-viewer.css";
 import { HTML_LANG, type Locale } from "@/i18n/locales";
 import { models } from "@/i18n/messages/models";
-import { buildCadModel, centerTriangles } from "./cad-topology";
-import type { ModelFormat } from "./model-format";
+import type { ModelPart } from "./ModelBrowser";
+import { buildCadModel, placeTriangles } from "./cad-topology";
+import { getModelFormat, type ModelFormat } from "./model-format";
 
 const LOADERS: Record<ModelFormat, () => Promise<{ default: (url: string) => Promise<number[]> }>> = {
   stl: () => import("./formats/STLModel"),
@@ -19,42 +20,55 @@ type Tool = "distance" | "properties";
 type SectionAxis = 0 | 1 | 2;
 
 const VIEWS = ["iso", "front", "top", "right"] as const;
+/** One for each file of an assembly, repeated if there are more files. */
+const COLORS = ["#8fa3b8", "#d9964a"];
+const EXPLODE_MS = 600;
+
+/** Two parts can share a file, so the file name alone is not unique. */
+const partName = (part: ModelPart, index: number) => `${part.name}-${index + 1}`;
+const partId = (part: ModelPart, index: number) => `/Model/${partName(part, index)}`;
 
 const siteTheme = (): Theme =>
   document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 
-async function loadShapes(format: ModelFormat, url: string, name: string): Promise<Shapes> {
-  const { default: load } = await LOADERS[format]();
-  const { shape, bounds, closed } = buildCadModel(centerTriangles(await load(url)));
-  const [xmin, ymin, zmin] = bounds.min;
-  const [xmax, ymax, zmax] = bounds.max;
+async function loadShapes(parts: ModelPart[]): Promise<Shapes> {
+  const urls = [...new Set(parts.map(({ url }) => url))];
+  const files = await Promise.all(
+    urls.map(async (url) => {
+      const { default: load } = await LOADERS[getModelFormat(url)!]();
+      return load(url);
+    }),
+  );
+  const solids = placeTriangles(
+    parts.map((part) => ({ ...part, triangles: files[urls.indexOf(part.url)] })),
+  ).map((triangles) => buildCadModel(triangles));
+  const [xmin, ymin, zmin] = [0, 1, 2].map((axis) => Math.min(...solids.map(({ bounds }) => bounds.min[axis])));
+  const [xmax, ymax, zmax] = [0, 1, 2].map((axis) => Math.max(...solids.map(({ bounds }) => bounds.max[axis])));
   return {
     version: 3,
     name: "Model",
     id: "/Model",
     loc: [[0, 0, 0], [0, 0, 0, 1]],
     bb: { xmin, xmax, ymin, ymax, zmin, zmax },
-    parts: [
-      {
-        version: 3,
-        id: `/Model/${name}`,
-        name,
-        type: "shapes",
-        subtype: "solid",
-        shape,
-        state: [1, 1],
-        color: "#8fa3b8",
-        alpha: 1,
-        renderback: !closed,
-        loc: [[0, 0, 0], [0, 0, 0, 1]],
-      },
-    ],
+    parts: solids.map(({ shape, closed }, i) => ({
+      version: 3,
+      id: partId(parts[i], i),
+      name: partName(parts[i], i),
+      type: "shapes",
+      subtype: "solid",
+      shape,
+      state: [1, 1],
+      color: COLORS[urls.indexOf(parts[i].url) % COLORS.length],
+      alpha: 1,
+      renderback: !closed,
+      loc: [[0, 0, 0], [0, 0, 0, 1]],
+    })),
   };
 }
 
-type Props = { name: string; url: string; format: ModelFormat; height: number; locale: Locale };
+type Props = { name: string; parts: ModelPart[]; height: number; locale: Locale };
 
-export default function CadViewer({ name, url, format, height, locale }: Props) {
+export default function CadViewer({ name, parts, height, locale }: Props) {
   const t = models[locale].viewer;
   const hostRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -62,6 +76,7 @@ export default function CadViewer({ name, url, format, height, locale }: Props) 
   const viewerRef = useRef<{ viewer: Viewer; display: Display } | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [transparent, setTransparent] = useState(false);
+  const [exploded, setExploded] = useState(false);
   const [section, setSection] = useState<{ axis: SectionAxis; value: number; limit: number } | null>(null);
 
   useEffect(() => {
@@ -72,9 +87,10 @@ export default function CadViewer({ name, url, format, height, locale }: Props) 
     setStatus("loading");
     setTool(null);
     setTransparent(false);
+    setExploded(false);
     setSection(null);
 
-    loadShapes(format, url, name)
+    loadShapes(parts)
       .then((shapes) => {
         if (cancelled) return;
         // React must not own the nodes the viewer creates and removes.
@@ -100,6 +116,8 @@ export default function CadViewer({ name, url, format, height, locale }: Props) 
         };
         const display = new Display(container, options);
         const viewer = new Viewer(display, { ...options, up: "Y" }, null);
+        // No key for "play": Space would swing the exploded parts back and forth.
+        viewer.setKeyMap({ play: "" });
         const applyTheme = () => {
           display.setTheme(siteTheme());
           // The library also themes the page body, which belongs to the site.
@@ -117,6 +135,18 @@ export default function CadViewer({ name, url, format, height, locale }: Props) 
         viewer.controls.setCursorPivot(true, () => origin);
 
         viewer.state.subscribe("activeTool", (change) => setTool(change.new as Tool | null));
+        viewer.state.subscribe("animationMode", (change) => {
+          setExploded(change.new === "explode");
+          // A tool ends the mode but leaves the parts apart, and would measure them there.
+          if (change.new === "none" && viewer.hasAnimation()) {
+            viewer.controlAnimation("stop");
+            viewer.clearAnimation();
+          }
+        });
+        // The library's Escape puts the parts back without ending the mode.
+        container.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") viewer.setExplode(false);
+        }, true);
         viewerRef.current = { viewer, display };
 
         // The library selects what the pointer hovers, and a finger never hovers.
@@ -158,13 +188,39 @@ export default function CadViewer({ name, url, format, height, locale }: Props) 
       cancelled = true;
       cleanup();
     };
-  }, [name, url, format, height, locale, attempt]);
+  }, [name, parts, height, locale, attempt]);
 
   const chooseTool = (next: Tool) => {
     const display = viewerRef.current?.display;
     if (!display) return;
     if (tool) display.setTool(tool, false);
     if (tool !== next) display.setTool(next, true);
+  };
+
+  const toggleExplode = () => {
+    const current = viewerRef.current;
+    if (!current) return;
+    const { viewer, display } = current;
+    if (exploded) {
+      viewer.setExplode(false);
+      return;
+    }
+    if (tool) display.setTool(tool, false);
+    parts.forEach((part, i) => {
+      if (part.explode) viewer.addPositionTrack(partId(part, i), [0, 1], [[0, 0, 0], part.explode]);
+    });
+    viewer.initAnimation(1, 1, "E", false);
+    // Playing it would swing the parts back and forth, so move the time once from 0 to 1.
+    const action = viewer.clipAction;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = performance.now();
+    const slide = (now: number) => {
+      if (viewer.clipAction !== action || !viewer.hasAnimation()) return;
+      const time = still ? 1 : Math.min(Math.max(now - start, 0) / EXPLODE_MS, 1);
+      viewer.setRelativeTime(time);
+      if (time < 1) requestAnimationFrame(slide);
+    };
+    requestAnimationFrame(slide);
   };
 
   const chooseSection = (axis: SectionAxis | null) => {
@@ -193,6 +249,7 @@ export default function CadViewer({ name, url, format, height, locale }: Props) 
     if (!current) return;
     if (tool) current.display.setTool(tool, false);
     chooseSection(null);
+    current.viewer.setExplode(false);
     current.viewer.setTransparent(false);
     setTransparent(false);
     current.viewer.reset();
@@ -225,6 +282,7 @@ export default function CadViewer({ name, url, format, height, locale }: Props) 
           },
           transparent,
         )}
+        {parts.length > 1 && button(t.explode, toggleExplode, exploded)}
         <div className="flex gap-2 sm:ml-auto">
           {VIEWS.map((view) =>
             button(t.views[view], () =>

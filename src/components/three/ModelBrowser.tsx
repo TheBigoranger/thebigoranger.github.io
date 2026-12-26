@@ -1,18 +1,21 @@
 import { Suspense, lazy, useState } from "react";
-import type { ModelLink } from "@/data/3Dmodels";
+import type { AssemblyPart, ModelLink } from "@/data/3Dmodels";
 import type { Locale } from "@/i18n/locales";
 import { models } from "@/i18n/messages/models";
 import ModelDetails from "./ModelDetails";
-import { getModelFormat } from "./model-format";
 
 const CadViewer = lazy(() => import("./CadViewer"));
 
 const VIEWER_HEIGHT = 720;
 
+/** One published file, with its place when it belongs to an assembly. */
+export type ModelPart = { name: string; url: string } & Partial<Omit<AssemblyPart, "file">>;
+
 export type BrowserModel = {
-  /** File name with extension; unique within the browser. */
+  /** File name with extension, or the record name of an assembly; unique within the browser. */
   name: string;
-  url: string;
+  /** More than one for an assembly. */
+  parts: ModelPart[];
   /** SolidWorks source file, when there is one. */
   sourceUrl?: string;
   title: string;
@@ -26,7 +29,6 @@ type Props = { locale: Locale; groups: { tag: string; items: BrowserModel[] }[] 
 export default function ModelBrowser({ locale, groups }: Props) {
   const t = models[locale].browser;
   const [selected, setSelected] = useState<BrowserModel | null>(null);
-  const format = selected && getModelFormat(selected.name);
 
   return (
     <>
@@ -63,7 +65,7 @@ export default function ModelBrowser({ locale, groups }: Props) {
         </aside>
 
         <div className="min-w-0">
-          {selected && format ? (
+          {selected ? (
             <Suspense
               fallback={
                 <div
@@ -77,8 +79,7 @@ export default function ModelBrowser({ locale, groups }: Props) {
             >
               <CadViewer
                 name={selected.name}
-                url={selected.url}
-                format={format}
+                parts={selected.parts}
                 height={VIEWER_HEIGHT}
                 locale={locale}
               />

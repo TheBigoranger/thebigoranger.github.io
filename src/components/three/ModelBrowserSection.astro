@@ -3,6 +3,7 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import ModelBrowser, { type BrowserModel } from "@/components/three/ModelBrowser";
 import { getModelFormat } from "@/components/three/model-format";
+import { modelsMeta } from "@/data/3Dmodels";
 import { getModelMeta, localizeTag } from "@/i18n/data/models";
 import { getLocale } from "@/i18n/locales";
 
@@ -13,23 +14,33 @@ const publicUrl = (file: string) => `${import.meta.env.BASE_URL}3Dmodels/${file}
 
 // Resolved from the repo root so it works in dev, in astro build and in CI.
 // A missing folder gives an empty browser instead of a failed build.
-const files = await readdir(path.join(process.cwd(), "public", "3Dmodels")).catch(() => []);
+const files = await readdir(path.join(process.cwd(), "public", "3Dmodels")).catch((): string[] => []);
 const sourceByBaseName = new Map(
   files
     .filter((file) => path.extname(file).toLowerCase() === ".sldprt")
     .map((file) => [path.parse(file).name, file]),
 );
 
+const assemblies = modelsMeta.filter(({ parts }) => parts).map(({ name, parts = [] }) => ({
+  name,
+  parts: parts.map(({ file, ...placement }) => {
+    if (!files.includes(file)) throw new Error(`${name} needs public/3Dmodels/${file}, which does not exist`);
+    return { name: file, url: publicUrl(file), ...placement };
+  }),
+}));
+
 const models: BrowserModel[] = files
   .filter((file) => getModelFormat(file))
-  .sort((a, b) => a.localeCompare(b))
-  .map((file) => {
-    const baseName = path.parse(file).name;
+  .map((file) => ({ name: file, parts: [{ name: file, url: publicUrl(file) }] }))
+  .concat(assemblies)
+  .sort((a, b) => a.name.localeCompare(b.name))
+  .map(({ name, parts }) => {
+    const baseName = path.parse(name).name;
     const meta = getModelMeta(baseName, locale);
     const source = sourceByBaseName.get(baseName);
     return {
-      name: file,
-      url: publicUrl(file),
+      name,
+      parts,
       sourceUrl: source && publicUrl(source),
       title: meta?.title ?? baseName,
       description: meta?.description,

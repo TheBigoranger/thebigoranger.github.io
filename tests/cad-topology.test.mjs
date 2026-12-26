@@ -7,10 +7,16 @@ import {
   EDGE,
   FACE,
   buildCadModel,
-  centerTriangles,
+  placeTriangles,
 } from "../src/components/three/cad-topology.ts";
+import { modelsMetaByBaseName } from "../src/data/3Dmodels.ts";
 
 const soup = (geometry) => geometry.toNonIndexed().getAttribute("position").array;
+async function readStl(name) {
+  const file = await readFile(new URL(`../public/3Dmodels/${name}`, import.meta.url));
+  const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+  return new STLLoader().parse(buffer).getAttribute("position").array;
+}
 const count = (list, type) => [...list].filter((value) => value === type).length;
 
 function volume({ vertices, triangles }) {
@@ -59,11 +65,7 @@ for (const [name, size] of [
   ["TM_BasePlate_half", [224, 85.5, 4]],
 ]) {
   test(`${name}.STL keeps its size and volume and is centred on 0,0,0`, async () => {
-    const file = await readFile(new URL(`../public/3Dmodels/${name}.STL`, import.meta.url));
-    const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
-    const positions = centerTriangles(
-      new STLLoader().parse(buffer).getAttribute("position").array,
-    );
+    const [positions] = placeTriangles([{ triangles: await readStl(`${name}.STL`) }]);
     const { shape, bounds, closed } = buildCadModel(positions);
     size.forEach((expected, axis) => {
       assert.ok(Math.abs(bounds.max[axis] - bounds.min[axis] - expected) < 1e-3);
@@ -75,3 +77,20 @@ for (const [name, size] of [
     assert.equal([...shape.triangles_per_face].reduce((a, b) => a + b, 0), shape.triangles.length / 3);
   });
 }
+
+test("the assembled organizer has its real size, and its halves are half a turn apart", async () => {
+  const { parts } = modelsMetaByBaseName.TM_Assembly;
+  const placed = placeTriangles(
+    await Promise.all(parts.map(async (part) => ({ ...part, triangles: await readStl(part.file) }))),
+  );
+  [224, 164, 4.5].forEach((expected, axis) => {
+    const values = placed.flatMap((part) => [...part.filter((_, i) => i % 3 === axis)]);
+    const min = values.reduce((a, b) => Math.min(a, b));
+    const max = values.reduce((a, b) => Math.max(a, b));
+    assert.ok(Math.abs(max - min - expected) < 0.01);
+    assert.ok(Math.abs(max + min) < 0.01);
+  });
+  // The same file, so the corners come in the same order: x, y, z becomes -x, -y, z.
+  const [half1, half2] = placed;
+  assert.ok(half1.every((value, i) => Math.abs((i % 3 === 2 ? value : -value) - half2[i]) < 0.01));
+});

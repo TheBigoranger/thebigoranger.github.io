@@ -1,10 +1,11 @@
 /*
- * The page has its own toolbar, so the toolbar and side panel of
- * three-cad-viewer stay hidden. The measurement panel, the status line, the
+ * The page has its own toolbar, so the toolbar, side panel and animation slider
+ * of three-cad-viewer stay hidden. The measurement panel, the status line, the
  * selection filter, and the orientation marker come from the library.
  */
 .cad-viewer .tcv_cad_toolbar,
-.cad-viewer .tcv_cad_navigation {
+.cad-viewer .tcv_cad_navigation,
+.cad-viewer .tcv_cad_animation {
   display: none !important; /* the library sets display inline */
 }
 

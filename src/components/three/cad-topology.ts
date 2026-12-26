@@ -125,15 +125,34 @@ function weld(positions: ArrayLike<number>, tolerance: number) {
   return { points, corners };
 }
 
-/** Moves the middle of the model's bounding box to 0,0,0. */
-export function centerTriangles(positions: ArrayLike<number>): Float32Array {
+export type PlacedTriangles = {
+  /** Triangle soup: nine numbers for each triangle. */
+  triangles: ArrayLike<number>;
+  /** Added after `rotation`, a unit quaternion x, y, z, w. */
+  position?: Vec3;
+  rotation?: [number, number, number, number];
+};
+
+/** Puts all parts in one frame, with the middle of their common bounding box at 0,0,0. */
+export function placeTriangles(parts: PlacedTriangles[]): Float32Array[] {
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < positions.length; i++) {
-    min[i % 3] = Math.min(min[i % 3], positions[i]);
-    max[i % 3] = Math.max(max[i % 3], positions[i]);
-  }
-  return Float32Array.from(positions, (value, i) => value - (min[i % 3] + max[i % 3]) / 2);
+  const placed = parts.map(({ triangles, position = [0, 0, 0], rotation: [x, y, z, w] = [0, 0, 0, 1] }) => {
+    const out = new Float64Array(triangles.length);
+    for (let i = 0; i < out.length; i += 3) {
+      const p: Vec3 = [triangles[i], triangles[i + 1], triangles[i + 2]];
+      const t = cross([x, y, z], p);
+      const u = cross([x, y, z], t);
+      for (let k = 0; k < 3; k++) {
+        const value = p[k] + 2 * (w * t[k] + u[k]) + position[k];
+        min[k] = Math.min(min[k], value);
+        max[k] = Math.max(max[k], value);
+        out[i + k] = value;
+      }
+    }
+    return out;
+  });
+  return placed.map((out) => Float32Array.from(out, (value, i) => value - (min[i % 3] + max[i % 3]) / 2));
 }
 
 /** @param positions Triangle soup: nine numbers for each triangle. */
