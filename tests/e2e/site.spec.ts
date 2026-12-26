@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 const routes = [
   "/",
@@ -190,25 +190,31 @@ test("selecting a model shows its details and downloads", async ({ page }) => {
   await expect(details.getByRole("link", { name: "Printables" })).toBeVisible();
 });
 
+/** Picture of the canvas, and whether the canvas still looks like an earlier one. */
+const picture = async (canvas: Locator) => (await canvas.screenshot()).toString("base64");
+const looksLike = async (canvas: Locator, earlier: string) =>
+  // Some antialiased pixels differ by a few levels between two drawings of the same view.
+  canvas.page().evaluate(async (images) => {
+    const [before, now] = await Promise.all(images.map(async (image) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${image}`)).blob());
+      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+      context.drawImage(bitmap, 0, 0);
+      return context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+    }));
+    return before.length === now.length && before.every((value, i) => Math.abs(value - now[i]) < 32);
+  }, [earlier, await picture(canvas)]);
+
 test("the assembly explodes, goes back together, and offers each part file", async ({ page, isMobile }) => {
   await page.goto("/project/3d-models/");
-  await page.getByRole("button", { name: "TM_Assembly" }).click();
-  await expect(page.locator(".cad-viewer[data-status=ready]")).toBeVisible();
+  await page.getByRole("button", { name: "TM_Assembly", exact: true }).click();
+  const viewer = page.locator(".cad-viewer");
+  await viewer.scrollIntoViewIfNeeded();
+  await expect(viewer).toHaveAttribute("data-motion", "assembled", { timeout: 15_000 });
   const button = (name: string) => page.getByRole("toolbar").getByRole("button", { name, exact: true });
   const explode = button("Explode");
   const canvas = page.locator(".cad-viewer canvas").first();
-  const assembled = (await canvas.screenshot()).toString("base64");
-  // Some antialiased pixels differ by a few levels between two drawings of the same view.
-  const looksAssembled = async () =>
-    page.evaluate(async (images) => {
-      const [before, now] = await Promise.all(images.map(async (image) => {
-        const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${image}`)).blob());
-        const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
-        context.drawImage(bitmap, 0, 0);
-        return context.getImageData(0, 0, bitmap.width, bitmap.height).data;
-      }));
-      return before.length === now.length && before.every((value, i) => Math.abs(value - now[i]) < 32);
-    }, [assembled, (await canvas.screenshot()).toString("base64")]);
+  const assembled = await picture(canvas);
+  const looksAssembled = () => looksLike(canvas, assembled);
   await expect(explode).toHaveAttribute("aria-pressed", "false");
 
   // Pressing it again, a tool that measures, and Reset all put the parts back.
@@ -232,6 +238,82 @@ test("the assembly explodes, goes back together, and offers each part file", asy
   await page.getByRole("button", { name: "snowboard_vise.STL" }).click();
   await expect(page.locator(".cad-viewer[data-status=ready]")).toBeVisible();
   await expect(explode).toHaveCount(0);
+  await expect(button("Replay")).toHaveCount(0);
+});
+
+test("the assembly opens exploded and puts itself together, again with Replay", async ({ page, isMobile }) => {
+  await page.goto("/project/3d-models/");
+  await page.getByRole("button", { name: "TM_Assembly", exact: true }).click();
+  const viewer = page.locator(".cad-viewer");
+  const canvas = viewer.locator("canvas").first();
+  const button = (name: string) => page.getByRole("toolbar").getByRole("button", { name, exact: true });
+  const motion = (value: string) => expect(viewer).toHaveAttribute("data-motion", value, { timeout: 15_000 });
+
+  await motion("playing");
+  await expect(button("Explode")).toHaveAttribute("aria-pressed", "false");
+  await viewer.scrollIntoViewIfNeeded();
+  const apart = await picture(canvas);
+  await motion("assembled");
+  await expect.poll(() => looksLike(canvas, apart)).toBe(false);
+  const assembled = await picture(canvas);
+
+  await button("Replay").click();
+  await motion("playing");
+  await expect.poll(() => looksLike(canvas, assembled)).toBe(false);
+  await motion("assembled");
+  await expect.poll(() => looksLike(canvas, assembled)).toBe(true);
+
+  // Explode takes the parts out again and leaves them there.
+  await button("Replay").click();
+  await motion("playing");
+  await button("Explode").click();
+  await motion("exploded");
+  await expect(button("Explode")).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(4000); // longer than the play that it ended
+  await motion("exploded");
+  expect(await looksLike(canvas, assembled)).toBe(false);
+
+  // A tool ends the play at once.
+  for (const tool of ["Measure", "Properties", "Section"]) {
+    await button("Replay").click();
+    await motion("playing");
+    await button(tool).click();
+    await expect(viewer).toHaveAttribute("data-motion", "assembled", { timeout: 1000 });
+    await expect(button(tool)).toHaveAttribute("aria-pressed", "true");
+    // On a phone, the shorter hint of a tool changes the size of the canvas; the slider of Section always does.
+    if (!isMobile && tool !== "Section") await expect.poll(() => looksLike(canvas, assembled)).toBe(true);
+    await button("Reset").click();
+    await expect.poll(() => looksLike(canvas, assembled)).toBe(true);
+  }
+});
+
+test("the assembly waits until it can be seen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 }); // the list is above the viewer
+  await page.goto("/project/3d-models/");
+  await page.getByRole("button", { name: "TM_Assembly", exact: true }).click();
+  const viewer = page.locator(".cad-viewer");
+  await expect(viewer).toHaveAttribute("data-motion", "playing", { timeout: 15_000 });
+  await page.waitForTimeout(4000); // longer than the play
+  await expect(viewer).toHaveAttribute("data-motion", "playing");
+  await viewer.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await expect(viewer).toHaveAttribute("data-motion", "assembled", { timeout: 15_000 });
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("the assembly opens assembled and does not play", async ({ page }) => {
+    await page.goto("/project/3d-models/");
+    await page.getByRole("button", { name: "TM_Assembly", exact: true }).click();
+    const viewer = page.locator(".cad-viewer[data-status=ready]");
+    const button = (name: string) => page.getByRole("toolbar").getByRole("button", { name, exact: true });
+    await expect(viewer).toHaveAttribute("data-motion", /./);
+    expect(await viewer.getAttribute("data-motion")).toBe("assembled");
+    await button("Explode").click();
+    await expect(viewer).toHaveAttribute("data-motion", "exploded");
+    await button("Replay").click();
+    expect(await viewer.getAttribute("data-motion")).toBe("assembled");
+  });
 });
 
 test("blog index renders an open article stream with full metadata", async ({ page }) => {

@@ -19,11 +19,16 @@ const LOADERS: Record<ModelFormat, () => Promise<{ default: (url: string) => Pro
 
 type Tool = "distance" | "properties";
 type SectionAxis = 0 | 1 | 2;
+/** "playing" is the assembly that starts by itself or with Replay, "exploded" is due to Explode. */
+type Motion = "playing" | "exploded" | "assembled";
 
 const VIEWS = ["iso", "front", "top", "right"] as const;
 /** One for each file of an assembly, repeated if there are more files. */
 const COLORS = ["#8fa3b8", "#d9964a"];
-const EXPLODE_MS = 600;
+const EXPLODE_MS = 1200;
+const ASSEMBLE_MS = 2400;
+/** How long the parts stay apart before they are put together. */
+const HOLD_MS = 600;
 
 /** Two parts can share a file, so the file name alone is not unique. */
 const partName = (part: ModelPart, index: number) => `${part.name}-${index + 1}`;
@@ -31,6 +36,15 @@ const partId = (part: ModelPart, index: number) => `/Model/${partName(part, inde
 
 const siteTheme = (): Theme =>
   document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+
+const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** From 0 to 1 with a soft start and stop in each half, in which other parts move. */
+const ease = (x: number) => {
+  const half = x < 0.5 ? 0 : 0.5;
+  const y = 2 * (x - half);
+  return half + (y * y * (3 - 2 * y)) / 2;
+};
 
 async function loadShapes(parts: ModelPart[]): Promise<Shapes> {
   const urls = [...new Set(parts.map(({ url }) => url))];
@@ -77,8 +91,41 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
   const viewerRef = useRef<{ viewer: Viewer; display: Display } | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [transparent, setTransparent] = useState(false);
-  const [exploded, setExploded] = useState(false);
+  const [motion, setMotion] = useState<Motion>("assembled");
+  /** Where the parts are, from 0 (assembled) to 1 (exploded), and how to stop what moves them. */
+  const slideRef = useRef({ at: 0, stop: () => {} });
   const [section, setSection] = useState<{ axis: SectionAxis; value: number; limit: number } | null>(null);
+
+  /** Take the parts apart in two steps, the one on top first. They stay where they are until `slide`. */
+  const addTracks = (viewer: Viewer) => {
+    parts.forEach((part, i) => {
+      if (!part.explode) return;
+      const halfway = i === parts.length - 1 ? part.explode : [0, 0, 0];
+      viewer.addPositionTrack(partId(part, i), [0, 0.5, 1], [[0, 0, 0], halfway, part.explode]);
+    });
+    viewer.initAnimation(1, 1, "E", false);
+  };
+
+  /** Move the parts from where they are to 0 (assembled) or 1 (exploded). */
+  const slide = (viewer: Viewer, end: 0 | 1, duration: number, hold = 0) => {
+    const state = slideRef.current;
+    state.stop();
+    const from = state.at;
+    const start = performance.now() + hold;
+    // Playing it would swing the parts back and forth, so move the time once.
+    const step = (now: number) => {
+      const moved = duration ? Math.max(now - start, 0) / duration : 1;
+      state.at = end ? Math.min(from + moved, 1) : Math.max(from - moved, 0);
+      if (state.at === 0 && end === 0) {
+        viewer.setExplode(false);
+        return;
+      }
+      viewer.setRelativeTime(ease(state.at));
+      if (state.at !== end) frame = requestAnimationFrame(step);
+    };
+    let frame = requestAnimationFrame(step);
+    state.stop = () => cancelAnimationFrame(frame);
+  };
 
   useEffect(() => {
     const host = hostRef.current;
@@ -88,7 +135,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
     setStatus("loading");
     setTool(null);
     setTransparent(false);
-    setExploded(false);
+    setMotion("assembled");
     setSection(null);
 
     loadShapes(parts)
@@ -149,9 +196,12 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
 
         viewer.state.subscribe("activeTool", (change) => setTool(change.new as Tool | null));
         viewer.state.subscribe("animationMode", (change) => {
-          setExploded(change.new === "explode");
+          if (change.new !== "none") return;
+          slideRef.current.stop();
+          slideRef.current.at = 0;
+          setMotion("assembled");
           // A tool ends the mode but leaves the parts apart, and would measure them there.
-          if (change.new === "none" && viewer.hasAnimation()) {
+          if (viewer.hasAnimation()) {
             viewer.controlAnimation("stop");
             viewer.clearAnimation();
           }
@@ -161,6 +211,22 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
           if (event.key === "Escape") viewer.setExplode(false);
         }, true);
         viewerRef.current = { viewer, display };
+
+        // An assembly opens exploded and is put together once it can be seen: on a phone
+        // the list is above the viewer.
+        if (parts.length > 1 && !prefersStill()) {
+          addTracks(viewer);
+          slideRef.current.at = 1;
+          viewer.setRelativeTime(1);
+          setMotion("playing");
+          const visible = new IntersectionObserver((entries) => {
+            if (entries.some(({ intersectionRatio }) => intersectionRatio >= 0.5)) {
+              slide(viewer, 0, ASSEMBLE_MS, HOLD_MS);
+            }
+          }, { threshold: 0.5 });
+          visible.observe(host);
+          slideRef.current.stop = () => visible.disconnect();
+        }
 
         // The library selects what the pointer hovers, and a finger never hovers.
         // Before the mouse events that follow a tap, hover the tapped point.
@@ -210,36 +276,32 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
     if (tool !== next) display.setTool(next, true);
   };
 
-  const toggleExplode = () => {
+  /** Explode moves the parts out from where they are; Replay puts them together from the start. */
+  const move = (next: "exploded" | "playing") => {
     const current = viewerRef.current;
     if (!current) return;
     const { viewer, display } = current;
-    if (exploded) {
+    const still = prefersStill();
+    if (next === "exploded" ? motion === "exploded" : still) {
       viewer.setExplode(false);
       return;
     }
     if (tool) display.setTool(tool, false);
     display.restoreStatusLine(); // a picked point is no longer where it says
-    parts.forEach((part, i) => {
-      if (part.explode) viewer.addPositionTrack(partId(part, i), [0, 1], [[0, 0, 0], part.explode]);
-    });
-    viewer.initAnimation(1, 1, "E", false);
-    // Playing it would swing the parts back and forth, so move the time once from 0 to 1.
-    const action = viewer.clipAction;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = performance.now();
-    const slide = (now: number) => {
-      if (viewer.clipAction !== action || !viewer.hasAnimation()) return;
-      const time = still ? 1 : Math.min(Math.max(now - start, 0) / EXPLODE_MS, 1);
-      viewer.setRelativeTime(time);
-      if (time < 1) requestAnimationFrame(slide);
-    };
-    requestAnimationFrame(slide);
+    if (!viewer.hasAnimation()) addTracks(viewer);
+    setMotion(next);
+    if (next === "exploded") {
+      slide(viewer, 1, still ? 0 : EXPLODE_MS);
+      return;
+    }
+    slideRef.current.at = 1;
+    slide(viewer, 0, ASSEMBLE_MS, HOLD_MS);
   };
 
   const chooseSection = (axis: SectionAxis | null) => {
     const viewer = viewerRef.current?.viewer;
     if (!viewer) return;
+    if (motion === "playing") viewer.setExplode(false);
     if (section) viewer.setClipSlider(section.axis, section.limit);
     if (axis === null) {
       viewer.setActiveTab("tree");
@@ -269,11 +331,11 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
     current.viewer.reset();
   };
 
-  const button = (label: string, onClick: () => void, pressed?: boolean) => (
+  const button = (label: string, onClick: () => void, pressed?: boolean, color = "") => (
     <button
       key={label}
       type="button"
-      className={`btn btn-sm ${pressed ? "btn-neutral" : ""}`}
+      className={`btn btn-sm ${pressed ? "btn-neutral" : color}`}
       aria-pressed={pressed}
       disabled={status !== "ready"}
       onClick={onClick}
@@ -296,7 +358,8 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
           },
           transparent,
         )}
-        {parts.length > 1 && button(t.explode, toggleExplode, exploded)}
+        {parts.length > 1 && button(t.explode, () => move("exploded"), motion === "exploded")}
+        {parts.length > 1 && button(t.replay, () => move("playing"), undefined, "btn-accent")}
         <div className="flex gap-2 sm:ml-auto">
           {VIEWS.map((view) =>
             button(t.views[view], () =>
@@ -327,7 +390,12 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
       <p className="px-3 pb-2 text-xs opacity-70" aria-live="polite">
         {tool ? t.toolHints[tool] : t.hint}
       </p>
-      <div ref={hostRef} className="cad-viewer min-h-0 flex-1" data-status={status} />
+      <div
+        ref={hostRef}
+        className="cad-viewer min-h-0 flex-1"
+        data-status={status}
+        data-motion={parts.length > 1 && status === "ready" ? motion : undefined}
+      />
       {status === "loading" && (
         <div className="absolute inset-0 grid place-items-center text-sm opacity-70" role="status">
           {t.loading}
