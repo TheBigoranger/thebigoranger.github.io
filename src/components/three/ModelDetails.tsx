@@ -17,7 +17,7 @@ export default function ModelDetails({ locale, model }: { locale: Locale; model:
     <section className="mt-8 flex flex-col gap-4 rounded-2xl bg-base-200 p-6" aria-label={t.label}>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h2 className="text-xl font-black">{model.title}</h2>
+          <h2 className="text-xl font-black" lang="en">{model.title}</h2>
           <p className="font-mono text-sm opacity-60">{model.name}</p>
         </div>
         <div className="flex flex-wrap gap-2">
