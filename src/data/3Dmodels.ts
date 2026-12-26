@@ -28,7 +28,7 @@ export type ModelMeta = {
 
 const terraformingMarsLinks: ModelLink[] = [
   { label: "Printables", url: "https://www.printables.com/model/1521160-terraforming-mars-player-mat-organizer-for-smaller" },
-  { label: "Original by Sean Parsons", url: "https://www.printables.com/model/529082-terraforming-mars-player-mat-organizer" },
+  { label: "Printables (Sean Parsons)", url: "https://www.printables.com/model/529082-terraforming-mars-player-mat-organizer" },
 ]
 
 export const modelsMeta: ModelMeta[] = [
@@ -47,7 +47,7 @@ export const modelsMeta: ModelMeta[] = [
     title: "Terraforming Mars player mat organizer, assembled",
     tag: "Board Game",
     description:
-      "The player mat organizer for the board game Terraforming Mars, put together from two base plate halves and one front plate. Assembled, it measures 224 x 164 x 4.5 mm. It is a remix of Sean Parsons' organizer, with the base plate split so that it prints on a 220 x 220 mm bed. Press Explode to pull the parts apart.",
+      "The player mat organizer for the board game Terraforming Mars, put together from two base plate halves and one front plate. Assembled, it measures 224 x 164 x 4.5 mm. It is a remix of Sean Parsons' organizer. I split the base plate in two so that it prints on a 220 x 220 mm bed. Press Explode to pull the parts apart.",
     modelLinks: terraformingMarsLinks,
     parts: [
       { file: "TM_BasePlate_half.STL", position: [0, 0, 4], rotation: [1, 0, 0, 0], explode: [0, -30, 0] },
@@ -60,7 +60,7 @@ export const modelsMeta: ModelMeta[] = [
     title: "Base plate half for Terraforming Mars",
     tag: "Board Game",
     description:
-      "Half of the base plate of the Terraforming Mars player mat organizer. Print it twice: the two copies join along a dovetail edge. Each half measures 224 x 85.5 x 4 mm, so turn it about 45 degrees to fit it on a 220 x 220 mm bed.",
+      "Half of the base plate of the Terraforming Mars player mat organizer. Print two copies, which join along a dovetail edge. Each half measures 224 x 85.5 x 4 mm, so turn it about 45 degrees to fit it on a 220 x 220 mm bed.",
     modelLinks: terraformingMarsLinks,
   },
   {
@@ -68,7 +68,7 @@ export const modelsMeta: ModelMeta[] = [
     title: "Front plate for Terraforming Mars",
     tag: "Board Game",
     description:
-      "Front plate of the Terraforming Mars player mat organizer. It sits inside the rim of the joined base plate. The six shallow recesses are for the small grids, which are on the Printables page. It measures 220 x 160 x 3 mm, so the printer has to reach the full 220 mm.",
+      "Front plate of the Terraforming Mars player mat organizer. It sits inside the rim of the joined base plate. Its six shallow recesses hold the small grids from the Printables page. It measures 220 x 160 x 3 mm, so the printer has to reach the full 220 mm.",
     modelLinks: terraformingMarsLinks,
   },
 ]

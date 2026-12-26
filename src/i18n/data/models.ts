@@ -10,7 +10,7 @@ const modelTexts: Record<string, Pick<ModelMeta, "title" | "description">> = {
   },
   TM_Assembly: {
     title: "《殖民火星》玩家面板收纳架（组装图）",
-    description: "桌游《殖民火星》（Terraforming Mars）的玩家面板收纳架，由两块半底板和一块前面板组成，组装后尺寸为 224 x 164 x 4.5 mm。它改编自 Sean Parsons 的设计，把底板拆成了两半，这样 220 x 220 mm 的打印床也能打印。点击“爆炸图”可以把零件分开查看。",
+    description: "桌游《殖民火星》（Terraforming Mars）的玩家面板收纳架，由两块半底板和一块前面板组成，组装后尺寸为 224 x 164 x 4.5 mm。它改编自 Sean Parsons 的设计。我把底板拆成了两半，这样用 220 x 220 mm 的打印床也能打印。点击“爆炸图”可以把零件分开查看。",
   },
   TM_BasePlate_half: {
     title: "《殖民火星》收纳架的半块底板",
