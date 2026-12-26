@@ -206,6 +206,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
       return;
     }
     if (tool) display.setTool(tool, false);
+    display.restoreStatusLine(); // a picked point is no longer where it says
     parts.forEach((part, i) => {
       if (part.explode) viewer.addPositionTrack(partId(part, i), [0, 1], [[0, 0, 0], part.explode]);
     });

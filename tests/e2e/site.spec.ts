@@ -196,6 +196,19 @@ test("the assembly explodes, goes back together, and offers each part file", asy
   await expect(page.locator(".cad-viewer[data-status=ready]")).toBeVisible();
   const button = (name: string) => page.getByRole("toolbar").getByRole("button", { name, exact: true });
   const explode = button("Explode");
+  const canvas = page.locator(".cad-viewer canvas").first();
+  const assembled = (await canvas.screenshot()).toString("base64");
+  // Some antialiased pixels differ by a few levels between two drawings of the same view.
+  const looksAssembled = async () =>
+    page.evaluate(async (images) => {
+      const [before, now] = await Promise.all(images.map(async (image) => {
+        const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${image}`)).blob());
+        const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+        context.drawImage(bitmap, 0, 0);
+        return context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+      }));
+      return before.length === now.length && before.every((value, i) => Math.abs(value - now[i]) < 32);
+    }, [assembled, (await canvas.screenshot()).toString("base64")]);
   await expect(explode).toHaveAttribute("aria-pressed", "false");
 
   // Pressing it again, a tool that measures, and Reset all put the parts back.
@@ -203,8 +216,12 @@ test("the assembly explodes, goes back together, and offers each part file", asy
     await explode.click();
     await expect(explode).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".tcv_cad_animation")).toBeHidden();
+    await expect.poll(looksAssembled).toBe(false);
     await button(next).click();
     await expect(explode).toHaveAttribute("aria-pressed", "false");
+    // A tool draws its own panel, so switch it off before comparing.
+    if (next === "Measure" || next === "Properties") await button(next).click();
+    await expect.poll(looksAssembled).toBe(true);
   }
 
   const details = page.getByRole("region", { name: "Model details" });

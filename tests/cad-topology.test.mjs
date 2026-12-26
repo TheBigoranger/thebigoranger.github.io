@@ -78,7 +78,7 @@ for (const [name, size] of [
   });
 }
 
-test("the assembled organizer has its real size, and its halves are half a turn apart", async () => {
+test("the assembled organizer has its real size, with each part in its place", async () => {
   const { parts } = modelsMetaByBaseName.TM_Assembly;
   const placed = placeTriangles(
     await Promise.all(parts.map(async (part) => ({ ...part, triangles: await readStl(part.file) }))),
@@ -91,6 +91,9 @@ test("the assembled organizer has its real size, and its halves are half a turn 
     assert.ok(Math.abs(max + min) < 0.01);
   });
   // The same file, so the corners come in the same order: x, y, z becomes -x, -y, z.
-  const [half1, half2] = placed;
+  const [half1, half2, front] = placed;
   assert.ok(half1.every((value, i) => Math.abs((i % 3 === 2 ? value : -value) - half2[i]) < 0.01));
+  // The front plate keeps its own orientation, in the middle of the base and 0.75 mm above centre.
+  const [alone] = placeTriangles([{ triangles: await readStl("TM_FrontPlate.STL") }]);
+  assert.ok(front.every((value, i) => Math.abs(value - alone[i] - (i % 3 === 2 ? 0.75 : 0)) < 0.01));
 });
