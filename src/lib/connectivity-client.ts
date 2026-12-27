@@ -13,6 +13,8 @@ import type { Vec } from './formation'
 import { SAMPLE_EVERY, SAMPLE_RATE, arrowMove, startPlayback, toModel, trailPaths } from './simulation-stage'
 
 const KEY_STEP = 0.1
+/** Distance of the targets from the edge of the picture, m. It leaves room for agents that make way. */
+const MARGIN = 0.4
 /** Without motion, a new target is answered by the state this much later. */
 const ANSWER_SECONDS = 4
 
@@ -101,7 +103,13 @@ export function startConnectivity(root: HTMLElement): () => void {
   }
 
   function place(i: number, target: Vec) {
-    setTarget(sim, i, target)
+    const { right, top } = stage.getBoundingClientRect()
+    const corner = toModel(stage, { clientX: right, clientY: top })
+    const inside = (axis: 0 | 1) => {
+      const limit = corner[axis] - MARGIN
+      return Math.max(-limit, Math.min(limit, target[axis]))
+    }
+    setTarget(sim, i, [inside(0), inside(1)])
     if (!playback.playing) draw()
   }
 

@@ -24,7 +24,7 @@ export function trailPaths(history: { agents: Vec[] }[]): string[][] {
 }
 
 /** Position of the pointer in the model. */
-export function toModel(stage: SVGSVGElement, event: MouseEvent): Vec {
+export function toModel(stage: SVGSVGElement, event: Pick<MouseEvent, 'clientX' | 'clientY'>): Vec {
   const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(stage.getScreenCTM()!.inverse())
   return [p.x, -p.y]
 }

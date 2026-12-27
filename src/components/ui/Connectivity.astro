@@ -26,7 +26,7 @@ const [height2, height3] = labelHeights(now)
 ---
 
 <figure class="connectivity" data-connectivity>
-  <svg viewBox="-2 -1.5 4 3" role="group" aria-label={t.stage} class="stage" data-stage>
+  <svg viewBox="-1.9 -1.75 3.8 3.5" role="group" aria-label={t.stage} class="stage" data-stage>
     <g class="trails">
       {trailPaths(history).map((parts) => parts.map((d) => <path d={d} data-trail />))}
     </g>
@@ -100,12 +100,9 @@ const [height2, height3] = labelHeights(now)
 </script>
 
 <style>
-  .connectivity {
-    margin-inline: auto;
-    max-width: 44rem;
-  }
-
+  /* Wider or taller than the view box, so the picture shows more of the area around it. */
   .stage {
+    aspect-ratio: 3 / 2;
     cursor: pointer;
     display: block;
     overflow: visible;
@@ -292,6 +289,12 @@ const [height2, height3] = labelHeights(now)
     gap: 0.25rem 1.5rem;
     justify-content: space-between;
     margin-top: 1rem;
+  }
+
+  @media (max-width: 40rem) {
+    .stage {
+      aspect-ratio: 4 / 5;
+    }
   }
 
   .controls {

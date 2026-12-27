@@ -57,8 +57,6 @@ const ALPHA_COLLIDE = 2
 const SPEED_CAP = 1.5
 /** Change of a command that counts as noticeable, m/s */
 const NOTICEABLE = 0.02
-/** Half width and half height of the area where targets can be placed, m. Agents that make way stay in the picture. */
-export const STAGE: Vec = [1.5, 1]
 
 export const N = 5
 const D = Math.SQRT1_2
@@ -169,10 +167,9 @@ export function createConnectivity(filterOn = true): Connectivity {
 
 /** Gives agent k a fixed target and the priority. The others keep the targets they have now. */
 export function setTarget(c: Connectivity, k: number, target: Vec): void {
-  const clamp = (value: number, axis: number) => Math.max(-STAGE[axis], Math.min(STAGE[axis], value))
   c.scripted = false
   c.priority = k
-  c.targets = c.targets.map((old, i) => (i === k ? [clamp(target[0], 0), clamp(target[1], 1)] : old))
+  c.targets = c.targets.map((old, i) => (i === k ? target : old))
 }
 
 /** Proportional tracking with the velocity of the target, limited to SPEED_CAP. */

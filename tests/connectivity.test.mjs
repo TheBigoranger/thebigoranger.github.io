@@ -4,7 +4,6 @@ import test from 'node:test'
 import {
   CLEARANCE,
   EPS,
-  STAGE,
   createConnectivity,
   filterCommand,
   run,
@@ -61,7 +60,7 @@ test('any sequence of targets and priorities is safe', (t) => {
   while (c.t < 120) {
     const k = Math.floor(5 * random())
     const other = c.agents[Math.floor(5 * random())]
-    const anywhere = [(2 * random() - 1) * STAGE[0], (2 * random() - 1) * STAGE[1]]
+    const anywhere = [4.6 * random() - 2.3, 4.6 * random() - 2.3]
     setTarget(c, k, random() < 0.3 ? other : anywhere)
     samples.push(...run(c, 0.5 + 1.5 * random(), 1))
   }
