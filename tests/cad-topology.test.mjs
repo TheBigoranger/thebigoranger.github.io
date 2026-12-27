@@ -9,6 +9,7 @@ import {
   buildCadModel,
   placeTriangles,
 } from "../src/components/three/cad-topology.ts";
+import { turnPart } from "../src/components/three/turn-part.ts";
 import { modelsMetaByBaseName } from "../src/data/3Dmodels.ts";
 
 const soup = (geometry) => geometry.toNonIndexed().getAttribute("position").array;
@@ -138,4 +139,32 @@ test("the assembled photo frame has each part in its place", async () => {
     near(foot[2][1] - front, 14);
     near(rear - foot[2][0], 37.8);
   }
+});
+
+/** Area of the faces of a part that lie on the lowest plane of the model. */
+function areaOnTable(part, table) {
+  let area = 0;
+  for (let i = 0; i < part.length; i += 9) {
+    const [a, b, c] = [part.subarray(i, i + 3), part.subarray(i + 3, i + 6), part.subarray(i + 6, i + 9)];
+    if ([a, b, c].some((point) => Math.abs(point[1] - table) > 0.01)) continue;
+    area += Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) / 2;
+  }
+  return area;
+}
+
+test("the foot stands on its long flat face, alone and under the leaning photo frame", async () => {
+  const { turn } = modelsMetaByBaseName.PuzzleFrame_Foot;
+  const [foot] = placeTriangles([turnPart({ triangles: await readStl("PuzzleFrame_Foot.STL") }, turn)]);
+  assert.ok(areaOnTable(foot, box(foot)[1][0]) > 970);
+
+  const frame = modelsMetaByBaseName.PuzzleFrame_Assembly;
+  const [bezel, , , , ...feet] = placeTriangles(await Promise.all(frame.parts.map(
+    async (part) => turnPart({ ...part, triangles: await readStl(part.file) }, frame.turn),
+  )));
+  const table = box(feet[0])[1][0];
+  for (const placed of feet) assert.ok(areaOnTable(placed, table) > 970);
+  assert.ok(box(bezel)[1][0] > table + 1);
+  // It leans back: its front, which looks along Z, looks up by 12 degrees.
+  const [, y, z] = turnPart({ explode: [0, 0, 1] }, frame.turn).explode;
+  assert.ok(Math.abs(Math.atan2(y, z) * 180 / Math.PI - 12) < 0.01);
 });

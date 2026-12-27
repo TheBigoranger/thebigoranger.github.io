@@ -1,9 +1,10 @@
 ---
 import { readdir } from "node:fs/promises";
 import path from "node:path";
-import ModelBrowser, { type BrowserModel } from "@/components/three/ModelBrowser";
+import ModelBrowser, { type BrowserModel, type ModelPart } from "@/components/three/ModelBrowser";
 import { getModelFormat } from "@/components/three/model-format";
-import { modelsMeta } from "@/data/3Dmodels";
+import { turnPart } from "@/components/three/turn-part";
+import { modelsMeta, modelsMetaByBaseName } from "@/data/3Dmodels";
 import { getModelMeta, localizeTag } from "@/i18n/data/models";
 import { getLocale } from "@/i18n/locales";
 
@@ -34,13 +35,14 @@ const models: BrowserModel[] = files
   .map((file) => ({ name: file, parts: [{ name: file, url: publicUrl(file) }] }))
   .concat(assemblies)
   .sort((a, b) => a.name.localeCompare(b.name))
-  .map(({ name, parts }) => {
+  .map(({ name, parts }: { name: string; parts: ModelPart[] }) => {
     const baseName = path.parse(name).name;
     const meta = getModelMeta(baseName, locale);
+    const turn = modelsMetaByBaseName[baseName]?.turn;
     const source = sourceByBaseName.get(baseName);
     return {
       name,
-      parts,
+      parts: turn ? parts.map((part) => turnPart(part, turn)) : parts,
       sourceUrl: source && publicUrl(source),
       title: meta?.title ?? baseName,
       description: meta?.description,

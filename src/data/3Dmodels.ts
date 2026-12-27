@@ -3,13 +3,15 @@ export type ModelLink = {
   url: string
 }
 
+/** Quaternion x, y, z, w. */
+export type Turn = [number, number, number, number]
+
 export type AssemblyPart = {
   /** File in `public/3Dmodels/`. */
   file: string
   /** Millimetres, applied after `rotation`. */
   position: [number, number, number]
-  /** Quaternion x, y, z, w. */
-  rotation: [number, number, number, number]
+  rotation: Turn
   /** How far the part moves in the exploded view, in millimetres. */
   explode: [number, number, number]
   /** When the part goes in, from 0. Parts with the same step move together. */
@@ -26,6 +28,8 @@ export type ModelMeta = {
   tag?: string
   /** Set for an assembly of other model files, which has no mesh of its own. */
   parts?: AssemblyPart[]
+  /** Makes the whole model stand in the viewer as it does in use, with Y up. */
+  turn?: Turn
 }
 
 const terraformingMarsLinks: ModelLink[] = [
@@ -45,6 +49,8 @@ export const modelsMeta: ModelMeta[] = [
     description:
       "A desk frame for a photo or a small jigsaw puzzle, held together without screws or glue. The back panel goes in behind the picture, two keys slide across it and snap open on the far side of the bezel, and two feet push on from below and lean the frame back 12 degrees. This size takes a picture of 87 x 109.8 mm, up to 2.9 mm thick. The SolidWorks model is parametric: W, H and T (width, height and thickness of the picture) set the size of the frame. I designed it with the help of AI.",
     modelLinks: puzzleFrameLinks,
+    // 12 degrees back, which puts the feet flat on the table.
+    turn: [-0.10452846, 0, 0, 0.9945219],
     parts: [
       { file: "PuzzleFrame_Bezel.STL", position: [54, -65.4, 0], rotation: [0, 1, 0, 0], explode: [0, 0, 0], step: 0 },
       { file: "PuzzleFrame_Back.STL", position: [43.82, -55.22, -5.5], rotation: [0, 1, 0, 0], explode: [0, 0, -60], step: 0 },
@@ -85,6 +91,8 @@ export const modelsMeta: ModelMeta[] = [
     description:
       "Foot of the photo frame. Print two. Each one pushes into a slot under the bezel, with the short end to the front, and they lean the frame back 12 degrees. It measures 68 x 30.4 x 14 mm. Print it on its side, as the file is turned.",
     modelLinks: puzzleFrameLinks,
+    // The long flat face down.
+    turn: [0, 0, -0.9945219, 0.10452846],
   },
   {
     name: "snowboard_vise",
