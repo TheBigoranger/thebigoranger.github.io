@@ -24,7 +24,7 @@ Requires the Node.js version in `package.json` (`engines`).
 | `/research` | Research areas |
 | `/papers` | Publications (from BibTeX) |
 | `/cv` | CV timeline |
-| `/project` | Projects: research software, student teams, 3D model gallery |
+| `/project` | Projects: research software, a live MCBF simulation, student teams, 3D model gallery |
 | `/blog` | Blog posts |
 
 ## Local development

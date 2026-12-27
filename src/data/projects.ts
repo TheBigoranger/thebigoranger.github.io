@@ -13,7 +13,7 @@ export type GitHubRelease = {
 }
 
 export type ProjectRecord = {
-  slug: 'grid-lmia' | 'hacker-fab' | 'robosub' | '3d-models'
+  slug: 'grid-lmia' | 'mcbf' | 'hacker-fab' | 'robosub' | '3d-models'
   title: string
   category: string
   summary: string
@@ -63,6 +63,39 @@ export const projects: ProjectRecord[] = [
       {
         label: 'Releases',
         href: 'https://github.com/TheBigoranger/GriD-LMIA/releases',
+        external: true,
+      },
+    ],
+  },
+  {
+    slug: 'mcbf',
+    title: 'Matrix Control Barrier Functions',
+    category: 'Safe control',
+    summary:
+      'Safety filters for constraints written as matrix inequalities. A live simulation shows the example of the paper: five UAVs that keep their communication network connected.',
+    description:
+      'The filter solves a small semidefinite program in the browser, 60 times per second. The same scenario was flown with five Crazyflie UAVs.',
+    tags: ['Control barrier functions', 'Semidefinite programming', 'Multi-agent systems', 'TypeScript'],
+    href: '/project/mcbf',
+    links: [
+      {
+        label: 'Paper',
+        href: 'https://doi.org/10.1109/TAC.2026.3701302',
+        external: true,
+      },
+      {
+        label: 'Preprint',
+        href: 'https://arxiv.org/abs/2508.11795',
+        external: true,
+      },
+      {
+        label: 'Python code',
+        href: 'https://github.com/pioong/connectivity_MCBF',
+        external: true,
+      },
+      {
+        label: 'Experiment video',
+        href: 'https://youtu.be/CuSsAjOmPik',
         external: true,
       },
     ],

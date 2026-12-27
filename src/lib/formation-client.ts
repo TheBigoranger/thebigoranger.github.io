@@ -1,13 +1,14 @@
 import { DT, STAGE, createFormation, outsideObstacle, run, step, type Vec } from './formation'
+import { STILL_TIME, leaderLinks, linksOf } from './formation-view'
 import {
   SAMPLE_EVERY,
   SAMPLE_RATE,
-  STILL_TIME,
   TRAIL_SECONDS,
-  leaderLinks,
-  linksOf,
+  arrowMove,
+  startPlayback,
+  toModel,
   trailPaths,
-} from './formation-view'
+} from './simulation-stage'
 
 const KEY_STEP = 0.2
 /** Without motion, a disturbance is answered by the state this much later. */
@@ -25,14 +26,8 @@ export function startFormation(root: HTMLElement): () => void {
   const trailEls = all<SVGPathElement>('[data-trail]')
   const linkEls = all<SVGPathElement>('[data-link]')
   const leaderLinkEls = all<SVGPathElement>('[data-leader-link]')
-  const runButton = one<HTMLButtonElement>('[data-run]')
   let formation = createFormation()
   let history = run(formation, STILL_TIME)
-  let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  let visible = true
-  let frame = 0
-  let last = 0
-  let owed = 0
   let steps = 0
 
   const keep = (samples: typeof history) => {
@@ -64,15 +59,10 @@ export function startFormation(root: HTMLElement): () => void {
     drawHistory()
   }
 
-  function tick(now: number) {
-    frame = requestAnimationFrame(tick)
-    // After a pause or a slow frame, continue from here instead of catching up.
-    owed = Math.min(owed + (now - last) / 1000, 0.1)
-    last = now
+  function advance(count: number) {
     let sampled = false
-    while (owed >= DT) {
+    for (let k = 0; k < count; k++) {
       step(formation)
-      owed -= DT
       steps += 1
       if (steps % SAMPLE_EVERY === 0) {
         keep([{ agents: formation.agents, leader: formation.leader }])
@@ -81,15 +71,6 @@ export function startFormation(root: HTMLElement): () => void {
     }
     drawBodies()
     if (sampled) drawHistory()
-  }
-
-  function schedule() {
-    cancelAnimationFrame(frame)
-    runButton.textContent = playing ? runButton.dataset.pauseLabel! : runButton.dataset.runLabel!
-    if (!playing || !visible || document.hidden) return
-    last = performance.now()
-    owed = 0
-    frame = requestAnimationFrame(tick)
   }
 
   /** Skip ahead without animating. */
@@ -108,12 +89,7 @@ export function startFormation(root: HTMLElement): () => void {
     } else {
       formation.agents = formation.agents.map((x, k) => (k === i ? outsideObstacle(target) : x))
     }
-    if (!playing) draw()
-  }
-
-  function toModel(event: PointerEvent): Vec {
-    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(stage.getScreenCTM()!.inverse())
-    return [p.x, -p.y]
+    if (!playback.playing) draw()
   }
 
   for (const body of bodies) {
@@ -126,26 +102,26 @@ export function startFormation(root: HTMLElement): () => void {
       body.setPointerCapture(event.pointerId)
       formation.held = i
       body.classList.add('held')
-      place(i, toModel(event))
+      place(i, toModel(stage, event))
     }, { signal })
     body.addEventListener('pointermove', (event) => {
-      if (formation.held === i && body.hasPointerCapture(event.pointerId)) place(i, toModel(event))
+      if (formation.held === i && body.hasPointerCapture(event.pointerId)) place(i, toModel(stage, event))
     }, { signal })
     body.addEventListener('lostpointercapture', () => {
       formation.held = null
       body.classList.remove('held')
-      if (!playing) answer(ANSWER_SECONDS)
+      if (!playback.playing) answer(ANSWER_SECONDS)
     }, { signal })
 
     body.addEventListener('keydown', (event) => {
-      const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key]
+      const move = arrowMove(event.key, KEY_STEP)
       if (!move) return
       event.preventDefault()
       const from = i < 0 ? formation.leader : formation.agents[i]
-      place(i, [from[0] + KEY_STEP * move[0], from[1] + KEY_STEP * move[1]])
+      place(i, [from[0] + move[0], from[1] + move[1]])
     }, { signal })
     body.addEventListener('keyup', (event) => {
-      if (!playing && event.key.startsWith('Arrow')) answer(ANSWER_SECONDS)
+      if (!playback.playing && event.key.startsWith('Arrow')) answer(ANSWER_SECONDS)
     }, { signal })
   }
 
@@ -155,25 +131,11 @@ export function startFormation(root: HTMLElement): () => void {
     answer(STILL_TIME)
   }
 
-  runButton.addEventListener('click', () => {
-    playing = !playing
-    schedule()
-  }, { signal })
   one<HTMLButtonElement>('[data-reset]').addEventListener('click', restart, { signal })
 
   for (const el of all<HTMLElement>('[data-live-only]')) el.hidden = false
 
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    schedule()
-  })
-  observer.observe(root)
-  document.addEventListener('visibilitychange', schedule, { signal })
-  schedule()
+  const playback = startPlayback({ root, button: one<HTMLButtonElement>('[data-run]'), dt: DT, signal, advance })
 
-  return () => {
-    controller.abort()
-    observer.disconnect()
-    cancelAnimationFrame(frame)
-  }
+  return () => controller.abort()
 }

@@ -3,7 +3,8 @@
 import { getLocale } from '@/i18n/locales'
 import { formation as messages } from '@/i18n/messages/formation'
 import { N, OBSTACLE_RADIUS, createFormation, run } from '@/lib/formation'
-import { AGENT_RADIUS, STILL_TIME, leaderLinks, linksOf, trailPaths } from '@/lib/formation-view'
+import { AGENT_RADIUS, STILL_TIME, leaderLinks, linksOf } from '@/lib/formation-view'
+import { trailPaths } from '@/lib/simulation-stage'
 
 const t = messages[getLocale(Astro.currentLocale)]
 const formation = createFormation()
@@ -62,14 +63,9 @@ const links = linksOf(formation)
 
 <script>
   import { startFormation } from '@/lib/formation-client'
+  import { onEveryPage } from '@/lib/simulation-stage'
 
-  let stop: (() => void) | undefined
-  document.addEventListener('astro:page-load', () => {
-    stop?.()
-    const root = document.querySelector<HTMLElement>('[data-formation]')
-    stop = root ? startFormation(root) : undefined
-  })
-  document.addEventListener('astro:before-swap', () => stop?.())
+  onEveryPage('[data-formation]', startFormation)
 </script>
 
 <style>

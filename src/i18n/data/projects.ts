@@ -13,6 +13,13 @@ const projectTexts = {
       "GriD-LMIA 用单元局部的伯恩斯坦（Bernstein）基表示已知数据和连续的决策矩阵，构造变化率顶点处的导数，并将有限个充分条件导出到 YALMIP。",
     tags: ["MATLAB", "YALMIP", "PD-LMI", "伯恩斯坦多项式"],
   },
+  mcbf: {
+    title: "矩阵控制障碍函数（MCBF）",
+    category: "安全控制",
+    summary: "面向矩阵不等式约束的安全滤波器。页面上的实时仿真重现了论文中的算例：五架无人机在飞行中保持通信网络连通。",
+    description: "滤波器在浏览器中每秒求解 60 次小型半定规划。同一场景也用五架 Crazyflie 无人机做过飞行实验。",
+    tags: ["控制障碍函数", "半定规划", "多智能体系统", "TypeScript"],
+  },
   "hacker-fab": {
     title: "Irvine Hacker Fab",
     category: "半导体制造",
@@ -42,6 +49,9 @@ const linkLabels = {
   GitHub: "GitHub",
   Paper: "论文",
   Releases: "发布版本",
+  Preprint: "预印本",
+  "Python code": "Python 代码",
+  "Experiment video": "实验视频",
   "Team website": "团队网站",
   "Hacker Fab documentation": "Hacker Fab 文档",
   "RoboSub competition": "RoboSub 竞赛",

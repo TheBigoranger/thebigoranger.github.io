@@ -4,6 +4,7 @@ const routes = [
   "/",
   "/project/",
   "/project/grid-lmia/",
+  "/project/mcbf/",
   "/project/hacker-fab/",
   "/project/robosub/",
   "/project/3d-models/",
@@ -676,4 +677,49 @@ test("the home page formation runs, pauses, and follows the keyboard", async ({ 
   expect(await position()).not.toBe(paused);
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});
+
+test("the connectivity simulation runs, pauses, takes targets, and splits only without its filter", async ({ page, isMobile }) => {
+  await page.goto("/project/mcbf/");
+  const uav = (number: number) => page.getByRole("button", { name: `UAV ${number} of 5` });
+  const position = (number: number) => uav(number).getAttribute("transform");
+  const target = (number: number) => page.locator("[data-target]").nth(number - 1).getAttribute("transform");
+  const status = page.locator("[data-connectivity]").getByRole("status");
+  const filter = page.getByRole("checkbox", { name: "Safety filter" });
+  await expect(filter).toBeChecked();
+  await expect(status).toHaveText("Connected");
+  await expect(uav(1)).toHaveAttribute("aria-pressed", "true");
+  const start = await position(1);
+  await expect.poll(() => position(1)).not.toBe(start);
+
+  await page.getByRole("button", { name: "Pause" }).click();
+  const paused = await position(1);
+  await page.waitForTimeout(300);
+  expect(await position(1)).toBe(paused);
+
+  // The arrow keys move the target of the agent, not the agent, and give it the priority.
+  const before = [await position(3), await target(3)];
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await uav(3).press("ArrowLeft");
+  await expect(uav(3)).toHaveAttribute("aria-pressed", "true");
+  await expect(uav(1)).toHaveAttribute("aria-pressed", "false");
+  expect(await target(3)).not.toBe(before[1]);
+  await expect.poll(() => position(3)).not.toBe(before[0]);
+
+  // A press beside the agents sends the nearest one there.
+  const stage = page.locator("[data-stage]");
+  await stage.scrollIntoViewIfNeeded();
+  const box = (await stage.boundingBox())!;
+  const corner = { x: box.width * 0.12, y: box.height * 0.88 };
+  if (isMobile) await stage.tap({ position: corner });
+  else await stage.click({ position: corner });
+  await expect(uav(4)).toHaveAttribute("aria-pressed", "true");
+
+  await filter.click();
+  await expect(uav(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(status).toHaveText("Network split");
+  await filter.click();
+  await expect(status).toHaveText("Connected");
+  await page.waitForTimeout(2500); // longer than the network lasts without the filter
+  await expect(status).toHaveText("Connected");
 });

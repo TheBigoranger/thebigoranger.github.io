@@ -1,0 +1,82 @@
+---
+import Connectivity from '@/components/ui/Connectivity.astro'
+import Layout from '@/layouts/Layout.astro'
+import { getLocalizedProject } from '@/i18n/data/projects'
+import { getProfile } from '@/i18n/data/settings'
+import { getLocale, localizePath } from '@/i18n/locales'
+import { common } from '@/i18n/messages/common'
+import { mcbf } from '@/i18n/messages/mcbf'
+import { inlineMath } from '@/lib/inline-math'
+import katex from 'katex'
+
+const locale = getLocale(Astro.currentLocale)
+const t = mcbf[locale]
+const project = getLocalizedProject('mcbf', locale)
+const display = (tex: string) => katex.renderToString(tex, { displayMode: true, throwOnError: true })
+const barrier = display(
+  String.raw`H(x) = L(x) + \frac{\varepsilon}{5}\,\mathbf 1 \mathbf 1^\top - \varepsilon I`,
+)
+const program = display(String.raw`\begin{aligned}
+  \min_{u}\quad & \sum_{i=1}^{5} \|u_i - u_{i,\mathrm d}\|^2 \\
+  \text{s.t.}\quad & \dot H(x,u) \succeq -\alpha_1 H(x), \\
+  & \dot h_{ij}(x,u) \ge -\alpha_2 h_{ij}(x), \quad i < j, \\
+  & u_1 = u_{1,\mathrm d}.
+\end{aligned}`)
+---
+
+<Layout
+  title={`${project.title} | ${getProfile(locale).fullName}`}
+  description={project.summary}
+>
+  <article class="mx-auto w-full min-w-0 max-w-4xl">
+    <a href={localizePath('/project', locale)} class="link link-hover text-sm">← {common[locale].allProjects}</a>
+
+    <header class="mt-6 border-b border-base-300 pb-10">
+      <p class="text-sm font-semibold uppercase tracking-wider text-accent">
+        {project.category}
+      </p>
+      <h1 class="mt-3 text-4xl font-bold">{project.title}</h1>
+      <p class="mt-5 text-xl leading-relaxed text-base-content/75">{project.summary}</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        {project.links.map((link, i) => (
+          <a class:list={['btn', i === 0 ? 'btn-primary' : 'btn-outline']} href={link.href} target="_blank" rel="noopener noreferrer">
+            {link.label}
+          </a>
+        ))}
+      </div>
+    </header>
+
+    <div class="mt-10">
+      <Connectivity />
+    </div>
+
+    <div class="prose mt-10 max-w-none prose-headings:text-base-content prose-p:text-base-content/80">
+      <h2>{t.use.heading}</h2>
+      <p>{t.use.scenario}</p>
+      <p>{t.use.withoutFilter}</p>
+      <p>{t.use.targets}</p>
+
+      <h2>{t.filter.heading}</h2>
+      <p set:html={inlineMath(t.filter.model)} />
+      <div set:html={barrier} />
+      <p set:html={inlineMath(t.filter.equivalence)} />
+      <p set:html={inlineMath(t.filter.program)} />
+      <div set:html={program} />
+      <p set:html={inlineMath(t.filter.constraints)} />
+
+      <h2>{t.matrix.heading}</h2>
+      <p set:html={inlineMath(t.matrix.scalar)} />
+      <p set:html={inlineMath(t.matrix.matrix)} />
+
+      <h2>{t.browser.heading}</h2>
+      <p set:html={inlineMath(t.browser.solver)} />
+      <ul>
+        {t.browser.details.map((detail) => <li set:html={inlineMath(detail)} />)}
+      </ul>
+
+      <h2>{t.paper.heading}</h2>
+      <p>{t.paper.experiment}</p>
+      <p>{t.paper.authors}</p>
+    </div>
+  </article>
+</Layout>
