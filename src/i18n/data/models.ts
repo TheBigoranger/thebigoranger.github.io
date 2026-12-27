@@ -7,6 +7,21 @@ const modelTexts: Record<string, Pick<ModelMeta, "description">> = {
   snowboard_vise: {
     description: "夹在桌边的支架，让单板滑雪板侧立固定，方便修刃和打蜡。一套需要两个，所以要打印两份。每个支架需要一颗 M8 热熔螺母和一颗 M8 螺丝，需自行购买。尺寸为 218 x 200 x 18 mm，板槽宽 11 mm，夹口最大 70 mm。",
   },
+  PuzzleFrame_Assembly: {
+    description: "放在桌面上的相框，可以装照片或小幅拼图，不用螺丝和胶水。背板压在画的后面，两根滑锁横穿背板，在前框另一侧弹开卡住，两只底脚从下方推入，让相框后仰 12 度。这个尺寸适合 87 x 109.8 mm、厚度不超过 2.9 mm 的画。SolidWorks 模型是参数化的，相框尺寸由 W、H、T（画的宽、高、厚）决定。设计过程中用了 AI 辅助。",
+  },
+  PuzzleFrame_Bezel: {
+    description: "相框的前框。画面朝下放在框内，窗口为 82.4 x 105.2 mm。尺寸为 108 x 130.8 x 16.2 mm。打印时正面朝下，文件已经按这个方向摆好，不需要支撑。",
+  },
+  PuzzleFrame_Back: {
+    description: "相框的背板，放在画的后面，由两根滑锁固定。尺寸为 87.6 x 110.4 x 2.6 mm。",
+  },
+  PuzzleFrame_Key: {
+    description: "固定相框背板的滑锁，需要打印两根。它从前框一侧的槽口穿到另一侧，两条弹臂穿出后张开卡住。捏住弹臂就能抽出来。尺寸为 107 x 14.6 x 4.4 mm。弹臂需要弯曲，请平放打印，填充率设为 100%。",
+  },
+  PuzzleFrame_Foot: {
+    description: "相框的底脚，需要打印两只。短的一端朝前，从下方推入前框底部的槽里，让相框后仰 12 度。尺寸为 68 x 30.4 x 14 mm。打印时侧放，文件已经按这个方向摆好。",
+  },
   TM_Assembly: {
     description: "桌游《殖民火星》（Terraforming Mars）的玩家面板收纳架，由两块半底板和一块前面板组成，组装后尺寸为 224 x 164 x 5.5 mm。它改编自 Sean Parsons 的设计。我把底板拆成了两半，这样用 220 x 220 mm 的打印床也能打印。点击“爆炸图”可以把零件分开查看。",
   },
@@ -21,6 +36,7 @@ const modelTexts: Record<string, Pick<ModelMeta, "description">> = {
 const tags = {
   Sports: "运动",
   "Board Game": "桌游",
+  Home: "家居",
   Others: "其他",
 };
 

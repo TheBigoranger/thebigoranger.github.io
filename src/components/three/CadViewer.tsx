@@ -28,8 +28,9 @@ const COLORS = ["#8fa3b8", "#d9964a"];
 /** lock-open-solid and lock-closed-solid of heroicons: astro-icon does not work in React. */
 const LOCK_OPEN = "M18 1.5c2.9 0 5.25 2.35 5.25 5.25v3.75a.75.75 0 0 1-1.5 0V6.75a3.75 3.75 0 1 0-7.5 0v3a3 3 0 0 1 3 3v6.75a3 3 0 0 1-3 3H3.75a3 3 0 0 1-3-3v-6.75a3 3 0 0 1 3-3h9v-3c0-2.9 2.35-5.25 5.25-5.25";
 const LOCK_CLOSED = "M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25m3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3z";
-const EXPLODE_MS = 1200;
-const ASSEMBLE_MS = 2400;
+/** For each step of an assembly. */
+const EXPLODE_MS = 600;
+const ASSEMBLE_MS = 1200;
 /** How long the parts stay apart before they are put together. */
 const HOLD_MS = 600;
 
@@ -42,11 +43,13 @@ const siteTheme = (): Theme =>
 
 const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** From 0 to 1 with a soft start and stop in each half, in which other parts move. */
-const ease = (x: number) => {
-  const half = x < 0.5 ? 0 : 0.5;
-  const y = 2 * (x - half);
-  return half + (y * y * (3 - 2 * y)) / 2;
+const countSteps = (parts: ModelPart[]) => 1 + Math.max(...parts.map(({ step = 0 }) => step));
+
+/** From 0 to 1 with a soft start and stop in each step, in which other parts move. */
+const ease = (x: number, steps: number) => {
+  const done = Math.min(Math.floor(x * steps), steps - 1);
+  const y = x * steps - done;
+  return (done + y * y * (3 - 2 * y)) / steps;
 };
 
 async function loadShapes(parts: ModelPart[]): Promise<Shapes> {
@@ -88,6 +91,7 @@ type Props = { name: string; parts: ModelPart[]; height: number; locale: Locale 
 
 export default function CadViewer({ name, parts, height, locale }: Props) {
   const t = models[locale].viewer;
+  const steps = countSteps(parts);
   const hostRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -108,18 +112,21 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
     setLocked(on);
   };
 
-  /** Take the parts apart in two steps, the one on top first. They stay where they are until `slide`. */
+  /** Take the parts apart, the last step first. They stay where they are until `slide`. */
   const addTracks = (viewer: Viewer) => {
+    const times = Array.from({ length: steps + 1 }, (_, i) => i / steps);
     parts.forEach((part, i) => {
-      if (!part.explode) return;
-      const halfway = i === parts.length - 1 ? part.explode : [0, 0, 0];
-      viewer.addPositionTrack(partId(part, i), [0, 0.5, 1], [[0, 0, 0], halfway, part.explode]);
+      const { explode, step } = part;
+      if (!explode || step === undefined) return;
+      const places = times.map((_, passed) => (passed + step >= steps ? explode : [0, 0, 0]));
+      viewer.addPositionTrack(partId(part, i), times, places);
     });
     viewer.initAnimation(1, 1, "E", false);
   };
 
   /** Move the parts from where they are to 0 (assembled) or 1 (exploded). */
-  const slide = (viewer: Viewer, end: 0 | 1, duration: number, hold = 0) => {
+  const slide = (viewer: Viewer, end: 0 | 1, stepDuration: number, hold = 0) => {
+    const duration = steps * stepDuration;
     const state = slideRef.current;
     state.stop();
     const from = state.at;
@@ -133,7 +140,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
         return;
       }
       viewer.idPicker?.setDirty(); // or a hover still finds the parts where they were
-      viewer.setRelativeTime(ease(state.at));
+      viewer.setRelativeTime(ease(state.at, steps));
       if (state.at !== end) frame = requestAnimationFrame(step);
     };
     let frame = requestAnimationFrame(step);
@@ -194,10 +201,10 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
         });
         // The library draws lines nearer and faces farther than they are. On thin parts
         // that shows the lines of a part through the one on top, so give up half of it:
-        // the nearer lines of the parts below, and the farther faces of the last part.
+        // the nearer lines of the parts below, and the farther faces of the last step.
         if (parts.length > 1) {
           parts.forEach((part, i) => {
-            const onTop = i === parts.length - 1;
+            const onTop = part.step === steps - 1;
             viewer.rendered.nestedGroup.groups[partId(part, i)].traverse((child) => {
               const material = (child as Mesh).material as Material | undefined;
               if (material && material.polygonOffsetFactor > 0 === onTop) material.polygonOffset = false;

@@ -66,7 +66,7 @@ function ModelEntry({ locale, model, selected, onSelect }: EntryProps) {
         {entry}
       </div>
       {open && (
-        <div className="ml-1 mt-1 grid gap-1 border-l border-base-content/20 pl-6">
+        <div className="ml-1 mt-1 grid gap-1 border-l border-base-content/20 pl-3">
           {model.children.map((child) => (
             <ModelEntry key={child.name} locale={locale} model={child} selected={selected} onSelect={onSelect} />
           ))}

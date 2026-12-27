@@ -63,6 +63,10 @@ for (const [name, size] of [
   ["snowboard_vise", [218.0487, 200, 18]],
   ["TM_FrontPlate", [220, 160, 3]],
   ["TM_BasePlate_half", [224, 85.5, 5.5]],
+  ["PuzzleFrame_Bezel", [108, 130.8, 16.2]],
+  ["PuzzleFrame_Back", [87.64, 110.44, 2.6]],
+  ["PuzzleFrame_Key", [107, 14.6, 4.4]],
+  ["PuzzleFrame_Foot", [68, 30.4193, 14]],
 ]) {
   test(`${name}.STL keeps its size and volume and is centred on 0,0,0`, async () => {
     const [positions] = placeTriangles([{ triangles: await readStl(`${name}.STL`) }]);
@@ -96,4 +100,42 @@ test("the assembled organizer has its real size, with each part in its place", a
   // The front plate keeps its own orientation, in the middle of the base and 0.25 mm above centre.
   const [alone] = placeTriangles([{ triangles: await readStl("TM_FrontPlate.STL") }]);
   assert.ok(front.every((value, i) => Math.abs(value - alone[i] - (i % 3 === 2 ? 0.25 : 0)) < 0.01));
+});
+
+/** Smallest and largest coordinate of a part on each axis. */
+const box = (part) => [0, 1, 2].map((axis) => {
+  const values = [...part.filter((_, i) => i % 3 === axis)];
+  return [values.reduce((a, b) => Math.min(a, b)), values.reduce((a, b) => Math.max(a, b))];
+});
+
+test("the assembled photo frame has each part in its place", async () => {
+  const { parts } = modelsMetaByBaseName.PuzzleFrame_Assembly;
+  const placed = placeTriangles(
+    await Promise.all(parts.map(async (part) => ({ ...part, triangles: await readStl(part.file) }))),
+  );
+  const [bezel, back, upperKey, lowerKey, ...feet] = placed.map(box);
+  const near = (value, expected) => assert.ok(Math.abs(value - expected) < 0.01, `${value}, not ${expected}`);
+  const [front, rear] = [bezel[2][1], bezel[2][0]];
+  near(front - rear, 16.2);
+
+  // From the front: 2.6 mm of bezel and 2.9 mm of picture, the back panel, 0.3 mm of play, the keys.
+  near(front - back[2][1], 5.5);
+  for (const key of [upperKey, lowerKey]) {
+    near(back[2][0] - key[2][1], 0.3);
+    assert.ok(key[2][0] > rear);
+  }
+  // The back panel and the keys are centred, and the keys are a quarter of the picture from the middle.
+  const middle = (part, axis) => (part[axis][0] + part[axis][1]) / 2;
+  near(middle(back, 0), middle(bezel, 0));
+  near(middle(back, 1), middle(bezel, 1));
+  near(middle(upperKey, 1) - middle(bezel, 1), 109.8 / 4);
+  near(middle(bezel, 1) - middle(lowerKey, 1), 109.8 / 4);
+  // Exploded, the keys are out of the bezel, or the back panel would pass through them.
+  assert.ok(upperKey[0][0] + parts[2].explode[0] > bezel[0][1]);
+  // The feet reach past the bezel in front and behind.
+  for (const [i, foot] of feet.entries()) {
+    near(middle(foot, 0) - middle(bezel, 0), (i ? -1 : 1) * 0.28 * 87);
+    near(foot[2][1] - front, 14);
+    near(rear - foot[2][0], 37.8);
+  }
 });
