@@ -19,7 +19,7 @@ const SAME_IN_BOTH = new RegExp(
     "(Irvine )?Hacker Fab", "RoboSub", "Underwater Robotics Project", "UROP", "Calit2 IRT",
     "BlueROV2", "ArduSub", "MAVROS", "ROS( 2( Humble)?)?", "Gazebo( Harmonic)?", "Arduino", "PCB", "EDI Whoopy Wipes", "WhoopyWipes\\.com",
     "GriD-LMIA", "(PD-)?LMI", "LPV", "pdmat", "pdvar", "rhodiff", "pdlmi",
-    "MATLAB", "YALMIP", "Three\\.js", "SolidWorks", "SLDPRT", "Python", "Shell", "LaTeX", "HTML",
+    "MATLAB", "YALMIP", "TypeScript", "Three\\.js", "SolidWorks", "SLDPRT", "Python", "Shell", "LaTeX", "HTML",
     "(TM_Assembly|TM_FrontPlate|TM_BasePlate_half|snowboard_vise)(\\.STL)?", "mm",
   ].map((name) => `\\b${name}\\b`).join("|"),
   "g",

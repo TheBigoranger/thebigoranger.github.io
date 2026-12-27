@@ -54,7 +54,7 @@ const [height2, height3] = labelHeights(now)
 
   <div class="chart" role="img" aria-label={t.chart}>
     <div class="plot">
-      <span class="tick" style={{ top: chartHeight(CHART_TOP) }}>{CHART_TOP}</span>
+      <span class="tick" style={{ top: chartHeight(CHART_TOP) }}>≥ {CHART_TOP}</span>
       <span class="tick" style={{ top: chartHeight(EPS) }}>ε = {EPS}</span>
       <span class="tick" style={{ top: chartHeight(0) }}>0</span>
       <svg viewBox={CHART_VIEW_BOX} preserveAspectRatio="none">
@@ -80,7 +80,7 @@ const [height2, height3] = labelHeights(now)
         data-split-label={t.split}
       >{isConnected(now) ? t.connected : t.split}</strong>
     </p>
-    <p class="controls" data-live-only hidden>
+    <p class="controls invisible" data-live-only>
       <label class="label text-base-content">
         <input type="checkbox" class="toggle toggle-sm" checked data-filter />
         {t.filter}
@@ -88,7 +88,7 @@ const [height2, height3] = labelHeights(now)
       <button type="button" class="btn btn-sm btn-ghost" data-run data-pause-label={t.pause} data-run-label={t.run}>{t.pause}</button>
       <button type="button" class="btn btn-sm btn-ghost" data-reset>{t.reset}</button>
     </p>
-    <p class="invite" data-live-only hidden>{t.invite}</p>
+    <p class="invite invisible" data-live-only>{t.invite}</p>
   </figcaption>
 </figure>
 
@@ -216,6 +216,7 @@ const [height2, height3] = labelHeights(now)
   .chart svg {
     display: block;
     height: 7rem;
+    overflow: visible;
     width: 100%;
   }
 
@@ -291,14 +292,6 @@ const [height2, height3] = labelHeights(now)
     gap: 0.25rem 1.5rem;
     justify-content: space-between;
     margin-top: 1rem;
-    /* The controls appear with the script. Their lines are reserved so nothing moves. */
-    min-height: 3.5rem;
-  }
-
-  @media (max-width: 40rem) {
-    figcaption {
-      min-height: 6.75rem;
-    }
   }
 
   .controls {

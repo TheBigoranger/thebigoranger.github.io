@@ -9,7 +9,8 @@
  * Link weights fall to zero at the radio range R:
  *   A_ij = exp((1 - s)^2) - 1 with s = |x_i - x_j|^2 / R^2 for s < 1, otherwise 0
  * The square makes A continuously differentiable at s = 1. The weight and the
- * gains are those of https://github.com/pioong/connectivity_MCBF.
+ * gains are those of https://github.com/pioong/connectivity_MCBF. There,
+ * alpha2 = 1 multiplies h in a condition on h' / 2, which is ALPHA_COLLIDE = 2 here.
  *
  * With the Laplacian L = D - A, the network is connected if and only if its
  * second smallest eigenvalue lambda_2 is positive. The barrier
@@ -24,7 +25,7 @@
  * u = w for the priority agent. Sampling can leave lambda_2 slightly below EPS.
  */
 import type { Vec } from './formation.ts'
-import { symmetricEigenvalues, type Matrix } from './matrix.ts'
+import { dot, symmetricEigenvalues, type Matrix } from './matrix.ts'
 import { nearestPoint } from './sdp.ts'
 
 export type Connectivity = {
@@ -56,8 +57,8 @@ const ALPHA_COLLIDE = 2
 const SPEED_CAP = 1.5
 /** Change of a command that counts as noticeable, m/s */
 const NOTICEABLE = 0.02
-/** Half width and half height of the area where targets can be placed, m */
-export const STAGE: Vec = [1.7, 1.2]
+/** Half width and half height of the area where targets can be placed, m. Agents that make way stay in the picture. */
+export const STAGE: Vec = [1.5, 1]
 
 export const N = 5
 const D = Math.SQRT1_2
@@ -79,7 +80,6 @@ const PAIRS: Pair[] = HOMES.flatMap((_, i) =>
   }))
 
 const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1]]
-const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1]
 
 /** Reference of UAV 1 in the paper, and its velocity. */
 export function uav1Path(t: number): Vec {

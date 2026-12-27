@@ -715,6 +715,18 @@ test("the connectivity simulation runs, pauses, takes targets, and splits only w
   else await stage.click({ position: corner });
   await expect(uav(4)).toHaveAttribute("aria-pressed", "true");
 
+  // A second finger does not take over a drag, and Enter passes the priority without a new target.
+  await uav(3).hover();
+  await page.mouse.down();
+  await expect(uav(3)).toHaveAttribute("aria-pressed", "true");
+  await uav(2).dispatchEvent("pointerdown", { pointerId: 99, button: 0, bubbles: true });
+  await expect(uav(3)).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.up();
+  const unchanged = await target(2);
+  await uav(2).press("Enter");
+  await expect(uav(2)).toHaveAttribute("aria-pressed", "true");
+  expect(await target(2)).toBe(unchanged);
+
   await filter.click();
   await expect(uav(1)).toHaveAttribute("aria-pressed", "true");
   await expect(status).toHaveText("Network split");

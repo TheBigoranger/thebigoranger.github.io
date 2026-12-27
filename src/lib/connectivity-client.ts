@@ -38,8 +38,8 @@ export function startConnectivity(root: HTMLElement): () => void {
   let sim = createConnectivity(filterToggle.checked)
   let history = run(sim, STILL_TIME)
   let steps = 0
-  /** The agent whose target the visitor is dragging */
-  let held: number | null = null
+  /** The agent whose target the visitor is dragging, and the pointer that drags it */
+  let held: { agent: number; pointer: number } | null = null
   /** A touch beside the agents may be the start of a scroll, so it counts only when it ends as a click. */
   let touchedBackground = false
 
@@ -53,7 +53,7 @@ export function startConnectivity(root: HTMLElement): () => void {
       body.setAttribute('aria-pressed', String(sim.priority === i))
       body.classList.toggle('priority', sim.priority === i)
       body.classList.toggle('filtered', sim.filtered[i])
-      body.classList.toggle('held', held === i)
+      body.classList.toggle('held', held?.agent === i)
       targetEls[i].setAttribute('transform', translate(sim.targets[i]))
       tetherEls[i].setAttribute('d', tetherOf(sim, i))
     })
@@ -112,6 +112,7 @@ export function startConnectivity(root: HTMLElement): () => void {
 
   /** The scenario of the paper from its start, or at the time of the first frame while paused. */
   function restart() {
+    held = null
     sim = createConnectivity(filterToggle.checked)
     history = [sampleOf(sim)]
     if (playback.playing) draw()
@@ -119,19 +120,20 @@ export function startConnectivity(root: HTMLElement): () => void {
   }
 
   stage.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || held) return
     const body = (event.target as Element).closest<SVGGElement>('[data-body]')
     touchedBackground = !body && event.pointerType === 'touch'
     if (touchedBackground) return
     const target = toModel(stage, event)
-    held = body ? bodies.indexOf(body) : nearest(target)
+    held = { agent: body ? bodies.indexOf(body) : nearest(target), pointer: event.pointerId }
     stage.setPointerCapture(event.pointerId)
-    place(held, target)
+    place(held.agent, target)
   }, { signal })
   stage.addEventListener('pointermove', (event) => {
-    if (held !== null && stage.hasPointerCapture(event.pointerId)) place(held, toModel(stage, event))
+    if (held?.pointer === event.pointerId) place(held.agent, toModel(stage, event))
   }, { signal })
-  stage.addEventListener('lostpointercapture', () => {
+  stage.addEventListener('lostpointercapture', (event) => {
+    if (held?.pointer !== event.pointerId) return
     held = null
     if (!playback.playing) answer(ANSWER_SECONDS)
   }, { signal })
@@ -146,7 +148,7 @@ export function startConnectivity(root: HTMLElement): () => void {
     body.setAttribute('tabindex', '0')
     body.setAttribute('role', 'button')
     body.addEventListener('keydown', (event) => {
-      const move = arrowMove(event.key, KEY_STEP)
+      const move = event.key === 'Enter' || event.key === ' ' ? [0, 0] : arrowMove(event.key, KEY_STEP)
       if (!move) return
       event.preventDefault()
       const from = sim.targets[i]
@@ -155,12 +157,16 @@ export function startConnectivity(root: HTMLElement): () => void {
     body.addEventListener('keyup', (event) => {
       if (!playback.playing && event.key.startsWith('Arrow')) answer(ANSWER_SECONDS)
     }, { signal })
+    // Screen readers click without a pointer.
+    body.addEventListener('click', (event) => {
+      if (event.detail === 0) place(i, sim.targets[i])
+    }, { signal })
   })
 
   one<HTMLButtonElement>('[data-reset]').addEventListener('click', restart, { signal })
   filterToggle.addEventListener('change', restart, { signal })
 
-  for (const el of all<HTMLElement>('[data-live-only]')) el.hidden = false
+  for (const el of all<HTMLElement>('[data-live-only]')) el.classList.remove('invisible')
 
   const playback = startPlayback({ root, button: one<HTMLButtonElement>('[data-run]'), dt: DT, signal, advance })
   draw()

@@ -57,7 +57,7 @@ Site URL used for sitemap / canonical: `template.website_url` in `src/settings.t
 - **Icons:** `<Icon name="heroicons:…" />` from `astro-icon`. No inline SVG.
 - **Publications:** `src/lib/publications.ts` is the only reader of `Mypaper.bib`; `PublicationsList.astro` is the only list markup.
 - **Dates:** parse and sort CV periods with `src/lib/dates.ts`, format blog dates with `src/lib/blog.ts`.
-- **Interactive parts:** React components with props. No HTML built from strings.
+- **Interactive parts:** React components with props. No HTML built from strings. The two simulations are Astro components with a script instead: the build draws the first frame, and `src/lib/simulation-stage.ts` holds what they share.
 - **Before adding a helper or component:** look for one in daisyUI, an installed package, or `src/lib`. Delete code that nothing imports.
 
 ## Languages
