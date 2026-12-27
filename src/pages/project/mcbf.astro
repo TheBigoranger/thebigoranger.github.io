@@ -50,33 +50,16 @@ const program = display(String.raw`\begin{aligned}
       <Connectivity />
     </div>
 
-    <div class="prose mt-10 max-w-none prose-headings:text-base-content prose-p:text-base-content/80">
-      <h2>{t.use.heading}</h2>
-      <p>{t.use.scenario}</p>
-      <p>{t.use.withoutFilter}</p>
-      <p>{t.use.targets}</p>
-
-      <h2>{t.filter.heading}</h2>
-      <p set:html={inlineMath(t.filter.model)} />
+    <div class="prose mt-10 max-w-none prose-p:text-base-content/80">
+      <p>{t.text.intro}</p>
+      <p set:html={inlineMath(t.text.eigenvalue)} />
+      <p>{t.text.matrix}</p>
       <div set:html={barrier} />
-      <p set:html={inlineMath(t.filter.equivalence)} />
-      <p set:html={inlineMath(t.filter.program)} />
+      <p set:html={inlineMath(t.text.equivalence)} />
       <div set:html={program} />
-      <p set:html={inlineMath(t.filter.constraints)} />
-
-      <h2>{t.matrix.heading}</h2>
-      <p set:html={inlineMath(t.matrix.scalar)} />
-      <p set:html={inlineMath(t.matrix.matrix)} />
-
-      <h2>{t.browser.heading}</h2>
-      <p set:html={inlineMath(t.browser.solver)} />
-      <ul>
-        {t.browser.details.map((detail) => <li set:html={inlineMath(detail)} />)}
-      </ul>
-
-      <h2>{t.paper.heading}</h2>
-      <p>{t.paper.experiment}</p>
-      <p>{t.paper.authors}</p>
+      <p set:html={inlineMath(t.text.program)} />
+      <p set:html={inlineMath(t.text.solver)} />
+      <p>{t.text.authors}</p>
     </div>
   </article>
 </Layout>

@@ -72,9 +72,9 @@ export const projects: ProjectRecord[] = [
     title: 'Matrix Control Barrier Functions',
     category: 'Safe control',
     summary:
-      'Safety filters for constraints written as matrix inequalities. A live simulation shows an example from the paper: five UAVs keep their communication network connected.',
+      'Control barrier functions for safety constraints written as matrix inequalities, used here to keep a network of five UAVs connected.',
     description:
-      'The filter solves a small semidefinite program in the browser, 60 times per second. The paper also reports a flight of the same scenario with five Crazyflie UAVs.',
+      'Drag a UAV in the simulation, and the browser solves a semidefinite program 60 times per second to keep the others connected to it.',
     tags: ['Control barrier functions', 'Semidefinite programming', 'Multi-agent systems', 'TypeScript'],
     href: '/project/mcbf',
     links: [
