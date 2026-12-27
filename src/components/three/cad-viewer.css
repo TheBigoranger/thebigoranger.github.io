@@ -16,6 +16,11 @@
   left: 0;
 }
 
+/* The library writes only the number of the scale. */
+.cad-viewer .tcv_tick_size_value::after {
+  content: " mm";
+}
+
 .cad-viewer .tcv_filter_menu {
   top: 8px;
   right: 12px;

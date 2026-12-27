@@ -25,6 +25,9 @@ type Motion = "playing" | "exploded" | "assembled";
 const VIEWS = ["iso", "front", "top", "right"] as const;
 /** One for each file of an assembly, repeated if there are more files. */
 const COLORS = ["#8fa3b8", "#d9964a"];
+/** lock-open-solid and lock-closed-solid of heroicons: astro-icon does not work in React. */
+const LOCK_OPEN = "M18 1.5c2.9 0 5.25 2.35 5.25 5.25v3.75a.75.75 0 0 1-1.5 0V6.75a3.75 3.75 0 1 0-7.5 0v3a3 3 0 0 1 3 3v6.75a3 3 0 0 1-3 3H3.75a3 3 0 0 1-3-3v-6.75a3 3 0 0 1 3-3h9v-3c0-2.9 2.35-5.25 5.25-5.25";
+const LOCK_CLOSED = "M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25m3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3z";
 const EXPLODE_MS = 1200;
 const ASSEMBLE_MS = 2400;
 /** How long the parts stay apart before they are put together. */
@@ -91,18 +94,18 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
   const viewerRef = useRef<{ viewer: Viewer; display: Display } | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [transparent, setTransparent] = useState(false);
-  const [pan, setPan] = useState(false);
+  const [locked, setLocked] = useState(true);
   const [motion, setMotion] = useState<Motion>("assembled");
   /** Where the parts are, from 0 (assembled) to 1 (exploded), and how to stop what moves them. */
   const slideRef = useRef({ at: 0, stop: () => {} });
   const [section, setSection] = useState<{ axis: SectionAxis; value: number; limit: number } | null>(null);
 
-  /** Let the model be moved, or put 0,0,0 back in the middle and keep it there. */
-  const switchPan = (viewer: Viewer, on: boolean) => {
-    viewer.setPanSpeed(on ? 1 : 0);
-    viewer.controls.setZoomToCursor(on); // it moves 0,0,0 too
-    if (!on) viewer.setCameraTarget([0, 0, 0]);
-    setPan(on);
+  /** Put 0,0,0 back in the middle and keep it there, or let the model be moved. */
+  const lockOrigin = (viewer: Viewer, on: boolean) => {
+    viewer.setPanSpeed(on ? 0 : 1);
+    viewer.controls.setZoomToCursor(!on); // it moves 0,0,0 too
+    if (on) viewer.setCameraTarget([0, 0, 0]);
+    setLocked(on);
   };
 
   /** Take the parts apart in two steps, the one on top first. They stay where they are until `slide`. */
@@ -145,7 +148,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
     setStatus("loading");
     setTool(null);
     setTransparent(false);
-    setPan(false);
+    setLocked(true);
     setMotion("assembled");
     setSection(null);
 
@@ -163,6 +166,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
           glass: true,
           theme: siteTheme(),
           locale: HTML_LANG[locale],
+          labels: t.labels,
           tools: true,
           pinning: false,
           measureTools: true,
@@ -204,7 +208,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
         // Always turn around 0,0,0, also after the view was panned.
         const origin = viewer.controls.getTarget().clone().set(0, 0, 0);
         viewer.controls.setCursorPivot(true, () => origin);
-        switchPan(viewer, false);
+        lockOrigin(viewer, true);
         // The library centers the view on a part that is double-clicked with Shift.
         container.addEventListener("dblclick", (event) => {
           if (event.shiftKey && viewer.getPanSpeed() === 0) event.stopPropagation();
@@ -349,7 +353,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
     current.viewer.setExplode(false);
     current.viewer.setTransparent(false);
     setTransparent(false);
-    switchPan(current.viewer, false);
+    lockOrigin(current.viewer, true);
     current.viewer.reset();
   };
 
@@ -380,14 +384,6 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
           },
           transparent,
         )}
-        {button(
-          t.pan,
-          () => {
-            const viewer = viewerRef.current?.viewer;
-            if (viewer) switchPan(viewer, !pan);
-          },
-          pan,
-        )}
         {parts.length > 1 && button(t.explode, () => move("exploded"), motion === "exploded")}
         {parts.length > 1 && button(t.replay, () => move("playing"), undefined, "btn-accent")}
         <div className="flex gap-2 sm:ml-auto">
@@ -417,9 +413,30 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
           <span className="w-20 text-right tabular-nums">{section.value.toFixed(1)} mm</span>
         </div>
       )}
-      <p className="px-3 pb-2 text-xs opacity-70" aria-live="polite">
-        {tool ? t.toolHints[tool] : t.hint[pan ? "pan" : "locked"]}
-      </p>
+      <div className="flex items-start gap-3 px-3 pb-2 text-xs">
+        <p className="min-w-0 flex-1 py-1 opacity-70" aria-live="polite">
+          {tool ? t.toolHints[tool] : t.hint[locked ? "locked" : "unlocked"]}
+        </p>
+        <label className="flex cursor-pointer items-center gap-2 has-disabled:pointer-events-none has-disabled:opacity-30">
+          {t.lockOrigin}
+          <span className="toggle text-base-content">
+            <input
+              type="checkbox"
+              checked={locked}
+              disabled={status !== "ready"}
+              onChange={(event) => {
+                const viewer = viewerRef.current?.viewer;
+                if (viewer) lockOrigin(viewer, event.target.checked);
+              }}
+            />
+            {[LOCK_OPEN, LOCK_CLOSED].map((path) => (
+              <svg key={path} viewBox="0 0 24 24" className="pointer-events-none" aria-hidden="true">
+                <path fill="currentColor" fillRule="evenodd" d={path} />
+              </svg>
+            ))}
+          </span>
+        </label>
+      </div>
       <div
         ref={hostRef}
         className="cad-viewer min-h-0 flex-1"

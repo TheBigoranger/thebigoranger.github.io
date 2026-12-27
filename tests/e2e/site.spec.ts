@@ -109,19 +109,29 @@ test("the CAD viewer reports the size of a picked face and recovers from a faile
   await page.getByRole("button", { name: "Properties", exact: true }).click();
   await page.getByRole("button", { name: "Front", exact: true }).click();
   await viewer.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  // An edge or a corner has no area.
+  await viewer.locator(".tcv_filter_menu").getByText("All", { exact: true }).first().click();
+  await viewer.locator(".tcv_filter_menu").getByText("Face", { exact: true }).click();
   const box = (await viewer.boundingBox())!;
   const panel = page.getByText("Properties (mesh based)");
+  const area = viewer.getByText("area (mm²)", { exact: true });
   // The part has many cut-outs, so go down one of its solid ribs.
   await expect(async () => {
-    for (const y of [0.42, 0.44, 0.46, 0.48, 0.5]) {
+    for (const y of [0.4, 0.42, 0.44, 0.46, 0.48, 0.5]) {
       const [px, py] = [box.x + box.width * 0.3, box.y + box.height * y];
       if (isMobile) await page.touchscreen.tap(px, py);
       else await page.mouse.click(px, py);
       await page.waitForTimeout(300);
-      if (await panel.isVisible()) return;
+      if (await area.isVisible()) {
+        await expect(viewer.locator(".tcv_status_line")).toHaveText(/^Point: .* mm \(/, { timeout: 1000 });
+        return;
+      }
     }
-    throw new Error("Nothing was picked");
+    throw new Error("No face was picked");
   }).toPass({ timeout: 20_000 });
+  await expect(panel).toBeVisible();
+  expect(await viewer.locator(".tcv_tick_size_value").evaluate((element) =>
+    getComputedStyle(element, "::after").content)).toBe('" mm"');
 
   await page.route("**/TM_FrontPlate.STL", (route) => route.abort());
   await page.getByRole("button", { name: "TM_FrontPlate.STL" }).click();
@@ -191,7 +201,11 @@ test("selecting a model shows its details and downloads", async ({ page }) => {
 });
 
 /** Picture of the canvas, and whether the canvas still looks like an earlier one. */
-const picture = async (canvas: Locator) => (await canvas.screenshot()).toString("base64");
+const picture = async (canvas: Locator) => {
+  // Always at one place in the window: on a phone the pixel rows are rounded by where the page is.
+  await canvas.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  return (await canvas.screenshot()).toString("base64");
+};
 const looksLike = async (canvas: Locator, earlier: string) =>
   // Some antialiased pixels differ by a few levels between two drawings of the same view.
   canvas.page().evaluate(async (images) => {
@@ -225,7 +239,7 @@ test("the assembly explodes, goes back together, and offers each part file", asy
     await expect.poll(looksAssembled).toBe(false);
     await button(next).click();
     await expect(explode).toHaveAttribute("aria-pressed", "false");
-    // On a phone, the shorter hint of a tool changes the size of the canvas.
+    // On a phone, the hint of a tool changes the size of the canvas.
     if (!isMobile || next === "Explode" || next === "Reset") await expect.poll(looksAssembled).toBe(true);
   }
 
@@ -280,7 +294,7 @@ test("the assembly opens exploded and puts itself together, again with Replay", 
     await button(tool).click();
     await expect(viewer).toHaveAttribute("data-motion", "assembled", { timeout: 1000 });
     await expect(button(tool)).toHaveAttribute("aria-pressed", "true");
-    // On a phone, the shorter hint of a tool changes the size of the canvas; the slider of Section always does.
+    // On a phone, the hint of a tool changes the size of the canvas; the slider of Section always does.
     if (!isMobile && tool !== "Section") await expect.poll(() => looksLike(canvas, assembled)).toBe(true);
     await button("Reset").click();
     await expect.poll(() => looksLike(canvas, assembled)).toBe(true);
@@ -328,6 +342,7 @@ test.describe("panning", () => {
     ` });
     const canvas = viewer.locator("canvas").first();
     const button = (name: string) => page.getByRole("toolbar").getByRole("button", { name, exact: true });
+    const lock = page.getByRole("checkbox", { name: "Lock origin", exact: true });
     /** A point on the page from its place on the canvas, 0 to 1. */
     const at = async ([x, y]: Point): Promise<Point> => {
       const box = (await canvas.boundingBox())!;
@@ -379,12 +394,12 @@ test.describe("panning", () => {
     };
     const slideFingers = () => fingers([[0.3, 0.4], [0.6, 0.4]], [[0.4, 0.55], [0.7, 0.55]]);
     await center();
-    return { button, at, center, view, shows, drag, wheel, fingers, slideFingers };
+    return { button, lock, at, center, view, shows, drag, wheel, fingers, slideFingers };
   };
 
-  test("0,0,0 stays in place until Pan is on", async ({ page }) => {
-    const { button, at, view, shows, drag, wheel } = await open(page);
-    await expect(button("Pan")).toHaveAttribute("aria-pressed", "false");
+  test("0,0,0 stays in place until Lock origin is off", async ({ page }) => {
+    const { button, lock, at, view, shows, drag, wheel } = await open(page);
+    await expect(lock).toBeChecked();
     const first = await view();
 
     await drag("right");
@@ -412,56 +427,55 @@ test.describe("panning", () => {
     expect(await shows(first), "drag").toBe(false);
   });
 
-  test("Pan moves the model, and turning it off, Reset or another model locks it again", async ({ page }) => {
-    const { button, center, view, shows, drag, wheel } = await open(page);
-    const pan = button("Pan");
+  test("turning Lock origin off lets the model move, and turning it on, Reset or another model locks it again", async ({ page }) => {
+    const { button, lock, center, view, shows, drag, wheel } = await open(page);
     const first = await view();
     await drag("left");
     await wheel([0.5, 0.5]);
     const turned = await view();
 
-    await pan.click();
-    await expect(pan).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("Right-drag, Shift-drag or drag with two fingers to pan.")).toBeVisible();
+    await lock.click();
+    await expect(lock).not.toBeChecked();
+    await expect(page.getByText("Right-drag, Shift-drag or drag with two fingers to move the model.")).toBeVisible();
     const unlocked = await view();
     await drag("right");
     expect(await shows(unlocked), "right-drag").toBe(false);
-    await pan.click();
-    await expect(pan).toHaveAttribute("aria-pressed", "false");
+    await lock.click();
+    await expect(lock).toBeChecked();
     await expect(page.getByText("Drag to rotate around 0,0,0. Scroll to zoom.", { exact: true })).toBeVisible();
-    expect(await shows(turned), "off").toBe(true);
+    expect(await shows(turned), "on again").toBe(true);
     await drag("right");
-    expect(await shows(turned), "right-drag after off").toBe(true);
+    expect(await shows(turned), "right-drag after on again").toBe(true);
 
-    await pan.click();
+    await lock.click();
     await drag("left", "Shift");
     await button("Reset").click();
-    await expect(pan).toHaveAttribute("aria-pressed", "false");
+    await expect(lock).toBeChecked();
     expect(await shows(first), "Reset").toBe(true);
     await drag("right");
     expect(await shows(first), "right-drag after Reset").toBe(true);
 
-    await pan.click();
+    await lock.click();
     await page.getByRole("button", { name: "snowboard_vise.STL" }).click();
     await expect(button("Explode")).toHaveCount(0);
     await expect(page.locator(".cad-viewer[data-status=ready]")).toBeVisible();
-    await expect(pan).toHaveAttribute("aria-pressed", "false");
+    await expect(lock).toBeChecked();
     await center();
     const other = await view();
     await drag("right");
     expect(await shows(other), "right-drag on another model").toBe(true);
   });
 
-  test("a drag made while locked does not move the model after Pan is on", async ({ page, isMobile }) => {
-    const { button, view, shows, drag, wheel, slideFingers } = await open(page);
+  test("a drag made while locked does not move the model after Lock origin is off", async ({ page, isMobile }) => {
+    const { button, lock, view, shows, drag, wheel, slideFingers } = await open(page);
     for (const next of [() => wheel([0.5, 0.5]), () => drag("left")]) {
-      await button("Pan").click();
+      await lock.click();
       await next();
       const expected = await view();
       for (const locked of isMobile ? [() => drag("right"), slideFingers] : [() => drag("right")]) {
         await button("Reset").click();
         await locked();
-        await button("Pan").click();
+        await lock.click();
         await next();
         expect(await shows(expected)).toBe(true);
       }
@@ -469,9 +483,9 @@ test.describe("panning", () => {
     }
   });
 
-  test("two fingers zoom, and pan only when Pan is on", async ({ page, isMobile }) => {
+  test("two fingers zoom, and move the model only when Lock origin is off", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Needs a touch screen");
-    const { button, view, shows, fingers, slideFingers } = await open(page);
+    const { button, lock, view, shows, fingers, slideFingers } = await open(page);
     const first = await view();
     await slideFingers();
     expect(await shows(first), "slide").toBe(true);
@@ -484,10 +498,10 @@ test.describe("panning", () => {
     expect(await shows(zoomed), "pinch away from the middle").toBe(true);
 
     await button("Reset").click();
-    await button("Pan").click();
+    await lock.click();
     const unlocked = await view();
     await slideFingers();
-    expect(await shows(unlocked), "slide with Pan").toBe(false);
+    expect(await shows(unlocked), "slide with Lock origin off").toBe(false);
   });
 });
 

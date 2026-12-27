@@ -31,14 +31,16 @@ test("a selected model has a Chinese toolbar, details and measurement panel", as
   await expect(viewer).toBeVisible();
 
   await expect(page.getByRole("toolbar", { name: "3D 查看器工具" }).getByRole("button")).toHaveText([
-    "测量", "属性", "剖切", "透明", "平移", "等轴测", "正视", "俯视", "右视", "重置",
+    "测量", "属性", "剖切", "透明", "等轴测", "正视", "俯视", "右视", "重置",
   ]);
   await expect(page.getByText("拖动可绕 0,0,0 旋转，滚动滚轮可缩放。", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "平移" }).click();
+  const lock = page.getByRole("checkbox", { name: "固定原点", exact: true });
+  await expect(lock).toBeChecked();
+  await lock.click();
   await expect(
-    page.getByText("拖动可绕 0,0,0 旋转，按住右键或 Shift 键拖动，或用双指拖动可平移，滚动滚轮可缩放。", { exact: true }),
+    page.getByText("拖动可绕 0,0,0 旋转，按住右键或 Shift 键拖动，或用双指拖动可移动模型，滚动滚轮可缩放。", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "平移" }).click();
+  await lock.click();
   await expect(details(page).getByRole("heading", { level: 2 })).toHaveText("Snowboard Vise");
   await expect(details(page).getByRole("heading", { level: 3 })).toHaveText(["说明", "链接"]);
   await expect(details(page).getByRole("link", { name: "下载" })).toHaveAttribute("href", /^\/3Dmodels\/snowboard_vise\.STL$/);
@@ -51,19 +53,27 @@ test("a selected model has a Chinese toolbar, details and measurement panel", as
   await expect(page.getByText("点选面、边或角点，即可查看其尺寸。")).toBeVisible();
   await page.getByRole("button", { name: "正视" }).click();
   await viewer.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  // An edge or a corner has no area.
+  await viewer.locator(".tcv_filter_menu").getByText("全部", { exact: true }).first().click();
+  await viewer.locator(".tcv_filter_menu").getByText("面", { exact: true }).click();
   const box = (await viewer.boundingBox())!;
   const panel = page.getByText("属性(基于网格)");
+  const area = viewer.getByText("面积 (mm²)", { exact: true });
   // The same solid rib as in site.spec.ts.
   await expect(async () => {
-    for (const y of [0.42, 0.44, 0.46, 0.48, 0.5]) {
+    for (const y of [0.4, 0.42, 0.44, 0.46, 0.48, 0.5]) {
       const [px, py] = [box.x + box.width * 0.3, box.y + box.height * y];
       if (isMobile) await page.touchscreen.tap(px, py);
       else await page.mouse.click(px, py);
       await page.waitForTimeout(300);
-      if (await panel.isVisible()) return;
+      if (await area.isVisible()) {
+        await expect(viewer.locator(".tcv_status_line")).toHaveText(/^点: .* mm \(/, { timeout: 1000 });
+        return;
+      }
     }
-    throw new Error("Nothing was picked");
+    throw new Error("No face was picked");
   }).toPass({ timeout: 20_000 });
+  await expect(panel).toBeVisible();
 });
 
 test("a model that fails to load shows a Chinese error and can be retried", async ({ page }) => {
