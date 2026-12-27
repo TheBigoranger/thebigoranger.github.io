@@ -33,15 +33,16 @@ export const mcbf = defineMessages({
     matrix: {
       heading: "Why the barrier is a matrix",
       scalar: "The scalar $\\lambda_2(L(x)) - \\varepsilon$ describes the same safe set. However, where $\\lambda_2 = \\lambda_3$ this eigenvalue is in general not differentiable. A scalar barrier condition on it is then discontinuous, and the control can chatter. The paper shows this chatter in the scenario above. In the chart, $\\lambda_2$ and $\\lambda_3$ are equal at the start and almost equal for more than a second when UAV 1 turns back.",
-      matrix: "The matrix condition contains the derivative of $H$ but no derivative of an eigenvalue. The paper proves that the CBF-SDP filter is continuous when $H$ is a matrix control barrier function.",
+      matrix: "The matrix condition contains the derivative of $H$ but no derivative of an eigenvalue. For a filter with the matrix condition as its only constraint, the paper proves continuity when $H$ is a matrix control barrier function.",
     },
     browser: {
       heading: "In the browser",
-      solver: "The scenario and the constants are those of the paper and its Python code. A log-barrier solver, written in TypeScript for this page, solves the program at every step. On 14 test states its velocities agree with those of the solver Clarabel to $10^{-4}$ m/s. Three details matter if you compare it with the paper:",
+      solver: "The scenario and the constants are those of the paper and its Python code. A log-barrier solver, written in TypeScript for this page, solves the program at every step. On 14 test states its velocities agree with those of the solver Clarabel to $10^{-4}$ m/s. If you compare it with the paper, note four details:",
       details: [
-        "The link weight is $A_{ij} = \\exp\\big((1 - \\|x_i - x_j\\|^2/R^2)^2\\big) - 1$ within range, as in the Python code. The preprint prints it without the outer square. The square makes $A_{ij}$ continuously differentiable at the range $R$.",
+        "The link weight is $A_{ij} = \\exp\\big((1 - \\|x_i - x_j\\|^2/R^2)^2\\big) - 1$ within range, as in the Python code. It is continuously differentiable, also at the range $R$, where it reaches zero.",
+        "$H(x)\\mathbf 1 = 0$ for every $x$, so the matrix condition says nothing in the direction of $\\mathbf 1$. The page imposes it on the orthogonal complement of $\\mathbf 1$, as a $4 \\times 4$ inequality.",
         "Nominal speeds are limited to 1.5\u00a0m/s. The scenario of the paper stays below this limit, so it only affects targets that you set.",
-        "Each velocity is held for 1/60\u00a0s, but the barrier conditions are for continuous time. $\\lambda_2$ can therefore fall slightly below $\\varepsilon$ between two steps. A slack variable with a large penalty keeps the program solvable in that case.",
+        "Each velocity is held for 1/60\u00a0s, but the barrier conditions are for continuous time. $\\lambda_2$ can therefore fall slightly below $\\varepsilon$. A slack variable with a large penalty keeps the program solvable in that case.",
       ],
     },
     paper: {
@@ -81,15 +82,16 @@ export const mcbf = defineMessages({
     matrix: {
       heading: "为什么用矩阵作障碍函数",
       scalar: "标量 $\\lambda_2(L(x)) - \\varepsilon$ 描述的是同一个安全集，但在 $\\lambda_2 = \\lambda_3$ 处，这个特征值一般不可微。对它施加的标量障碍条件因此不连续，控制量可能抖振。论文在上述场景中给出了这种抖振的例子。在曲线图中，$\\lambda_2$ 与 $\\lambda_3$ 起初相等；1 号无人机开始折返时，两者又有一秒多几乎重合。",
-      matrix: "矩阵条件只含 $H$ 的导数，不含特征值的导数。论文证明，当 $H$ 是矩阵控制障碍函数时，CBF-SDP 滤波器是连续的。",
+      matrix: "矩阵条件只含 $H$ 的导数，不含特征值的导数。论文证明，若滤波器只有这一个约束，且 $H$ 是矩阵控制障碍函数，则滤波器是连续的。",
     },
     browser: {
       heading: "浏览器中的实现",
-      solver: "场景和常数与论文及其 Python 代码一致。每一步的半定规划由专为本页用 TypeScript 编写的对数障碍法求解器求解。在 14 个测试状态上，它与求解器 Clarabel 给出的速度相差不超过 $10^{-4}$ 米/秒。若要与论文对照，请注意三处细节：",
+      solver: "场景和常数与论文及其 Python 代码一致。每一步的半定规划由专为本页用 TypeScript 编写的对数障碍法求解器求解。在 14 个测试状态上，它与求解器 Clarabel 给出的速度相差不超过 $10^{-4}$ 米/秒。若要与论文对照，请注意四处细节：",
       details: [
-        "通信范围内的链路权重为 $A_{ij} = \\exp\\big((1 - \\|x_i - x_j\\|^2/R^2)^2\\big) - 1$，与 Python 代码一致。预印本中的公式少了外层的平方。有了这个平方，$A_{ij}$ 在距离 $R$ 处连续可微。",
+        "通信范围内的链路权重为 $A_{ij} = \\exp\\big((1 - \\|x_i - x_j\\|^2/R^2)^2\\big) - 1$，与 Python 代码一致。它处处连续可微，在权重降为零的距离 $R$ 处也不例外。",
+        "对任意 $x$ 都有 $H(x)\\mathbf 1 = 0$，因此矩阵条件在 $\\mathbf 1$ 方向上不起作用。本页只在 $\\mathbf 1$ 的正交补上施加该条件，得到一个 $4 \\times 4$ 的矩阵不等式。",
         "标称速度的大小不超过 1.5 米/秒。论文场景中的速度低于这一限制，所以它只影响你设定的目标点。",
-        "每个速度指令保持 1/60 秒，而障碍条件是针对连续时间的，因此 $\\lambda_2$ 在两步之间可能略低于 $\\varepsilon$。此时，带有大惩罚系数的松弛变量可保证半定规划仍然有解。",
+        "每个速度指令保持 1/60 秒，而障碍条件是针对连续时间的，因此 $\\lambda_2$ 可能略低于 $\\varepsilon$。此时，带有大惩罚系数的松弛变量可保证半定规划仍然有解。",
       ],
     },
     paper: {

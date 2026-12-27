@@ -8,7 +8,7 @@ export const STILL_TIME = 5
 /** Length of the time axis of the chart, in seconds */
 export const CHART_SECONDS = 10
 /** Top of the value axis of the chart. Larger eigenvalues are cut off. */
-export const CHART_TOP = 0.5
+export const CHART_TOP = 0.3
 /** Space below zero, so that the line at zero is drawn with its full width */
 const CHART_FOOT = 0.01
 /** Least distance between the two labels, in units of the value axis */

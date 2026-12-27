@@ -8,8 +8,8 @@
  *
  * Link weights fall to zero at the radio range R:
  *   A_ij = exp((1 - s)^2) - 1 with s = |x_i - x_j|^2 / R^2 for s < 1, otherwise 0
- * The preprint prints exp(1 - s) - 1, which has a kink at s = 1. The square, as
- * in the authors' code, makes A continuously differentiable, as the theory needs.
+ * The square makes A continuously differentiable at s = 1. The weight and the
+ * gains are those of https://github.com/pioong/connectivity_MCBF.
  *
  * With the Laplacian L = D - A, the network is connected if and only if its
  * second smallest eigenvalue lambda_2 is positive. The barrier
