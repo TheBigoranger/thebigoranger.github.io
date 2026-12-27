@@ -33,14 +33,13 @@ export const mcbf = defineMessages({
     matrix: {
       heading: "Why the barrier is a matrix",
       scalar: "The scalar $\\lambda_2(L(x)) - \\varepsilon$ describes the same safe set. However, where $\\lambda_2 = \\lambda_3$ this eigenvalue is in general not differentiable. A scalar barrier condition on it is then discontinuous, and the control can chatter. The paper shows this chatter in the scenario above. In the chart, $\\lambda_2$ and $\\lambda_3$ are equal at the start and almost equal for more than a second when UAV 1 turns back.",
-      matrix: "The matrix condition contains the derivative of $H$ but no derivative of an eigenvalue. The paper proves that a filter with only this constraint is continuous if, at every safe state, some velocity satisfies the condition strictly. Because $H(x)\\mathbf 1 = 0$, strictly here means on the orthogonal complement of $\\mathbf 1$.",
+      matrix: "The matrix condition contains the derivative of $H$ but no derivative of an eigenvalue. The paper gives conditions under which a filter with only this constraint is continuous.",
     },
     browser: {
       heading: "In the browser",
-      solver: "The scenario and the constants are those of the paper and its Python code. A log-barrier solver, written in TypeScript for this page, solves the program at every step. On 14 test states its velocities agree with those of the solver Clarabel to $10^{-4}$ m/s. Four details of the implementation:",
+      solver: "The scenario and the constants are those of the paper and its Python code. A log-barrier solver, written in TypeScript for this page, solves the program at every step. On 14 test states its velocities agree with those of the solver Clarabel to $10^{-4}$ m/s. Three details of the implementation:",
       details: [
         "The link weight is $A_{ij} = \\exp\\big((1 - \\|x_i - x_j\\|^2/R^2)^2\\big) - 1$ within range, as in the Python code. It is continuously differentiable, also at the range $R$, where it reaches zero.",
-        "$H(x)\\mathbf 1 = 0$ for every $x$, so along $\\mathbf 1$ the matrix condition reads $0 \\ge 0$. The page imposes it on the orthogonal complement of $\\mathbf 1$, as a $4 \\times 4$ inequality.",
         "Nominal speeds are limited to 1.5\u00a0m/s. The scenario of the paper stays below this limit, so it only affects targets that you set.",
         "Each velocity is held for 1/60\u00a0s, but the barrier conditions are for continuous time. $\\lambda_2$ can therefore fall slightly below $\\varepsilon$. A slack variable with a large penalty keeps the program solvable in that case.",
       ],
@@ -82,14 +81,13 @@ export const mcbf = defineMessages({
     matrix: {
       heading: "为什么用矩阵作障碍函数",
       scalar: "标量 $\\lambda_2(L(x)) - \\varepsilon$ 描述的是同一个安全集，但在 $\\lambda_2 = \\lambda_3$ 处，这个特征值一般不可微。对它施加的标量障碍条件因此不连续，控制量可能抖振。论文在上述场景中给出了这种抖振的例子。在曲线图中，$\\lambda_2$ 与 $\\lambda_3$ 起初相等；1 号无人机开始折返时，两者又有一秒多几乎重合。",
-      matrix: "矩阵条件只含 $H$ 的导数，不含特征值的导数。论文证明：若在每个安全状态都存在严格满足该条件的速度，则只含这一约束的滤波器是连续的。由于 $H(x)\\mathbf 1 = 0$，这里的“严格”是指在 $\\mathbf 1$ 的正交补上严格成立。",
+      matrix: "矩阵条件只含 $H$ 的导数，不含特征值的导数。论文给出了只含这一约束的滤波器连续的条件。",
     },
     browser: {
       heading: "浏览器中的实现",
-      solver: "场景和常数与论文及其 Python 代码一致。每一步都用为本页编写的对数障碍法求解器（TypeScript）求解这个半定规划。在 14 个测试状态上，它与求解器 Clarabel 给出的速度相差不超过 $10^{-4}$ 米/秒。实现中的四处细节：",
+      solver: "场景和常数与论文及其 Python 代码一致。每一步都用为本页编写的对数障碍法求解器（TypeScript）求解这个半定规划。在 14 个测试状态上，它与求解器 Clarabel 给出的速度相差不超过 $10^{-4}$ 米/秒。实现中的三处细节：",
       details: [
         "通信范围内的链路权重为 $A_{ij} = \\exp\\big((1 - \\|x_i - x_j\\|^2/R^2)^2\\big) - 1$，与 Python 代码一致。它处处连续可微，在权重降为零的距离 $R$ 处也不例外。",
-        "$H(x)\\mathbf 1 = 0$ 对任意 $x$ 成立，因此矩阵条件在 $\\mathbf 1$ 方向上就是 $0 \\ge 0$。本页只在 $\\mathbf 1$ 的正交补上施加该条件，得到一个 $4 \\times 4$ 的矩阵不等式。",
         "标称速度的大小不超过 1.5 米/秒。论文场景中的速度低于这一限制，所以它只影响你设定的目标点。",
         "每个速度指令保持 1/60 秒，而障碍条件是针对连续时间的，因此 $\\lambda_2$ 可能略低于 $\\varepsilon$。此时，带有大惩罚系数的松弛变量可保证半定规划仍然有解。",
       ],

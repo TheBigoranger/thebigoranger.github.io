@@ -15,8 +15,8 @@
  * With the Laplacian L = D - A, the network is connected if and only if its
  * second smallest eigenvalue lambda_2 is positive. The barrier
  *   H = L + (EPS / 5) 1 1' - EPS I >= 0 (semidefinite)   means   lambda_2 >= EPS.
- * H is zero along 1 for every x. With the columns of Q an orthonormal basis of
- * the complement of 1, the condition H' + ALPHA_CONNECT H >= 0 is therefore
+ * The solver uses the condition H' + ALPHA_CONNECT H >= 0 in reduced form, with
+ * the columns of Q an orthonormal basis of the complement of 1:
  *   Q'L'(u)Q + ALPHA_CONNECT (Q'LQ - EPS I) >= 0,   a 4 x 4 matrix.
  * Each pair also keeps the distance CLEARANCE, with h = |x_i - x_j|^2 - CLEARANCE^2:
  *   2 (x_i - x_j) . (u_i - u_j) + ALPHA_COLLIDE h >= 0.
