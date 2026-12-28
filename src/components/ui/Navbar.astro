@@ -46,9 +46,10 @@ const isActive = (match: string) =>
 					src={ProfilePictures}
 					alt={t.profilePictureAlt(fullName)}
 				/>
-				<h1 class="text-lg font-black mt-8 hidden lg:block">
-					{title} <span>{fullName}</span>
-				</h1>
+				<div class='mt-8 hidden text-center lg:block'>
+					<h1 class='text-lg font-black'>{fullName}</h1>
+					<p class='text-base text-base-content/70'>{title}</p>
+				</div>
 			</div>
 
 			<div class='mx-4 mt-8'>

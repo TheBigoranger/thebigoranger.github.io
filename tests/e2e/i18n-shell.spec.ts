@@ -71,7 +71,8 @@ test("the Chinese shell has Chinese metadata, labels and footer", async ({ page 
   await expect(page).toHaveTitle("许义程（Yicheng Xu）| 控制与优化方向系统工程师");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /许义程（Yicheng Xu）.*研究方向包括/);
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "zh_CN");
-  await expect(page.locator(".drawer-side h1")).toHaveText("系统工程师 许义程");
+  await expect(page.locator(".drawer-side h1")).toHaveText("许义程");
+  await expect(page.locator(".drawer-side h1 + p")).toHaveText("系统工程师");
   await expect(page.locator(".drawer-side img")).toHaveAttribute("alt", "许义程的头像");
 
   const footer = page.locator("footer");
