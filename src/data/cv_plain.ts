@@ -21,6 +21,7 @@ export const links = [
 	},
 ];
 
+/** Summary at the top of the CV PDF. The home page has its own, `intro` in `src/i18n/messages/home.ts`. */
 export const selfDescription = {
   text: `Systems Engineer at Applied Materials with a Ph.D. from UC Irvine, advised by Professor Faryar Jabbari. My background is in mechanical engineering, control theory, and optimization, with research on multi-agent systems, anti-windup and event-triggered control, linear parameter-varying systems, and control barrier functions.`,
 };

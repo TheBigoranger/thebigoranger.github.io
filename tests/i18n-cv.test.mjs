@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as english from "../src/data/cv_plain.ts";
-import { experienceKey, getCv, localizeExperience, localizePresentation, localizeSelfDescription } from "../src/i18n/data/cv.ts";
+import { experienceKey, getCv, localizeExperience, localizePresentation } from "../src/i18n/data/cv.ts";
 
 const han = /\p{Script=Han}/u;
 const zh = getCv("zh");
@@ -25,15 +25,8 @@ function assertUnchanged(en, chinese, fields) {
 }
 
 test("English CV is the original data", () => {
-  const { selfDescription, experiences, education, presentations, skills } = english;
-  assert.deepEqual(getCv("en"), { selfDescription, experiences, education, presentations, skills });
-});
-
-test("the introduction is Chinese and keeps the names that the page links", () => {
-  const linked = (cv) => english.links.map(({ text }) => text).filter((text) => cv.selfDescription.text.includes(text));
-  assert.match(zh.selfDescription.text, han);
-  assert.ok(linked(english).length > 0);
-  assert.deepEqual(linked(zh), linked(english));
+  const { experiences, education, presentations, skills } = english;
+  assert.deepEqual(getCv("en"), { experiences, education, presentations, skills });
 });
 
 test("experiences are translated with the same links and dates", () => {
@@ -75,10 +68,6 @@ test("an experience without Chinese text throws and names it", () => {
   const acme = { ...english.experiences[0], company: "Acme" };
   assert.equal(experienceKey(acme), "Acme | Dec 2026 - Present");
   assert.throws(() => localizeExperience(acme), /Missing Chinese text for .*Acme/);
-});
-
-test("a changed English introduction throws until its Chinese text is updated", () => {
-  assert.throws(() => localizeSelfDescription({ text: "New introduction" }), /Missing Chinese text for "New introduction"/);
 });
 
 test("a talk needs only a title and a time", () => {

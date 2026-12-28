@@ -2,7 +2,6 @@ import {
   education,
   experiences,
   presentations,
-  selfDescription,
   skills,
 } from "../../data/cv_plain.ts";
 import type { Presentation } from "../../types/cv.ts";
@@ -13,17 +12,10 @@ type Experience = (typeof experiences)[number];
 type Education = (typeof education)[number];
 
 const english = {
-  selfDescription,
   experiences,
   education,
   presentations: presentations as Presentation[],
   skills,
-};
-
-/** Keyed by the full English text, so a change in `cv_plain.ts` asks for a new translation. */
-const introductions = {
-  "Systems Engineer at Applied Materials with a Ph.D. from UC Irvine, advised by Professor Faryar Jabbari. My background is in mechanical engineering, control theory, and optimization, with research on multi-agent systems, anti-windup and event-triggered control, linear parameter-varying systems, and control barrier functions.":
-    "应用材料公司（Applied Materials）系统工程师，博士毕业于加州大学尔湾分校，导师为 Faryar Jabbari 教授。专业背景为机械工程、控制理论与优化，研究涉及多智能体系统、抗饱和控制与事件触发控制、线性变参数系统以及控制障碍函数。",
 };
 
 /** Same markup as the links in `cv_plain.ts`. */
@@ -163,10 +155,6 @@ function localizeEducation(item: Education): Education {
   };
 }
 
-export function localizeSelfDescription({ text }: typeof selfDescription): typeof selfDescription {
-  return { text: chineseText(introductions, text) };
-}
-
 export function localizePresentation(item: Presentation): Presentation {
   const { title, location, linkText, description } = item;
   return {
@@ -185,7 +173,6 @@ export function localizePresentation(item: Presentation): Presentation {
 export function getCv(locale: Locale): typeof english {
   if (locale === "en") return english;
   return {
-    selfDescription: localizeSelfDescription(selfDescription),
     experiences: experiences.map(localizeExperience),
     education: education.map(localizeEducation),
     presentations: presentations.map(localizePresentation),

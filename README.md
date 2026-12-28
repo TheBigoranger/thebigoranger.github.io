@@ -77,7 +77,7 @@ English pages have no prefix; Chinese pages are under `/zh/`. Both languages sha
 - **New post:** add both files. Give each Chinese heading the English id (`## 参考文献 {#references}`) and put English references in `<div lang="en">`. Translate the words inside `\text{}` of a formula; keep the rest of it. The build fails while a post exists in one language only.
 - **New CV entry, project or 3D model:** edit `src/data/` first, then add its Chinese text in `src/i18n/data/`. A talk needs Chinese text only for its place, link text and description, if it has them. Dates stay in English in the data; `formatPeriod` translates them.
 - **New team project:** besides its record, add its text in `src/i18n/messages/team-projects.ts`, its photos in `src/assets/projects/`, and a page that renders `TeamProject.astro`.
-- **New job title, employer, SEO text or CV introduction:** the Chinese text is keyed by the full English text. Change the English in `src/settings.ts` or `src/data/cv_plain.ts`, then replace the key and its translation in `src/i18n/data/settings.ts` or `cv.ts`. The build fails until both agree.
+- **New job title, employer, or SEO text:** the Chinese text is keyed by the full English text. Change the English in `src/settings.ts`, then replace the key and its translation in `src/i18n/data/settings.ts`. The build fails until both agree.
 
 `npm run build` fails when a text has no Chinese counterpart, and `npm test` when a page has none.
 
