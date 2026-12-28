@@ -679,6 +679,17 @@ test("the home page formation runs, pauses, and follows the keyboard", async ({ 
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 });
 
+test("the home page formation links to the MCBF project in both languages", async ({ page }) => {
+  for (const [home, link, target] of [
+    ["/", "View project", "/project/mcbf/"],
+    ["/zh/", "查看项目", "/zh/project/mcbf/"],
+  ]) {
+    await page.goto(home);
+    await page.locator("[data-formation]").getByRole("link", { name: link }).click();
+    await expect(page).toHaveURL(target);
+  }
+});
+
 test("the connectivity simulation runs, pauses, takes targets, and splits only without its filter", async ({ page, isMobile }) => {
   await page.goto("/project/mcbf/");
   const uav = (number: number) => page.getByRole("button", { name: `UAV ${number} of 5` });

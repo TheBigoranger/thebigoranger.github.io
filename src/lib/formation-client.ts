@@ -133,7 +133,7 @@ export function startFormation(root: HTMLElement): () => void {
 
   one<HTMLButtonElement>('[data-reset]').addEventListener('click', restart, { signal })
 
-  for (const el of all<HTMLElement>('[data-live-only]')) el.hidden = false
+  for (const el of all<HTMLElement>('[data-live-only]')) el.classList.remove('invisible')
 
   const playback = startPlayback({ root, button: one<HTMLButtonElement>('[data-run]'), dt: DT, signal, advance })
 

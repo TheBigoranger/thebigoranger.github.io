@@ -1,12 +1,14 @@
 ---
 /** Live six-agent formation. The first frame is computed at build time, so it also works without JavaScript. */
-import { getLocale } from '@/i18n/locales'
+import { getLocale, localizePath } from '@/i18n/locales'
 import { formation as messages } from '@/i18n/messages/formation'
+import { projectsPage } from '@/i18n/messages/projects'
 import { N, OBSTACLE_RADIUS, createFormation, run } from '@/lib/formation'
 import { AGENT_RADIUS, STILL_TIME, leaderLinks, linksOf } from '@/lib/formation-view'
 import { trailPaths } from '@/lib/simulation-stage'
 
-const t = messages[getLocale(Astro.currentLocale)]
+const locale = getLocale(Astro.currentLocale)
+const t = messages[locale]
 const formation = createFormation()
 const trails = trailPaths(run(formation, STILL_TIME))
 const links = linksOf(formation)
@@ -53,11 +55,17 @@ const links = linksOf(formation)
     </g>
   </svg>
   <figcaption>
-    <p class="invite" data-live-only hidden>{t.invite}</p>
-    <p class="playback" data-live-only hidden>
-      <button type="button" class="btn btn-sm btn-ghost" data-run data-pause-label={t.pause} data-run-label={t.run}>{t.pause}</button>
-      <button type="button" class="btn btn-sm btn-ghost" data-reset>{t.reset}</button>
-    </p>
+    <p class="invite invisible" data-live-only>{t.invite}</p>
+    <div class="actions">
+      <p class="playback invisible" data-live-only>
+        <button type="button" class="btn btn-sm btn-ghost" data-run data-pause-label={t.pause} data-run-label={t.run}>{t.pause}</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-reset>{t.reset}</button>
+      </p>
+      <a class="btn btn-sm btn-primary" href={localizePath('/project/mcbf/', locale)}>
+        {projectsPage[locale].view}
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
   </figcaption>
 </figure>
 
@@ -181,23 +189,21 @@ const links = linksOf(formation)
     display: flex;
     flex-wrap: wrap;
     font-size: 0.875rem;
-    gap: 0.5rem 1.5rem;
+    gap: 0.5rem;
     justify-content: space-between;
     margin-top: 0.5rem;
-    /* The caption appears with the script. Its line is reserved so nothing moves. */
-    min-height: 3rem;
   }
 
   .invite {
     color: var(--muted);
   }
 
-  .playback {
+  .actions {
     display: flex;
-    margin-right: -0.75rem;
+    margin-left: auto;
   }
 
-  .playback[hidden] {
-    display: none;
+  .playback {
+    display: flex;
   }
 </style>
