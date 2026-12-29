@@ -318,7 +318,7 @@ test("a point picked after the play is on the assembled parts", async ({ page, i
   let picked = 0;
   for (const x of [0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65]) for (const y of [0.3, 0.4, 0.5, 0.6]) {
     await page.mouse.click(...at(x, y));
-    const point = (await viewer.innerText()).match(/Point: .*?, .*?, (-?[\d.]+)/);
+    const point = (await viewer.innerText()).match(/Point: .*?, (-?[\d.]+)/);
     if (!point) continue;
     picked++;
     expect(Math.abs(Number(point[1])), `${x}, ${y}: ${point[0]}`).toBeLessThan(2.76); // half of 5.5 mm

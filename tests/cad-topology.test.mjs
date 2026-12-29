@@ -112,6 +112,17 @@ test("the assembled organizer has its real size, with each part in its place", a
   assert.ok(front.every((value, i) => Math.abs(value - alone[i] - (i % 3 === 2 ? 0.25 : 0)) < 0.01));
 });
 
+test("the base plate halves join straight down along the dovetail, under the front plate", () => {
+  const { parts } = modelsMetaByBaseName.TM_Assembly;
+  const steps = countSteps(parts);
+  for (let i = 0; i <= 100; i++) {
+    const [first, second, front] = parts.map((part) => offsetAt(part, steps, 1 - i / 100));
+    assert.deepEqual(first, [0, 0, 0]);
+    assert.deepEqual(second.slice(0, 2), [0, 0]); // sideways, the teeth would pass through each other
+    assert.ok(front[2] >= second[2], `the front plate is in the base plate at ${i}%`);
+  }
+});
+
 /** Smallest and largest coordinate of a part on each axis. */
 const box = (part) => [0, 1, 2].map((axis) => {
   const values = [...part.filter((_, i) => i % 3 === axis)];

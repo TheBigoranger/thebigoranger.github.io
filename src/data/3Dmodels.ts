@@ -248,10 +248,13 @@ export const modelsMeta: ModelMeta[] = [
     description:
       "The player mat organizer for the board game Terraforming Mars, put together from two base plate halves and one front plate. Assembled, it measures 224 x 164 x 5.5 mm. It is a remix of Sean Parsons' organizer. I split the base plate in two so that it prints on a 220 x 220 mm bed. Press Explode to pull the parts apart.",
     modelLinks: terraformingMarsLinks,
+    // The mat lies flat on the table, and the CAD model has Z up.
+    turn: [-0.70710678, 0, 0, 0.70710678],
+    // The dovetail teeth lock the halves in every direction but Z, so the second one comes down onto the first.
     parts: [
-      { file: "TM_BasePlate_half.STL", position: [0, 0, 5.5], rotation: [1, 0, 0, 0], explode: [0, -30, 0], step: 0 },
-      { file: "TM_BasePlate_half.STL", position: [224, -7, 5.5], rotation: [0, 1, 0, 0], explode: [0, 30, 0], step: 0 },
-      { file: "TM_FrontPlate.STL", position: [2, -83.5, 1.5], rotation: [0, 0, 0, 1], explode: [0, 0, 50], step: 1 },
+      { file: "TM_BasePlate_half.STL", position: [0, 0, 5.5], rotation: [1, 0, 0, 0], explode: [0, 0, 0], step: 0 },
+      { file: "TM_BasePlate_half.STL", position: [224, -7, 5.5], rotation: [0, 1, 0, 0], explode: [0, 0, 30], step: 0 },
+      { file: "TM_FrontPlate.STL", position: [2, -83.5, 1.5], rotation: [0, 0, 0, 1], explode: [0, 0, 60], step: 1 },
     ],
   },
   {
