@@ -68,6 +68,11 @@ for (const [name, size] of [
   ["PuzzleFrame_Back", [87.64, 110.44, 2.6]],
   ["PuzzleFrame_Key", [107, 14.6, 4.4]],
   ["PuzzleFrame_Foot", [68, 30.4193, 14]],
+  ["StripClamp_Left", [72, 119.4, 30]],
+  ["StripClamp_Right", [72, 119.4, 30]],
+  ["StripClamp_Shoe", [26, 44, 14]],
+  ["StripClamp_Screw", [27.0215, 30.3105, 45]],
+  ["StripClamp_Nut", [21.0211, 24.2487, 12.5]],
 ]) {
   test(`${name}.STL keeps its size and volume and is centred on 0,0,0`, async () => {
     const [positions] = placeTriangles([{ triangles: await readStl(`${name}.STL`) }]);
@@ -167,4 +172,20 @@ test("the foot stands on its long flat face, alone and under the leaning photo f
   // It leans back: its front, which looks along Z, looks up by 12 degrees.
   const [, y, z] = turnPart({ explode: [0, 0, 1] }, frame.turn).explode;
   assert.ok(Math.abs(Math.atan2(y, z) * 180 / Math.PI - 12) < 0.01);
+});
+
+test("the assembled power strip clamps have each part in its place", async () => {
+  const { parts } = modelsMetaByBaseName.StripClamp_Assembly;
+  const [left, right, nutL, nutR, shoeL, shoeR, screwL, screwR] = placeTriangles(
+    await Promise.all(parts.map(async (part) => ({ ...part, triangles: await readStl(part.file) }))),
+  ).map(box);
+  const near = (value, expected) => assert.ok(Math.abs(value - expected) < 0.02, `${value}, not ${expected}`);
+  // In the CAD model Y runs along the strip and Z is up. The two sets are 130.9 mm apart.
+  for (const [a, b] of [[left, right], [nutL, nutR], [shoeL, shoeR], [screwL, screwR]]) {
+    [0, 130.9, 0].forEach((shift, axis) => near(b[axis][0] - a[axis][0], shift));
+  }
+  // Up from the bottom of the clamp: the screw head starts 14 mm below, the nut 5 mm above, and the shoe ends 47 mm above.
+  near(left[2][0] - screwL[2][0], 14);
+  near(nutL[2][0] - left[2][0], 5);
+  near(shoeL[2][1] - left[2][0], 47);
 });

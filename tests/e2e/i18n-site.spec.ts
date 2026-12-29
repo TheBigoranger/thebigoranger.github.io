@@ -20,7 +20,7 @@ const SAME_IN_BOTH = new RegExp(
     "BlueROV2", "ArduSub", "MAVROS", "ROS( 2( Humble)?)?", "Gazebo( Harmonic)?", "Arduino", "PCB", "EDI Whoopy Wipes", "WhoopyWipes\\.com",
     "GriD-LMIA", "(PD-)?LMI", "LPV", "pdmat", "pdvar", "rhodiff", "pdlmi",
     "MATLAB", "YALMIP", "TypeScript", "Three\\.js", "SolidWorks", "SLDPRT", "Python", "Shell", "LaTeX", "HTML",
-    "(TM_Assembly|TM_FrontPlate|TM_BasePlate_half|PuzzleFrame_(Assembly|Bezel|Back|Key|Foot)|snowboard_vise)(\\.STL)?", "mm",
+    "(TM_Assembly|TM_FrontPlate|TM_BasePlate_half|PuzzleFrame_(Assembly|Bezel|Back|Key|Foot)|StripClamp_(Assembly|Left|Right|Shoe|Screw|Nut)|snowboard_vise)(\\.STL)?", "mm",
   ].map((name) => `\\b${name}\\b`).join("|"),
   "g",
 );

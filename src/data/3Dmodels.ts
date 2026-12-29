@@ -41,6 +41,10 @@ const puzzleFrameLinks: ModelLink[] = [
   { label: "Printables", url: "https://www.printables.com/model/1982151-snap-together-photo-or-puzzle-frame-parametric" },
 ]
 
+const stripClampLinks: ModelLink[] = [
+  { label: "Printables", url: "https://www.printables.com/model/1986230-desk-edge-clamp-for-power-strips-parametric-fully" },
+]
+
 export const modelsMeta: ModelMeta[] = [
   {
     name: "PuzzleFrame_Assembly",
@@ -93,6 +97,67 @@ export const modelsMeta: ModelMeta[] = [
     modelLinks: puzzleFrameLinks,
     // The long flat face down.
     turn: [0, 0, -0.9945219, 0.10452846],
+  },
+  {
+    name: "StripClamp_Assembly",
+    title: "Desk edge clamps for a power strip, assembled",
+    tag: "Home",
+    description:
+      "Two clamps that hold a power strip upright on the edge of a desk with a steel rail under it, without drilling or glue. The strip and the desk are not shown. In each clamp a printed screw turns in a printed nut and pushes a shoe up against the bottom of the rail, and a shoulder on the shoe sits behind the rail. This size fits a strip of 132.9 x 44.5 x 42.6 mm. The SolidWorks model is parametric: the length, width and height of the strip and four measurements of the desk and rail set the size. I printed this size and use it on my own desk, but I have not load-tested it. I designed it with the help of AI.",
+    modelLinks: stripClampLinks,
+    // The CAD model has Z up.
+    turn: [-0.70710678, 0, 0, 0.70710678],
+    // The two sets are 130.9 mm apart, the length of the strip less 2 mm.
+    parts: [
+      { file: "StripClamp_Left.STL", position: [10.5, 15, 55.7], rotation: [0.70710678, 0, 0, 0.70710678], explode: [0, 0, 0], step: 0 },
+      { file: "StripClamp_Right.STL", position: [10.5, 115.9, 55.7], rotation: [0, 0.70710678, 0.70710678, 0], explode: [0, 0, 0], step: 0 },
+      { file: "StripClamp_Nut.STL", position: [0, 0, 1], rotation: [0, 0, 0, 1], explode: [0, 0, 18], step: 0 },
+      { file: "StripClamp_Nut.STL", position: [0, 130.9, 1], rotation: [0, 0, 0, 1], explode: [0, 0, 18], step: 0 },
+      { file: "StripClamp_Shoe.STL", position: [7, 7, 21], rotation: [0.70710678, 0, 0, 0.70710678], explode: [50, 0, 0], step: 1 },
+      { file: "StripClamp_Shoe.STL", position: [7, 137.9, 21], rotation: [0.70710678, 0, 0, 0.70710678], explode: [50, 0, 0], step: 1 },
+      { file: "StripClamp_Screw.STL", position: [0, 0, -18], rotation: [0, 0, 0, 1], explode: [0, 0, -50], step: 2 },
+      { file: "StripClamp_Screw.STL", position: [0, 130.9, -18], rotation: [0, 0, 0, 1], explode: [0, 0, -50], step: 2 },
+    ],
+  },
+  {
+    name: "StripClamp_Left",
+    title: "Left clamp for a power strip",
+    tag: "Home",
+    description:
+      "Left clamp of the pair that holds a power strip on the edge of a desk. It hooks over the desk, the strip sits in the cradle on top, and the lower arm takes the nut and the screw. It measures 72 x 119.4 x 30 mm. Print it on its side, as the file is turned, with supports.",
+    modelLinks: stripClampLinks,
+  },
+  {
+    name: "StripClamp_Right",
+    title: "Right clamp for a power strip",
+    tag: "Home",
+    description:
+      "Right clamp of the pair, a mirror image of the left one. It measures 72 x 119.4 x 30 mm. Print it on its side, as the file is turned, with supports.",
+    modelLinks: stripClampLinks,
+  },
+  {
+    name: "StripClamp_Shoe",
+    title: "Shoe of the power strip clamp",
+    tag: "Home",
+    description:
+      "Shoe between the screw and the rail under the desk. Print two. The flat part presses on the bottom of the rail, the shoulder sits behind the rail, and the tongue slides in a slot in the clamp so that the shoe does not turn. It measures 26 x 44 x 14 mm. Print it on its side, as the file is turned, with support under the tongue.",
+    modelLinks: stripClampLinks,
+  },
+  {
+    name: "StripClamp_Screw",
+    title: "Screw of the power strip clamp",
+    tag: "Home",
+    description:
+      "Printed screw with a hex head, turned by hand from below. Print two, standing on the head. It measures 27 x 30.3 x 45 mm. Keep supports out of the thread.",
+    modelLinks: stripClampLinks,
+  },
+  {
+    name: "StripClamp_Nut",
+    title: "Nut of the power strip clamp",
+    tag: "Home",
+    description:
+      "Printed nut that drops into the hex pocket of the clamp. Print two. It measures 21 x 24.2 x 12.5 mm. Keep supports out of the thread.",
+    modelLinks: stripClampLinks,
   },
   {
     name: "snowboard_vise",
