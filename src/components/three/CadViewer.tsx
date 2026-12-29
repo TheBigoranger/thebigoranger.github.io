@@ -8,6 +8,7 @@ import { models } from "@/i18n/messages/models";
 import type { ModelPart } from "./ModelBrowser";
 import { buildCadModel, placeTriangles } from "./cad-topology";
 import { getModelFormat, type ModelFormat } from "./model-format";
+import { countSteps, offsetAt, screwTurn } from "./motion";
 
 const LOADERS: Record<ModelFormat, () => Promise<{ default: (url: string) => Promise<number[]> }>> = {
   stl: () => import("./formats/STLModel"),
@@ -33,6 +34,8 @@ const EXPLODE_MS = 600;
 const ASSEMBLE_MS = 1200;
 /** How long the parts stay apart before they are put together. */
 const HOLD_MS = 600;
+/** Between two of them a screw must make less than half a turn. */
+const SCREW_KEYFRAMES = 16;
 
 /** Two parts can share a file, so the file name alone is not unique. */
 const partName = (part: ModelPart, index: number) => `${part.name}-${index + 1}`;
@@ -43,14 +46,21 @@ const siteTheme = (): Theme =>
 
 const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const countSteps = (parts: ModelPart[]) => 1 + Math.max(...parts.map(({ step = 0 }) => step));
-
 /** From 0 to 1 with a soft start and stop in each step, in which other parts move. */
 const ease = (x: number, steps: number) => {
   const done = Math.min(Math.floor(x * steps), steps - 1);
   const y = x * steps - done;
   return (done + y * y * (3 - 2 * y)) / steps;
 };
+
+const middleOf = (triangles: Float32Array) => [0, 1, 2].map((axis) => {
+  let [min, max] = [Infinity, -Infinity];
+  for (let i = axis; i < triangles.length; i += 3) {
+    min = Math.min(min, triangles[i]);
+    max = Math.max(max, triangles[i]);
+  }
+  return (min + max) / 2;
+}) as [number, number, number];
 
 async function loadShapes(parts: ModelPart[]): Promise<Shapes> {
   const urls = [...new Set(parts.map(({ url }) => url))];
@@ -62,16 +72,22 @@ async function loadShapes(parts: ModelPart[]): Promise<Shapes> {
   );
   const solids = placeTriangles(
     parts.map((part) => ({ ...part, triangles: files[urls.indexOf(part.url)] })),
-  ).map((triangles) => buildCadModel(triangles));
-  const [xmin, ymin, zmin] = [0, 1, 2].map((axis) => Math.min(...solids.map(({ bounds }) => bounds.min[axis])));
-  const [xmax, ymax, zmax] = [0, 1, 2].map((axis) => Math.max(...solids.map(({ bounds }) => bounds.max[axis])));
+  ).map((triangles, i) => {
+    // The viewer turns a part about its own 0,0,0, which must be on the axis of a screw.
+    const origin: [number, number, number] = parts[i].pitch ? middleOf(triangles) : [0, 0, 0];
+    return { origin, ...buildCadModel(triangles.map((value, k) => value - origin[k % 3])) };
+  });
+  const [xmin, ymin, zmin] = [0, 1, 2].map((axis) =>
+    Math.min(...solids.map(({ origin, bounds }) => origin[axis] + bounds.min[axis])));
+  const [xmax, ymax, zmax] = [0, 1, 2].map((axis) =>
+    Math.max(...solids.map(({ origin, bounds }) => origin[axis] + bounds.max[axis])));
   return {
     version: 3,
     name: "Model",
     id: "/Model",
     loc: [[0, 0, 0], [0, 0, 0, 1]],
     bb: { xmin, xmax, ymin, ymax, zmin, zmax },
-    parts: solids.map(({ shape, closed }, i) => ({
+    parts: solids.map(({ shape, closed, origin }, i) => ({
       version: 3,
       id: partId(parts[i], i),
       name: partName(parts[i], i),
@@ -82,7 +98,7 @@ async function loadShapes(parts: ModelPart[]): Promise<Shapes> {
       color: COLORS[urls.indexOf(parts[i].url) % COLORS.length],
       alpha: 1,
       renderback: !closed,
-      loc: [[0, 0, 0], [0, 0, 0, 1]],
+      loc: [origin, [0, 0, 0, 1]],
     })),
   };
 }
@@ -114,12 +130,13 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
 
   /** Take the parts apart, the last step first. They stay where they are until `slide`. */
   const addTracks = (viewer: Viewer) => {
-    const times = Array.from({ length: steps + 1 }, (_, i) => i / steps);
     parts.forEach((part, i) => {
-      const { explode, step } = part;
-      if (!explode || step === undefined) return;
-      const places = times.map((_, passed) => (passed + step >= steps ? explode : [0, 0, 0]));
+      if (!part.explode) return;
+      const frames = steps * (part.pitch ? SCREW_KEYFRAMES : 1);
+      const times = Array.from({ length: frames + 1 }, (_, frame) => frame / frames);
+      const places = times.map((time) => offsetAt(part, steps, time));
       viewer.addPositionTrack(partId(part, i), times, places);
+      if (part.pitch) viewer.addQuaternionTrack(partId(part, i), times, places.map((place) => screwTurn(part, place)));
     });
     viewer.initAnimation(1, 1, "E", false);
   };
@@ -204,7 +221,7 @@ export default function CadViewer({ name, parts, height, locale }: Props) {
         // the nearer lines of the parts below, and the farther faces of the last step.
         if (parts.length > 1) {
           parts.forEach((part, i) => {
-            const onTop = part.step === steps - 1;
+            const onTop = countSteps([part]) === steps;
             viewer.rendered.nestedGroup.groups[partId(part, i)].traverse((child) => {
               const material = (child as Mesh).material as Material | undefined;
               if (material && material.polygonOffsetFactor > 0 === onTop) material.polygonOffset = false;

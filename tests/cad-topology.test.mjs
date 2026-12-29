@@ -9,6 +9,7 @@ import {
   buildCadModel,
   placeTriangles,
 } from "../src/components/three/cad-topology.ts";
+import { countSteps, offsetAt, screwTurn } from "../src/components/three/motion.ts";
 import { turnPart } from "../src/components/three/turn-part.ts";
 import { modelsMetaByBaseName } from "../src/data/3Dmodels.ts";
 
@@ -188,4 +189,35 @@ test("the assembled power strip clamps have each part in its place", async () =>
   near(left[2][0] - screwL[2][0], 14);
   near(nutL[2][0] - left[2][0], 5);
   near(shoeL[2][1] - left[2][0], 47);
+});
+
+test("a part without stops goes straight in during its own step", () => {
+  const part = { explode: [0, 0, 50], step: 1 };
+  assert.equal(countSteps([{ step: 0 }, part]), 2);
+  assert.deepEqual([1, 0.5, 0.25, 0].map((time) => offsetAt(part, 2, time)[2]), [50, 50, 25, 0]);
+});
+
+test("the shoe of the power strip clamp goes over the arm and the nut, and the screw follows its thread", async () => {
+  const { parts, turn } = modelsMetaByBaseName.StripClamp_Assembly;
+  const steps = countSteps(parts);
+  const [clamp, , nut, , shoe, , screw] = placeTriangles(
+    await Promise.all(parts.map(async (part) => ({ ...part, triangles: await readStl(part.file) }))),
+  ).map(box);
+  // The lower arm, in the CAD model: its top and its free end.
+  const [arm, end] = [clamp[2][0] + 18, clamp[0][0] + 49.5];
+  const times = Array.from({ length: 101 }, (_, i) => 1 - i / 100);
+  for (const time of times) {
+    const [x, , z] = offsetAt(parts[4], steps, time);
+    const beside = shoe[0][0] + x >= end;
+    if (x > 0 && !beside) assert.ok(shoe[2][0] + z > Math.max(arm, nut[2][1]), `the shoe hits the clamp at ${time}`);
+    // The end of the screw stays below the pad of the shoe, which is 5 mm thick.
+    const top = screw[2][1] + offsetAt(parts[6], steps, time)[2];
+    if (!beside) assert.ok(top < shoe[2][0] + 28.01 + z, `the screw hits the shoe at ${time}`);
+  }
+  // One turn for each 4 mm, clockwise from below, also after the model is turned to stand up.
+  const quarter = screwTurn(parts[6], [0, 0, -1]);
+  [0, 0, -Math.SQRT1_2, Math.SQRT1_2].forEach((value, i) => assert.ok(Math.abs(quarter[i] - value) < 1e-9));
+  const standing = turnPart(parts[6], turn);
+  assert.ok(Math.abs(screwTurn(standing, offsetAt(standing, steps, 0.2))[1]) > 0.1);
+  assert.deepEqual(offsetAt(standing, steps, 0).map(Math.abs), [0, 0, 0]);
 });

@@ -16,6 +16,10 @@ export type AssemblyPart = {
   explode: [number, number, number]
   /** When the part goes in, from 0. Parts with the same step move together. */
   step: number
+  /** Stops on the way in, one more step for each. The same stop twice is a wait. */
+  via?: [number, number, number][]
+  /** Makes the part a right-hand screw along `explode`: the millimetres it moves in one turn. */
+  pitch?: number
 }
 
 export type ModelMeta = {
@@ -44,6 +48,11 @@ const puzzleFrameLinks: ModelLink[] = [
 const stripClampLinks: ModelLink[] = [
   { label: "Printables", url: "https://www.printables.com/model/1986230-desk-edge-clamp-for-power-strips-parametric-fully" },
 ]
+
+// The shoe is lifted over the arm of the clamp, moved in, and lowered into its slot. Then the screw turns
+// into the nut until it meets the shoe, and lifts it.
+const shoeWay: AssemblyPart["via"] = [[50, 0, 16], [0, 0, 16], [0, 0, -13], [0, 0, -13]]
+const screwWay: AssemblyPart["via"] = [[0, 0, -26], [0, 0, -13]]
 
 export const modelsMeta: ModelMeta[] = [
   {
@@ -113,10 +122,10 @@ export const modelsMeta: ModelMeta[] = [
       { file: "StripClamp_Right.STL", position: [10.5, 115.9, 55.7], rotation: [0, 0.70710678, 0.70710678, 0], explode: [0, 0, 0], step: 0 },
       { file: "StripClamp_Nut.STL", position: [0, 0, 1], rotation: [0, 0, 0, 1], explode: [0, 0, 18], step: 0 },
       { file: "StripClamp_Nut.STL", position: [0, 130.9, 1], rotation: [0, 0, 0, 1], explode: [0, 0, 18], step: 0 },
-      { file: "StripClamp_Shoe.STL", position: [7, 7, 21], rotation: [0.70710678, 0, 0, 0.70710678], explode: [50, 0, 0], step: 1 },
-      { file: "StripClamp_Shoe.STL", position: [7, 137.9, 21], rotation: [0.70710678, 0, 0, 0.70710678], explode: [50, 0, 0], step: 1 },
-      { file: "StripClamp_Screw.STL", position: [0, 0, -18], rotation: [0, 0, 0, 1], explode: [0, 0, -50], step: 2 },
-      { file: "StripClamp_Screw.STL", position: [0, 130.9, -18], rotation: [0, 0, 0, 1], explode: [0, 0, -50], step: 2 },
+      { file: "StripClamp_Shoe.STL", position: [7, 7, 21], rotation: [0.70710678, 0, 0, 0.70710678], explode: [50, 0, 0], step: 0, via: shoeWay },
+      { file: "StripClamp_Shoe.STL", position: [7, 137.9, 21], rotation: [0.70710678, 0, 0, 0.70710678], explode: [50, 0, 0], step: 0, via: shoeWay },
+      { file: "StripClamp_Screw.STL", position: [0, 0, -18], rotation: [0, 0, 0, 1], explode: [0, 0, -39], step: 2, via: screwWay, pitch: 4 },
+      { file: "StripClamp_Screw.STL", position: [0, 130.9, -18], rotation: [0, 0, 0, 1], explode: [0, 0, -39], step: 2, via: screwWay, pitch: 4 },
     ],
   },
   {
