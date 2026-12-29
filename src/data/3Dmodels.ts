@@ -9,6 +9,8 @@ export type Turn = [number, number, number, number]
 export type AssemblyPart = {
   /** File in `public/3Dmodels/`. */
   file: string
+  /** Mesh to show instead of `file`, in the same folder: a piece of it that moves on its own, such as a snap arm. */
+  mesh?: string
   /** Millimetres, applied after `rotation`. */
   position: [number, number, number]
   rotation: Turn
@@ -52,12 +54,66 @@ const stripClampLinks: ModelLink[] = [
   { label: "Printables", url: "https://www.printables.com/model/1986230-desk-edge-clamp-for-power-strips-parametric-fully" },
 ]
 
+const f401CaseLinks: ModelLink[] = [
+  { label: "Printables", url: "https://www.printables.com/model/1980029-snap-fit-case-for-stm32f401-mini-board-usb-c" },
+]
+
+// The lid comes down until its hooks touch the rim. The arms bend in, slide down the wall and spring out at the end.
+// `lean` is the sideways way of a hook, in millimetres; the roof of the lid has none.
+const lidWay = (lean: number): AssemblyPart["via"] => [[0, 0, 10.8], [0, lean, 9.7], [0, lean, 0]]
+
 // The shoe is lifted over the arm of the clamp, moved in, and lowered into its slot. Then the screw turns
 // into the nut until it meets the shoe, and lifts it.
 const shoeWay: AssemblyPart["via"] = [[50, 0, 16], [0, 0, 16], [0, 0, -13], [0, 0, -13]]
 const screwWay: AssemblyPart["via"] = [[0, 0, -26], [0, 0, -13]]
 
 export const modelsMeta: ModelMeta[] = [
+  {
+    name: "F401Case_Assembly",
+    title: "Snap-fit case for an STM32F401 board, assembled",
+    tag: "Electronics",
+    description:
+      "A two-part case for an STM32F401CCU6 \"STM32 Mini F401\" board with USB-C and its headers soldered on. Small jaws in the base grip the outer pins, and four snap arms hold the lid, without screws or glue. Closed, it measures 62 x 33 x 21.6 mm. The SolidWorks model is parametric. For another board with two rows of pins, enter the sizes in the picture as you measured them. I printed and assembled the size shown here, and I only checked other sizes in CAD. I designed it with the help of AI.",
+    image: "F401Case_measure.webp",
+    imageAlt: "Sizes to measure, with the values of these files in millimetres: BoardL 56, BoardW 22, BoardT 1.6, PinH 8.5, PartH 5, UsbH 1.6, RowGap 17.8 and 22 pins in each row. PinH goes from the underside of the board to the tips of the pins, PartH is the tallest part on top, and UsbH is the middle of the USB port above the board.",
+    modelLinks: f401CaseLinks,
+    // The CAD model has Z up.
+    turn: [-0.70710678, 0, 0, 0.70710678],
+    parts: [
+      { file: "F401Case_Base.STL", position: [0, 0, 7.5], rotation: [0, 0, 0, 1], explode: [0, 0, 0], step: 0 },
+      { file: "F401Case_Board.STL", position: [-0.75, 0, 9.975], rotation: [0, 0, 0, 1], explode: [0, 0, 22], step: 0 },
+      { file: "F401Case_Lid.STL", mesh: "motion/F401Case_Lid_shell.STL", position: [0, 0, 17.65], rotation: [0, 0, 0, 1], explode: [0, 0, 45], step: 1, via: lidWay(0) },
+      { file: "F401Case_Lid.STL", mesh: "motion/F401Case_Lid_arms_left.STL", position: [0, 12.855, 11.5], rotation: [0, 0, 0, 1], explode: [0, 0, 45], step: 1, via: lidWay(-0.46) },
+      { file: "F401Case_Lid.STL", mesh: "motion/F401Case_Lid_arms_right.STL", position: [0, -12.855, 11.5], rotation: [0, 0, 0, 1], explode: [0, 0, 45], step: 1, via: lidWay(0.46) },
+    ],
+  },
+  {
+    name: "F401Case_Base",
+    title: "Base of the STM32F401 case",
+    tag: "Electronics",
+    description:
+      "Base of the STM32F401 case. The board sits on four posts, and jaws at both ends grip the outer pins. It measures 62 x 33 x 15 mm. Print it floor down, as the file is turned. It needs no supports.",
+    modelLinks: f401CaseLinks,
+    turn: [-0.70710678, 0, 0, 0.70710678],
+  },
+  {
+    name: "F401Case_Lid",
+    title: "Lid of the STM32F401 case",
+    tag: "Electronics",
+    description:
+      "Lid of the STM32F401 case, with four snap arms that click into the base. It measures 62 x 33 x 18.2 mm. Print it roof down, as the file is turned. It needs no supports.",
+    modelLinks: f401CaseLinks,
+    turn: [-0.70710678, 0, 0, 0.70710678],
+  },
+  {
+    name: "F401Case_Board",
+    title: "Simplified STM32F401 board, not for printing",
+    tag: "Electronics",
+    description:
+      "A simplified board that shows how the real one sits in the STM32F401 case. Do not print it.",
+    modelLinks: f401CaseLinks,
+    turn: [-0.70710678, 0, 0, 0.70710678],
+  },
   {
     name: "PuzzleFrame_Assembly",
     title: "Photo or puzzle frame, assembled",

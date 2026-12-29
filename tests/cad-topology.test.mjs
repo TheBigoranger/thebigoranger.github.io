@@ -69,6 +69,9 @@ for (const [name, size] of [
   ["PuzzleFrame_Back", [87.64, 110.44, 2.6]],
   ["PuzzleFrame_Key", [107, 14.6, 4.4]],
   ["PuzzleFrame_Foot", [68, 30.4193, 14]],
+  ["F401Case_Base", [62, 33, 15]],
+  ["F401Case_Lid", [62, 33, 18.2]],
+  ["F401Case_Board", [57.5, 22, 13.35]],
   ["StripClamp_Left", [72, 119.4, 30]],
   ["StripClamp_Right", [72, 119.4, 30]],
   ["StripClamp_Shoe", [26, 44, 14]],
@@ -189,6 +192,32 @@ test("the assembled power strip clamps have each part in its place", async () =>
   near(left[2][0] - screwL[2][0], 14);
   near(nutL[2][0] - left[2][0], 5);
   near(shoeL[2][1] - left[2][0], 47);
+});
+
+test("the snap arms of the STM32F401 case stay inside the wall until their hooks reach the pockets", async () => {
+  const { parts } = modelsMetaByBaseName.F401Case_Assembly;
+  const steps = countSteps(parts);
+  const placed = placeTriangles(
+    await Promise.all(parts.map(async (part) => ({ ...part, triangles: await readStl(part.mesh ?? part.file) }))),
+  );
+  const [base, board, shell] = placed.map(box);
+  const near = (value, expected) => assert.ok(Math.abs(value - expected) < 0.01, `${value}, not ${expected}`);
+  near(shell[2][1] - base[2][0], 21.6);
+  near(board[2][0] - base[2][0], 3.3);
+  // Inner face of the wall and height of its rim, in the CAD model.
+  const [wall, rim, middle] = [14.3, base[2][1], (base[1][0] + base[1][1]) / 2];
+  for (const i of [3, 4]) {
+    for (let time = 1; time > 1 / (2 * steps); time -= 0.002) {
+      const [, y, z] = offsetAt(parts[i], steps, time);
+      const [, , roof] = offsetAt(parts[2], steps, time);
+      near(z, roof);
+      if (time < 1 / steps) continue; // the hooks spring into the pockets
+      for (let k = 0; k < placed[i].length; k += 3) {
+        if (placed[i][k + 2] + z < rim) assert.ok(Math.abs(placed[i][k + 1] + y - middle) < wall, `an arm is in the wall at ${time}`);
+      }
+    }
+    assert.ok(Math.max(...box(placed[i])[1].map((y) => Math.abs(y - middle))) > wall + 0.4);
+  }
 });
 
 test("a part without stops goes straight in during its own step", () => {

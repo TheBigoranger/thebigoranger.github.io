@@ -7,6 +7,19 @@ const modelTexts: Record<string, Pick<ModelMeta, "description" | "imageAlt">> = 
   snowboard_vise: {
     description: "夹在桌边的支架，让单板滑雪板侧立固定，方便修刃和打蜡。一套需要两个，所以要打印两份。每个支架需要一颗 M8 热熔螺母和一颗 M8 螺丝，需自行购买。尺寸为 218 x 200 x 18 mm，板槽宽 11 mm，夹口最大 70 mm。",
   },
+  F401Case_Assembly: {
+    description: "STM32F401CCU6“STM32 Mini F401”开发板的外壳，板子带 USB-C 接口，排针已经焊好。外壳分底座和上盖两件，不用螺丝和胶水：底座里的小夹爪夹住两端的排针，上盖靠四个卡扣臂固定。合上后尺寸为 62 x 33 x 21.6 mm。SolidWorks 模型是参数化的，要换别的双排针开发板，把图中的尺寸按实际测量值填进去。我打印并组装过这里的尺寸，其他尺寸只在 CAD 里检查过。设计过程中用了 AI 辅助。",
+    imageAlt: "需要测量的尺寸和这些文件采用的数值，单位毫米：板长 BoardL 56，板宽 BoardW 22，板厚 BoardT 1.6；PinH 8.5，从板底到针尖；PartH 5，板上最高的元件；UsbH 1.6，USB 接口中心到板面的高度；两排针间距 RowGap 17.8，每排 22 针。",
+  },
+  F401Case_Base: {
+    description: "STM32F401 外壳的底座。板子放在四个支柱上，两端的夹爪夹住最外侧的排针。尺寸为 62 x 33 x 15 mm。打印时底面朝下，文件已经按这个方向摆好，不需要支撑。",
+  },
+  F401Case_Lid: {
+    description: "STM32F401 外壳的上盖，四个卡扣臂扣进底座。尺寸为 62 x 33 x 18.2 mm。打印时顶面朝下，文件已经按这个方向摆好，不需要支撑。",
+  },
+  F401Case_Board: {
+    description: "简化的开发板模型，用来说明板子在 STM32F401 外壳里的位置，不需要打印。",
+  },
   PuzzleFrame_Assembly: {
     description: "放在桌面上的相框，可以装照片或小幅拼图，不用螺丝和胶水。背板压在画的后面，两根滑锁横穿背板，在前框另一侧弹开卡住，两只底脚从下方推入，让相框后仰 12 度。这个尺寸适合 87 x 110 mm、厚 3 mm 的画。SolidWorks 模型是参数化的，要换别的画或相纸，把宽 W、高 H、厚 T 按毫米填进去，间隙由文件自动加上。比如 4 x 6 英寸的照片填 102、152 和大约 0.25。前面加透明片的话，T 要算上它的厚度。我只打印过这里的尺寸，另外一些尺寸只在 CAD 里检查过。设计过程中用了 AI 辅助。",
     imageAlt: "需要测量的尺寸和这些文件适合的画，单位毫米：W 87 和 H 110 是画的宽和高，从背面看；T 3 是画的厚度，包括前面的透明片或垫的卡纸，不包括背板。",
@@ -54,6 +67,7 @@ const modelTexts: Record<string, Pick<ModelMeta, "description" | "imageAlt">> = 
 };
 
 const tags = {
+  Electronics: "电子",
   Sports: "运动",
   "Board Game": "桌游",
   Home: "家居",

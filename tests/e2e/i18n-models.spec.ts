@@ -18,7 +18,7 @@ test("the 3D model page is Chinese before a model is selected", async ({ page })
   const main = page.locator("main");
   await expect(main.getByRole("heading", { level: 1 })).toHaveText("3D 模型");
   await expect(main.getByRole("link", { name: "全部项目" })).toHaveAttribute("href", /^\/zh\/project\/?$/);
-  await expect(main.locator("summary")).toHaveText(["桌游", "家居", "运动"]);
+  await expect(main.locator("summary")).toHaveText(["桌游", "电子", "家居", "运动"]);
   await expect(main.getByText("选择模型以加载查看器。")).toBeVisible();
   await expect(main.getByText("请在模型列表中选择要查看的模型。")).toBeVisible();
   await expect(main.getByText("选择模型后，此处将显示其说明和下载链接。")).toBeVisible();

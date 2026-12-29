@@ -24,9 +24,9 @@ const sourceByBaseName = new Map(
 
 const assemblies = modelsMeta.filter(({ parts }) => parts).map(({ name, parts = [] }) => ({
   name,
-  parts: parts.map(({ file, ...placement }) => {
+  parts: parts.map(({ file, mesh, ...placement }) => {
     if (!files.includes(file)) throw new Error(`${name} needs public/3Dmodels/${file}, which does not exist`);
-    return { name: file, url: publicUrl(file), ...placement };
+    return { name: file, url: publicUrl(file), mesh: mesh && publicUrl(mesh), ...placement };
   }),
 }));
 

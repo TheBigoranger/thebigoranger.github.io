@@ -64,14 +64,15 @@ const middleOf = (triangles: Float32Array) => [0, 1, 2].map((axis) => {
 
 async function loadShapes(parts: ModelPart[]): Promise<Shapes> {
   const urls = [...new Set(parts.map(({ url }) => url))];
+  const meshes = [...new Set(parts.map(({ mesh, url }) => mesh ?? url))];
   const files = await Promise.all(
-    urls.map(async (url) => {
+    meshes.map(async (url) => {
       const { default: load } = await LOADERS[getModelFormat(url)!]();
       return load(url);
     }),
   );
   const solids = placeTriangles(
-    parts.map((part) => ({ ...part, triangles: files[urls.indexOf(part.url)] })),
+    parts.map((part) => ({ ...part, triangles: files[meshes.indexOf(part.mesh ?? part.url)] })),
   ).map((triangles, i) => {
     // The viewer turns a part about its own 0,0,0, which must be on the axis of a screw.
     const origin: [number, number, number] = parts[i].pitch ? middleOf(triangles) : [0, 0, 0];
