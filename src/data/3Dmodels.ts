@@ -63,7 +63,9 @@ export const modelsMeta: ModelMeta[] = [
     title: "Photo or puzzle frame, assembled",
     tag: "Home",
     description:
-      "A desk frame for a photo or a small jigsaw puzzle, held together without screws or glue. The back panel goes in behind the picture, two keys slide across it and snap open on the far side of the bezel, and two feet push on from below and lean the frame back 12 degrees. This size takes a picture of 87 x 109.8 mm, up to 2.9 mm thick. The SolidWorks model is parametric: W, H and T (width, height and thickness of the picture) set the size of the frame. I designed it with the help of AI.",
+      "A desk frame for a photo or a small jigsaw puzzle, held together without screws or glue. The back panel goes in behind the picture, two keys slide across it and snap open on the far side of the bezel, and two feet push on from below and lean the frame back 12 degrees. This size fits a picture of 87 x 110 mm that is 3 mm thick. The SolidWorks model is parametric. For another picture or photo paper, enter its width W, height H and thickness T in mm, and the file adds the clearance. For a 4 x 6 inch photo that is 102, 152 and about 0.25. Any clear sheet counts in T. I have only printed the size shown here, and I checked a range of other sizes in CAD. I designed it with the help of AI.",
+    image: "PuzzleFrame_measure.webp",
+    imageAlt: "Sizes to measure, with the picture size these files fit, in millimetres: W 87 and H 110 are the width and height of the picture, seen from behind. T 3 is the thickness of the picture with any clear sheet or card, in front of the back panel.",
     modelLinks: puzzleFrameLinks,
     // 12 degrees back, which puts the feet flat on the table.
     turn: [-0.10452846, 0, 0, 0.9945219],
