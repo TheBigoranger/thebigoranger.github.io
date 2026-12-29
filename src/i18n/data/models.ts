@@ -3,7 +3,7 @@ import type { Locale } from "../locales.ts";
 import { chineseText } from "./chinese-text.ts";
 
 /** Keyed by `name`, the file name without its extension. Titles stay in English, like the file names. */
-const modelTexts: Record<string, Pick<ModelMeta, "description">> = {
+const modelTexts: Record<string, Pick<ModelMeta, "description" | "imageAlt">> = {
   snowboard_vise: {
     description: "夹在桌边的支架，让单板滑雪板侧立固定，方便修刃和打蜡。一套需要两个，所以要打印两份。每个支架需要一颗 M8 热熔螺母和一颗 M8 螺丝，需自行购买。尺寸为 218 x 200 x 18 mm，板槽宽 11 mm，夹口最大 70 mm。",
   },
@@ -23,7 +23,8 @@ const modelTexts: Record<string, Pick<ModelMeta, "description">> = {
     description: "相框的底脚，需要打印两只。短的一端朝前，从下方推入前框底部的槽里，让相框后仰 12 度。尺寸为 68 x 30.4 x 14 mm。打印时侧放，文件已经按这个方向摆好。",
   },
   StripClamp_Assembly: {
-    description: "一对夹具，把插线板立着固定在桌边，不用打孔和胶水，适合桌沿下方有钢管的桌子。图中没有画出插线板和桌子。每个夹具里，打印的螺杆在打印的螺母中转动，把压块向上顶住钢管底面，压块上的挡肩卡在钢管内侧。这个尺寸适合 132.9 x 44.5 x 42.6 mm 的插线板。SolidWorks 模型是参数化的，尺寸由插线板的长、宽、高和桌板、钢管的四个测量值决定。这个尺寸我已经打印出来，装在自己的桌上使用，但没有做过承重测试。设计过程中用了 AI 辅助。",
+    description: "一对夹具，把插线板立着固定在桌边，不用打孔和胶水，适合桌沿下方有钢管的桌子，没有钢管的桌子装不了。模型里没有画出插线板和桌子。每个夹具里，打印的螺杆在打印的螺母中转动，把压块向上顶住钢管底面，压块上的挡肩卡在钢管内侧。这个尺寸适合 132.9 x 44.5 x 42.6 mm 的插线板。SolidWorks 模型是参数化的，要适配别的插线板或桌子，把图中七个尺寸按实际测量值填进去，间隙由文件自动加上。如果只有 StripL 或 RailW 不同，这里的 STL 可以直接用。这个尺寸我已经打印出来，装在自己的桌上使用，但没有做过承重测试。设计过程中用了 AI 辅助。",
+    imageAlt: "需要测量的尺寸和这些文件采用的数值，单位毫米：插线板长 StripL 132.9，宽 StripW 44.5，高 StripH 42.6；桌板厚 DeskT 13；RailH 15，从桌板底面到钢管底面；RailIn 20，从桌边到钢管内侧面；钢管宽 RailW 15.5。",
   },
   StripClamp_Left: {
     description: "插线板夹具的左侧夹体。它钩在桌边，插线板放在上面的托架里，下臂装螺母和螺杆。尺寸为 72 x 119.4 x 30 mm。打印时侧放，文件已经按这个方向摆好，需要支撑。",

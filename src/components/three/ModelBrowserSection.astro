@@ -46,6 +46,7 @@ const models: BrowserModel[] = files
       sourceUrl: source && publicUrl(source),
       title: meta?.title ?? baseName,
       description: meta?.description,
+      image: meta?.image ? { url: publicUrl(meta.image), alt: meta.imageAlt } : undefined,
       links: meta?.modelLinks ?? [],
       tag: meta?.tag ?? OTHERS,
     };

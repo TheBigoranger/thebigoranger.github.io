@@ -35,6 +35,7 @@ export default function ModelDetails({ locale, model }: { locale: Locale; model:
         {model.description
           ? <p className="mt-2 leading-relaxed">{model.description}</p>
           : <p className="mt-2 opacity-60">{t.noDescription}</p>}
+        {model.image && <img className="mt-4 w-full max-w-3xl rounded-xl" src={model.image.url} alt={model.image.alt} />}
       </div>
 
       <div>

@@ -20,6 +20,7 @@ export type BrowserModel = {
   sourceUrl?: string;
   title: string;
   description?: string;
+  image?: { url: string; alt?: string };
   links: ModelLink[];
   tag: string;
   /** The files of an assembly, listed under it. */

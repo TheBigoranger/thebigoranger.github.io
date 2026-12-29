@@ -36,6 +36,14 @@ test("every part of an assembly is a published file", () => {
   for (const { parts = [] } of modelsMeta) for (const { file } of parts) assert.ok(files.includes(file), file);
 });
 
+test("every model picture is a published file with a text in both languages", () => {
+  for (const { name, image, imageAlt } of modelsMeta.filter(({ image }) => image)) {
+    assert.ok(files.includes(image), image);
+    assert.ok(imageAlt, name);
+    assert.match(getModelMeta(name, "zh").imageAlt, han, name);
+  }
+});
+
 test("the Terraforming Mars models share one sidebar group", () => {
   const models = modelsMeta.filter(({ name }) => name.startsWith("TM_"));
   assert.deepEqual(models.map(({ tag }) => tag), Array(3).fill("Board Game"));
